@@ -581,6 +581,7 @@
                         <button type="button" onclick="openAdvancedChartMode('chalit')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800" data-lang-en="Chalit Kundli" data-lang-hi="चलित कुंडली">चलित कुंडली</button>
                         <button type="button" onclick="openAdvancedChartMode('gochar')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800" data-lang-en="Gochar (Transit)" data-lang-hi="गोचर">गोचर</button>
                         <button type="button" onclick="openAdvancedChartMode('ashtak')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800" data-lang-en="Ashtakavarga" data-lang-hi="अष्टक वर्ग">अष्टक वर्ग</button>
+                        <button type="button" id="adv-btn-prashna" onclick="openAdvancedChartMode('prashna')" class="hidden w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-amber-800 bg-amber-50/80 hover:bg-amber-100" data-lang-en="🔐 Prashna Kundli" data-lang-hi="🔐 प्रश्न कुंडली">🔐 प्रश्न कुंडली</button>
                         <button type="button" onclick="openAdvancedChartMode('upagraha')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800" data-lang-en="Upagraha Chart" data-lang-hi="उपग्रह चक्र">उपग्रह चक्र</button>
                     </div>
                 </div>
@@ -777,6 +778,7 @@
                             <button type="button" onclick="setMahakundliMode('gochar')" id="mk-mode-gochar" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600" data-lang-en="Gochar (Transit)" data-lang-hi="गोचर">गोचर</button>
                             <button type="button" onclick="setMahakundliMode('ashtak')" id="mk-mode-ashtak" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600" data-lang-en="Ashtakavarga" data-lang-hi="अष्टक वर्ग">अष्टक वर्ग</button>
                             <button type="button" onclick="setMahakundliMode('upagraha')" id="mk-mode-upagraha" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600" data-lang-en="Upagraha" data-lang-hi="उपग्रह चक्र">उपग्रह चक्र</button>
+                            <button type="button" onclick="setMahakundliMode('prashna')" id="mk-mode-prashna" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600" data-lang-en="🔐 Prashna" data-lang-hi="🔐 प्रश्न कुंडली">🔐 प्रश्न कुंडली</button>
                         </div>
                     </div>
 
@@ -1393,6 +1395,10 @@
         function updateAstrologerModeUI() {
             const homeBadge = document.getElementById('astrologer-mode-badge');
             const lockBtn = document.getElementById('btn-lock-astrologer');
+            const advPrashnaBtn = document.getElementById('adv-btn-prashna');
+            const mkPrashnaBtn = document.getElementById('mk-mode-prashna');
+            if (advPrashnaBtn) advPrashnaBtn.classList.toggle('hidden', !isAstrologerUnlocked);
+            if (mkPrashnaBtn) mkPrashnaBtn.classList.toggle('hidden', !isAstrologerUnlocked);
             if (isAstrologerUnlocked) {
                 if (homeBadge) homeBadge.classList.remove('hidden');
                 if (lockBtn) lockBtn.classList.remove('hidden');
@@ -4406,7 +4412,8 @@
             const fBar = document.getElementById('mk-filters-bar');
 
             const aBtn = document.getElementById('mk-mode-ashtak');
-            [yBtn, mBtn, cBtn, gBtn, aBtn].forEach(b => {
+            const pBtn = document.getElementById('mk-mode-prashna');
+            [yBtn, mBtn, cBtn, gBtn, aBtn, pBtn].forEach(b => {
                 if (b) b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
             });
             if (mode === 'yearly' && yBtn) {
@@ -4417,6 +4424,13 @@
                 mBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-700 shadow-sm';
                 if (fBar) fBar.classList.remove('hidden');
                 if (mWrap) mWrap.classList.remove('hidden');
+            } else if (mode === 'prashna') {
+                if (!isAstrologerUnlocked) {
+                    showToast(currentLang === 'hi' ? 'प्रश्न कुंडली केवल एस्ट्रोलॉजर मोड में उपलब्ध है!' : 'Prashna Kundli is only available in Astrologer Mode!');
+                    return;
+                }
+                if (pBtn) pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm';
+                if (fBar) fBar.classList.add('hidden');
             } else if (mode === 'chalit' && cBtn) {
                 cBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-700 shadow-sm';
                 if (fBar) fBar.classList.add('hidden');
@@ -4578,6 +4592,10 @@
             }
             if (mkMode === 'upagraha') {
                 renderUpagrahaInMahakundli();
+                return;
+            }
+            if (mkMode === 'prashna') {
+                renderPrashnaInMahakundli();
                 return;
             }
             const ySel = document.getElementById('mk-year-select');
@@ -6095,6 +6113,139 @@
             if (m <= 2) { y -= 1; m += 12; }
             const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
             return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d0 + (utH / 24.0) + B - 1524.5;
+        }
+
+        function renderPrashnaInMahakundli() {
+            if (!isAstrologerUnlocked) return;
+            const hi = currentLang === 'hi';
+            const now = new Date();
+            const jdNow = dateToJD(now);
+            const lat = currentChart.lat || 26.5645;
+            const lon = currentChart.lon || 78.7873;
+            const res = computeSiderealChartAtJD(jdNow, lat, lon);
+
+            const prashnaLagnaRashi = Math.floor((((res.asc % 360) + 360) % 360) / 30) + 1;
+            const rashis = {};
+            const planets = {};
+            const pHouse = {};
+            const pRashi = {};
+            for (let h = 1; h <= 12; h++) {
+                rashis[h] = ((prashnaLagnaRashi - 1 + (h - 1)) % 12) + 1;
+                planets[h] = [];
+            }
+
+            PLANETS.forEach(p => {
+                const pLon = res.pLons[p.id];
+                const pR = Math.floor((((pLon % 360) + 360) % 360) / 30) + 1;
+                pRashi[p.id] = pR;
+                const h = ((pR - prashnaLagnaRashi + 12) % 12) + 1;
+                pHouse[p.id] = h;
+                planets[h].push({
+                    id: p.id,
+                    autoColor: 'blue',
+                    manualColor: null,
+                    isCombust: !!res.combust[p.id],
+                    combustColor: 'red',
+                    isRetrograde: (p.id === 'Rahu' || p.id === 'Ketu') ? true : !!res.retro[p.id],
+                    retroColor: 'pureYellow'
+                });
+            });
+
+            const prashnaChart = { rashis, planets };
+            recalculateAllAutoColors(prashnaChart);
+
+            const lagnaObj = RASHIS.find(x => x.num === prashnaLagnaRashi);
+            const pName = id => { const x = PLANETS.find(p => p.id === id); return x ? (hi ? x.hindi : x.en) : id; };
+            const rName = r => (hi ? RASHIS[(r - 1 + 12) % 12]?.hindi : RASHIS[(r - 1 + 12) % 12]?.enName) || r;
+
+            const banner = document.getElementById('mk-muntha-banner');
+            if (banner) {
+                banner.textContent = hi
+                    ? `🔐 प्रश्न कुंडली (${formatDateIN(now)} • ${now.toLocaleTimeString('en-IN')}): प्रश्न लग्न ${lagnaObj.hindi} • प्रश्न चंद्र ${rName(pRashi.Moon)} (${pHouse.Moon}वाँ भाव)`
+                    : `🔐 Prashna Kundli (${formatDateIN(now)} • ${now.toLocaleTimeString('en-US')}): Asc ${lagnaObj.enName} • Moon in ${rName(pRashi.Moon)} (H${pHouse.Moon})`;
+            }
+
+            const svg = document.getElementById('mahakundli-svg');
+            if (svg) {
+                const HOUSE_POLY = [
+                    '300,300 150,150 300,0 450,150', '150,150 0,0 300,0', '150,150 0,0 0,300',
+                    '300,300 150,150 0,300 150,450', '150,450 0,300 0,600', '300,600 150,450 0,600',
+                    '300,300 150,450 300,600 450,450', '450,450 300,600 600,600', '450,450 600,300 600,600',
+                    '300,300 450,450 600,300 450,150', '450,150 600,0 600,300', '300,0 450,150 600,0'
+                ];
+                const RASHI_PTS = [[300,260],[150,115],[115,150],[260,300],[115,450],[150,485],[300,340],[450,485],[485,450],[340,300],[485,150],[450,115]];
+                const BOXES = {
+                    1:{x:215,y:85,w:170,h:130}, 2:{x:70,y:15,w:160,h:75}, 3:{x:15,y:70,w:75,h:160},
+                    4:{x:85,y:215,w:130,h:170}, 5:{x:15,y:370,w:75,h:160}, 6:{x:70,y:510,w:160,h:75},
+                    7:{x:215,y:385,w:170,h:130}, 8:{x:370,y:510,w:160,h:75}, 9:{x:510,y:370,w:75,h:160},
+                    10:{x:385,y:215,w:130,h:170}, 11:{x:510,y:70,w:75,h:160}, 12:{x:370,y:15,w:160,h:75}
+                };
+                let sHTML = `<rect x="0" y="0" width="600" height="600" fill="#ffffff" stroke="#334155" stroke-width="3" />`;
+                HOUSE_POLY.forEach((pts, i) => {
+                    sHTML += `<polygon points="${pts}" fill="#ffffff" stroke="#334155" stroke-width="2" />`;
+                    sHTML += `<text x="${RASHI_PTS[i][0]}" y="${RASHI_PTS[i][1]}" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="700" fill="#64748b">${rashis[i+1]}</text>`;
+                });
+                for (let h = 1; h <= 12; h++) {
+                    const list = planets[h] || [];
+                    if (!list.length) continue;
+                    const b = BOXES[h];
+                    const items = list.map(p => {
+                        const col = (COLOR_PALETTE[p.manualColor || p.autoColor] || COLOR_PALETTE.blue).hex;
+                        return `<span style="color:${col};font-weight:800;font-size:15px;padding:1px 4px;">${pName(p.id)}${p.isCombust ? (hi?'(अ)':'(C)') : ''}${p.isRetrograde ? (hi?'(व)':'(R)') : ''}</span>`;
+                    }).join('');
+                    sHTML += `<foreignObject x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full flex flex-wrap items-center justify-center content-center gap-0.5">${items}</div></foreignObject>`;
+                }
+                svg.innerHTML = sHTML;
+            }
+
+            const rLords = { 1:'Mars',2:'Venus',3:'Mercury',4:'Moon',5:'Sun',6:'Mercury',7:'Venus',8:'Mars',9:'Jupiter',10:'Saturn',11:'Saturn',12:'Jupiter' };
+            const lLord = rLords[prashnaLagnaRashi];
+            const h10Lord = rLords[rashis[10]];
+            const h11Lord = rLords[rashis[11]];
+            const aspDist = (fromH, toH) => ((toH - fromH + 12) % 12) + 1;
+            const jupAsp = h => h === pHouse.Jupiter || [5, 7, 9].includes(aspDist(pHouse.Jupiter, h));
+
+            let score = 50;
+            if ([1,4,5,7,9,10,11].includes(pHouse[lLord])) score += 14;
+            else if ([6,8,12].includes(pHouse[lLord])) score -= 14;
+            if ([1,3,4,5,7,9,10,11].includes(pHouse.Moon)) score += 12;
+            else if ([6,8,12].includes(pHouse.Moon)) score -= 12;
+            if (jupAsp(1) || jupAsp(pHouse.Moon) || jupAsp(10)) score += 14;
+            if ([1,4,5,7,9,10,11].includes(pHouse[h10Lord]) || [1,4,5,7,9,10,11].includes(pHouse[h11Lord])) score += 8;
+            if (pHouse[lLord] === pHouse[h10Lord] || pHouse[lLord] === pHouse.Moon) score += 8;
+            if ([6,8,12].includes(pHouse.Mars) && pHouse.Mars === pHouse.Moon) score -= 8;
+            score = Math.max(15, Math.min(96, score));
+
+            const moonNak = Math.floor((((res.pLons.Moon % 360) + 360) % 360) / (360 / 27)) % 27;
+            const nakName = hi ? NAKSHATRAS_HI[moonNak] : NAKSHATRAS_EN[moonNak];
+            const verdict = score >= 70
+                ? (hi ? '✅ प्रबल हाँ / कार्य सिद्धि योग (कार्य बनने की उच्च संभावना)' : '✅ Strong Yes / Success Indicated')
+                : (score >= 52
+                    ? (hi ? '🟡 मध्यम / प्रयास व समय के साथ सफलता संभव' : '🟡 Moderate / Possible with Effort & Patience')
+                    : (hi ? '⚠️ विलंब / अभी सावधानी रखें व निर्णय टालें' : '⚠️ Delay / Caution Advised'));
+
+            const det = document.getElementById('mahakundli-details');
+            if (det) {
+                det.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] font-bold text-amber-800 uppercase">🔐 ${hi ? 'एस्ट्रोलॉजर मोड • तात्कालिक प्रश्न कुंडली' : 'Astrologer Mode • Live Prashna'}</div>
+                                <h4 class="text-sm font-extrabold text-slate-900">${verdict}</h4>
+                            </div>
+                            <button type="button" onclick="renderPrashnaInMahakundli()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-sm">🔄 ${hi ? 'अभी का समय लें' : 'Refresh Live Time'}</button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-2.5 rounded-xl bg-white border border-amber-200"><div class="text-slate-500">${hi?'प्रश्न लग्न':'Prashna Asc'}</div><div class="font-bold text-slate-900">${lagnaObj.hindi} (${pName(lLord)})</div></div>
+                            <div class="p-2.5 rounded-xl bg-white border border-amber-200"><div class="text-slate-500">${hi?'प्रश्न चंद्र':'Prashna Moon'}</div><div class="font-bold text-slate-900">${rName(pRashi.Moon)} (${hi?'भाव':'H'} ${pHouse.Moon})</div></div>
+                            <div class="p-2.5 rounded-xl bg-white border border-amber-200"><div class="text-slate-500">${hi?'प्रश्न नक्षत्र':'Nakshatra'}</div><div class="font-bold text-slate-900">${nakName}</div></div>
+                            <div class="p-2.5 rounded-xl bg-white border border-emerald-300"><div class="text-slate-500">${hi?'सिद्धि स्कोर':'Success Score'}</div><div class="font-extrabold text-emerald-700">${score}%</div></div>
+                        </div>
+                        <div class="text-slate-700 leading-relaxed">
+                            • <strong>${hi ? 'लग्नेश स्थिति:' : 'Asc Lord:'}</strong> ${pName(lLord)} ${hi ? `भाव ${pHouse[lLord]} में` : `in H${pHouse[lLord]}`} • <strong>${hi ? 'कार्येश (दशमेश):' : '10th Lord:'}</strong> ${pName(h10Lord)} ${hi ? `भाव ${pHouse[h10Lord]} में` : `in H${pHouse[h10Lord]}`} • <strong>${hi ? 'लाभेश:' : '11th Lord:'}</strong> ${pName(h11Lord)} ${hi ? `भाव ${pHouse[h11Lord]} में` : `in H${pHouse[h11Lord]}`}।
+                        </div>
+                    </div>`;
+            }
         }
 
         function renderGocharInMahakundli() {
@@ -8610,6 +8761,517 @@
             return n || 9;
         }
 
+        
+        // ==================== ASTROLOGER MODE: SUPER-ACCURACY WHITE STOCK-MARKET FULL LIFE GRAPH (0-120Y) ====================
+        let stockLifeZoom = 'full'; // 'full' (0-120y) | 'year' (12 months of selected year) | 'vim' | 'yogini' | 'chara'
+        let stockLifeSelectedYear = new Date().getFullYear();
+        let stockLifeSelectedDashaIdx = 0;
+        let stockLifeSelectedDate = ''; // YYYY-MM-DD
+        let stockLifeSeriesCache = [];
+
+        function computeFullAshtakavargaForLife(lons) {
+            const rashiOf = lon => Math.floor((((lon % 360) + 360) % 360) / 30) + 1;
+            const pR = {
+                Sun: rashiOf(lons.Sun||0), Moon: rashiOf(lons.Moon||0), Mars: rashiOf(lons.Mars||0),
+                Mercury: rashiOf(lons.Mercury||0), Jupiter: rashiOf(lons.Jupiter||0),
+                Venus: rashiOf(lons.Venus||0), Saturn: rashiOf(lons.Saturn||0), Asc: rashiOf(lons.Asc||0)
+            };
+            const RULES = {
+                Sun: { Sun:[1,2,4,7,8,9,10,11], Moon:[3,6,10,11], Mars:[1,2,4,7,8,9,10,11], Mercury:[3,5,6,9,10,11,12], Jupiter:[5,6,9,11], Venus:[6,7,12], Saturn:[1,2,4,7,8,9,10,11], Asc:[3,4,6,10,11,12] },
+                Moon: { Sun:[3,6,7,8,10,11], Moon:[1,3,6,7,10,11], Mars:[2,3,5,6,9,10,11], Mercury:[1,3,4,5,7,8,10,11], Jupiter:[1,4,7,8,10,11,12], Venus:[3,4,5,7,9,10,11], Saturn:[3,5,6,11], Asc:[3,6,10,11] },
+                Mars: { Sun:[3,5,6,10,11], Moon:[3,6,11], Mars:[1,2,4,7,8,10,11], Mercury:[3,5,6,11], Jupiter:[6,10,11,12], Venus:[6,8,11,12], Saturn:[1,4,7,8,9,10,11], Asc:[1,3,6,10,11] },
+                Mercury: { Sun:[5,6,9,11,12], Moon:[2,4,6,8,10,11], Mars:[1,2,4,7,8,9,10,11], Mercury:[1,3,5,6,9,10,11,12], Jupiter:[6,8,11,12], Venus:[1,2,3,4,5,8,9,11], Saturn:[1,2,4,7,8,9,10,11], Asc:[1,2,4,6,8,10,11] },
+                Jupiter: { Sun:[1,2,3,4,7,8,9,10,11], Moon:[2,5,7,9,11], Mars:[1,2,4,7,8,10,11], Mercury:[1,2,4,5,6,9,10,11], Jupiter:[1,2,3,4,7,8,10,11], Venus:[2,5,6,9,10,11], Saturn:[3,5,6,12], Asc:[1,2,4,5,6,7,9,10,11] },
+                Venus: { Sun:[8,11,12], Moon:[1,2,3,4,5,8,9,11,12], Mars:[3,5,6,9,11,12], Mercury:[3,5,6,9,11], Jupiter:[5,8,9,10,11], Venus:[1,2,3,4,5,8,9,10,11], Saturn:[3,4,5,8,9,10,11], Asc:[1,2,3,4,5,8,9,11] },
+                Saturn: { Sun:[1,2,4,7,8,10,11], Moon:[3,6,11], Mars:[3,5,6,10,11,12], Mercury:[6,8,9,10,11,12], Jupiter:[5,6,11,12], Venus:[6,11,12], Saturn:[3,5,6,11], Asc:[1,3,4,6,10,11] }
+            };
+            const bav = {}, sav = new Array(12).fill(0);
+            for (const [target, donors] of Object.entries(RULES)) {
+                bav[target] = new Array(12).fill(0);
+                for (const [donor, houses] of Object.entries(donors)) {
+                    const baseR = pR[donor];
+                    houses.forEach(h => {
+                        const rIdx = (baseR - 1 + h - 1) % 12;
+                        bav[target][rIdx]++;
+                        sav[rIdx]++;
+                    });
+                }
+            }
+            return { bav, sav };
+        }
+
+        function get5LevelVimshottariAtMs(targetMs, birthMs, moonLon) {
+            const nakSpan = 360 / 27;
+            const normMoon = ((moonLon % 360) + 360) % 360;
+            const nakIdx = Math.floor(normMoon / nakSpan) % 27;
+            const fracRem = 1 - ((normMoon % nakSpan) / nakSpan);
+            const startIdx = nakIdx % 9;
+            const YEAR_MS = 365.2425 * 24 * 3600 * 1000;
+            let elapsed = Math.max(0, targetMs - birthMs);
+
+            let md = VIM_ORDER[startIdx], mdDur = md.years * fracRem * YEAR_MS, mdOffset = 0, cursor = 0;
+            for (let i = 0; i < 12; i++) {
+                const ord = VIM_ORDER[(startIdx + i) % 9];
+                const d = (i === 0 ? ord.years * fracRem : ord.years) * YEAR_MS;
+                if (elapsed <= cursor + d) { md = ord; mdDur = d; mdOffset = elapsed - cursor; break; }
+                cursor += d;
+            }
+            const mdFullSpan = md.years * YEAR_MS;
+            const mdPosInFull = (mdDur < mdFullSpan) ? (mdFullSpan - mdDur + mdOffset) : mdOffset;
+
+            const pickSub = (parentIdx, parentSpan, pos) => {
+                let c = 0;
+                for (let i = 0; i < 9; i++) {
+                    const ord = VIM_ORDER[(parentIdx + i) % 9];
+                    const d = parentSpan * (ord.years / 120);
+                    if (pos <= c + d || i === 8) return { ord, idx: (parentIdx + i) % 9, span: d, pos: Math.max(0, pos - c) };
+                    c += d;
+                }
+            };
+            const mdIdx = VIM_ORDER.findIndex(x => x.id === md.id);
+            const ad = pickSub(mdIdx, mdFullSpan, mdPosInFull);
+            const pd = pickSub(ad.idx, ad.span, ad.pos);
+            const sk = pickSub(pd.idx, pd.span, pd.pos);
+            const pr = pickSub(sk.idx, sk.span, sk.pos);
+            return { md: md.id, ad: ad.ord.id, pd: pd.ord.id, sk: sk.ord.id, pr: pr.ord.id };
+        }
+
+        function getLifeDashaWindows(lons, pRashi, lagnaR, birthMs) {
+            const hi = currentLang === 'hi';
+            const YEAR_MS = 365.2425 * 24 * 3600 * 1000;
+            const norm = x => ((x % 360) + 360) % 360;
+            const moonLon = norm(lons.Moon || 0);
+            const nakIdx = Math.floor(moonLon / (360 / 27)) % 27;
+            const fracRem = 1 - ((moonLon % (360 / 27)) / (360 / 27));
+            const pName = id => { const x = PLANETS.find(p => p.id === id); return x ? (hi ? x.hindi : x.en) : id; };
+            const rName = r => (hi ? RASHIS[(r - 1 + 12) % 12]?.hindi : RASHIS[(r - 1 + 12) % 12]?.enName) || r;
+
+            // 1. Vimshottari 9 Mahadashas (spanning 120 yrs)
+            const vim = [];
+            let cur = birthMs;
+            const sVim = nakIdx % 9;
+            for (let i = 0; i < 9; i++) {
+                const ord = VIM_ORDER[(sVim + i) % 9];
+                const yrs = (i === 0 ? ord.years * fracRem : ord.years);
+                const end = cur + yrs * YEAR_MS;
+                vim.push({ id: ord.id, label: `${pName(ord.id)} (${new Date(cur).getFullYear()}–${new Date(end).getFullYear()})`, startMs: cur, endMs: end });
+                cur = end;
+            }
+
+            // 2. Yogini 8 Mahadashas (first cycle + next)
+            const yogini = [];
+            cur = birthMs;
+            const yStart = ((nakIdx + 1) + 3 - 1) % 8;
+            for (let i = 0; i < 12; i++) {
+                const y = YOGINI_ORDER[(yStart + i) % 8];
+                const yrs = (i === 0 ? y.years * fracRem : y.years);
+                const end = cur + yrs * YEAR_MS;
+                yogini.push({ id: y.lord, label: `${y.hi} / ${pName(y.lord)} (${new Date(cur).getFullYear()}–${new Date(end).getFullYear()})`, startMs: cur, endMs: end });
+                cur = end;
+            }
+
+            // 3. Jaimini Chara 12 Rashi Mahadashas
+            const rLords = { 1:'Mars',2:'Venus',3:'Mercury',4:'Moon',5:'Sun',6:'Mercury',7:'Venus',8:'Mars',9:'Jupiter',10:'Saturn',11:'Saturn',12:'Jupiter' };
+            const isForward = [1, 5, 9, 2, 6, 10, 3, 7, 11].includes(lagnaR);
+            const chara = [];
+            cur = birthMs;
+            for (let i = 0; i < 12; i++) {
+                const rNum = isForward ? (((lagnaR - 1 + i) % 12) + 1) : (((lagnaR - 1 - i + 12) % 12) + 1);
+                const lR = pRashi[rLords[rNum]] || rNum;
+                let diff = isForward ? ((lR - rNum + 12) % 12) : ((rNum - lR + 12) % 12);
+                if (diff === 0) diff = 12;
+                const yrs = Math.max(1, Math.min(12, diff));
+                const end = cur + yrs * YEAR_MS;
+                chara.push({ rNum, label: `${rName(rNum)} (${new Date(cur).getFullYear()}–${new Date(end).getFullYear()})`, startMs: cur, endMs: end });
+                cur = end;
+            }
+            return { vim, yogini, chara };
+        }
+
+        function computeSuperLifePointAtMs(tMs, ctxData) {
+            const { birthMs, YEAR_MS, moonLon, moonR, pScores, rashiScore, getYoginiAtAge, getCharaAtAge, sun0, mars0, jup0, sat0, rahu0, av, bhriguBindu, hLords } = ctxData;
+            const norm = x => ((x % 360) + 360) % 360;
+            const rashiOfDeg = d => Math.floor(norm(d) / 30) + 1;
+            const ageY = Math.max(0, (tMs - birthMs) / YEAR_MS);
+
+            const d5 = get5LevelVimshottariAtMs(tMs, birthMs, moonLon);
+            const vimScore = pScores[d5.md] * 0.34 + pScores[d5.ad] * 0.26 + pScores[d5.pd] * 0.18 + pScores[d5.sk] * 0.12 + pScores[d5.pr] * 0.10;
+
+            const yog = getYoginiAtAge(ageY);
+            const yogScore = pScores[yog.md] * 0.60 + pScores[yog.ad] * 0.40;
+
+            const chara = getCharaAtAge(ageY);
+            const charaScore = rashiScore(chara.mdR) * 0.62 + rashiScore(chara.adR) * 0.38;
+
+            const trJupDeg = norm(jup0 + ageY * (360 / 11.862));
+            const trSatDeg = norm(sat0 + ageY * (360 / 29.457));
+            const trSatR = rashiOfDeg(trSatDeg), trJupR = rashiOfDeg(trJupDeg);
+            const trRahuR = rashiOfDeg(rahu0 - ageY * (360 / 18.613));
+            const trSunR = rashiOfDeg(sun0 + ageY * 360);
+            const trMarsR = rashiOfDeg(mars0 + ageY * (360 / 1.881));
+
+            let trScore = 52;
+            const satFromM = ((trSatR - moonR + 12) % 12) + 1;
+            const jupFromM = ((trJupR - moonR + 12) % 12) + 1;
+            const rahuFromM = ((trRahuR - moonR + 12) % 12) + 1;
+            const sunFromM = ((trSunR - moonR + 12) % 12) + 1;
+            const marsFromM = ((trMarsR - moonR + 12) % 12) + 1;
+
+            if ([12, 1, 2].includes(satFromM)) trScore -= (satFromM === 1 ? 13 : 8);
+            else if ([4, 8].includes(satFromM)) trScore -= 6;
+            else if ([3, 6, 11].includes(satFromM)) trScore += 9;
+
+            if ([2, 5, 7, 9, 11].includes(jupFromM)) trScore += 13;
+            else if ([6, 8, 12].includes(jupFromM)) trScore -= 5;
+
+            if ([3, 6, 11].includes(rahuFromM)) trScore += 6;
+            else if ([1, 7, 8, 12].includes(rahuFromM)) trScore -= 7;
+            if ([3, 6, 10, 11].includes(sunFromM)) trScore += 4;
+            if ([3, 6, 11].includes(marsFromM)) trScore += 4;
+            else if ([1, 8, 12].includes(marsFromM)) trScore -= 4;
+
+            const jupBav = av.bav.Jupiter[trJupR - 1] || 4;
+            const satBav = av.bav.Saturn[trSatR - 1] || 4;
+            trScore += (jupBav - 4) * 3.2 + (satBav - 4) * 2.5;
+
+            const savAvg = ((av.sav[trJupR - 1] || 28) + (av.sav[trSatR - 1] || 28)) / 2;
+            trScore += (savAvg - 28) * 1.0;
+
+            const jupBB = Math.abs(((trJupDeg - bhriguBindu + 540) % 360) - 180);
+            const satBB = Math.abs(((trSatDeg - bhriguBindu + 540) % 360) - 180);
+            if (jupBB <= 8) trScore += 8;
+            if (satBB <= 6) trScore -= 4;
+
+            trScore = Math.max(12, Math.min(97, trScore));
+            let val = vimScore * 0.46 + yogScore * 0.16 + charaScore * 0.16 + trScore * 0.22;
+
+            let evTag = '';
+            if ([hLords[10], hLords[11], 'Sun', 'Saturn'].includes(d5.ad)) evTag = 'करियर/धन';
+            else if ([hLords[7], 'Venus', 'Moon'].includes(d5.ad)) evTag = 'रिश्ते/परिवार';
+            else if ([hLords[5], hLords[9], 'Jupiter'].includes(d5.ad)) evTag = 'शिक्षा/भाग्य';
+            else if ([hLords[6], hLords[8], 'Rahu', 'Ketu'].includes(d5.ad)) evTag = 'सावधानी/परिवर्तन';
+
+            val = Math.max(12, Math.min(96, Number(val.toFixed(1))));
+            const dt = new Date(tMs);
+            return {
+                tMs,
+                ageY,
+                dateStr: `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}`,
+                val, d5, yog, chara,
+                savAvg: Math.round(savAvg), jupBav, satBav, evTag
+            };
+        }
+
+        function computeSuperLifeGraphSeries(mode, opts = {}) {
+            const lons = getChartLongitudes();
+            const { lagnaR, pHouse, pRashi, hLords, cMap } = evaluateD1YogasAndDoshas();
+            const d1St = {};
+            for (let hh = 1; hh <= 12; hh++) ((currentChart.planets && currentChart.planets[hh]) || []).forEach(p => { d1St[p.id] = p; });
+            const deepPowers = computeDeepGrahaBalaPowers(lons, d1St);
+            const shadbala = computeShadbalaDetailed(lons);
+            const shadMap = {};
+            if (shadbala && Array.isArray(shadbala.rows)) shadbala.rows.forEach(r => { shadMap[r.id] = r.ratio || 1; });
+            const av = computeFullAshtakavargaForLife(lons);
+
+            const birthDate = getChartStartDate();
+            const birthMs = birthDate.getTime();
+            const DAY_MS = 24 * 3600 * 1000;
+            const YEAR_MS = 365.2425 * DAY_MS;
+            const moonLon = lons.Moon || 0;
+            const moonR = pRashi.Moon || 1;
+
+            const d9Lagna = getD9SignFromLon(lons.Asc || 0);
+            const d9R = {}, d9H = {};
+            PLANETS.forEach(p => {
+                d9R[p.id] = getD9SignFromLon(lons[p.id] || 0);
+                d9H[p.id] = ((d9R[p.id] - d9Lagna + 12) % 12) + 1;
+            });
+
+            let akId = 'Sun', amkId = 'Moon';
+            const degList = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'].map(id => ({ id, deg: (((lons[id]||0)%30)+30)%30 })).sort((a,b) => b.deg - a.deg);
+            if (degList.length >= 2) { akId = degList[0].id; amkId = degList[1].id; }
+
+            const norm = x => ((x % 360) + 360) % 360;
+            const bhriguBindu = norm(norm(moonLon) + ((norm(lons.Rahu || 0) - norm(moonLon) + 360) % 360) / 2);
+
+            const planetBattlePower = (id) => {
+                const dp = deepPowers[id] !== undefined ? deepPowers[id] : 50;
+                const sr = shadMap[id] !== undefined ? Math.min(100, shadMap[id] * 60) : 55;
+                const col = cMap[id] || 'blue';
+                const colAdj = col === 'golden' ? 14 : (col === 'green' ? 9 : (col === 'pureYellow' ? 5 : (col === 'blue' ? 1 : (col === 'orange' ? -9 : -15))));
+                const h = pHouse[id] || 1;
+                const hAdj = [1, 5, 9, 10, 11].includes(h) ? 6 : ([4, 7, 2].includes(h) ? 3 : ([6, 8, 12].includes(h) ? -7 : 0));
+                const d9Bonus = (d9R[id] === pRashi[id] ? 5 : ([1,4,5,7,9,10,11].includes(d9H[id]) ? 3 : -4));
+                const akBonus = (id === akId || id === amkId) ? 4 : 0;
+                return Math.max(10, Math.min(98, dp * 0.62 + sr * 0.23 + 10 + colAdj + hAdj + d9Bonus + akBonus));
+            };
+
+            const pScores = {};
+            PLANETS.forEach(p => { pScores[p.id] = planetBattlePower(p.id); });
+
+            const rLords = { 1:'Mars',2:'Venus',3:'Mercury',4:'Moon',5:'Sun',6:'Mercury',7:'Venus',8:'Mars',9:'Jupiter',10:'Saturn',11:'Saturn',12:'Jupiter' };
+            const rashiScore = (rNum) => {
+                const lord = rLords[rNum];
+                let sc = pScores[lord] * 0.65 + ((av.sav[rNum - 1] || 28) / 40) * 35;
+                const hFromLag = ((rNum - lagnaR + 12) % 12) + 1;
+                if ([1, 4, 5, 7, 9, 10, 11].includes(hFromLag)) sc += 6;
+                else if ([6, 8, 12].includes(hFromLag)) sc -= 6;
+                if (pRashi[akId] === rNum || pRashi[amkId] === rNum) sc += 5;
+                return Math.max(12, Math.min(97, sc));
+            };
+
+            const nakIdx = Math.floor(norm(moonLon) / (360 / 27)) % 27;
+            const fracRem = 1 - ((norm(moonLon) % (360 / 27)) / (360 / 27));
+            const yStart = ((nakIdx + 1) + 3 - 1) % 8;
+            const getYoginiAtAge = (ageY) => {
+                let c = 0;
+                for (let k = 0; k < 36; k++) {
+                    const yM = YOGINI_ORDER[(yStart + k) % 8];
+                    const d = (k === 0 ? yM.years * fracRem : yM.years);
+                    if (ageY <= c + d) {
+                        const posRatio = d > 0 ? (ageY - c) / d : 0;
+                        let ac = 0;
+                        for (let j = 0; j < 8; j++) {
+                            const yA = YOGINI_ORDER[(yStart + k + j) % 8];
+                            const adRatio = yA.years / 36;
+                            if (posRatio <= ac + adRatio || j === 7) return { md: yM.lord, ad: yA.lord, mdName: yM.hi, adName: yA.hi };
+                            ac += adRatio;
+                        }
+                    }
+                    c += d;
+                }
+                return { md: 'Jupiter', ad: 'Jupiter', mdName: 'संकटा', adName: 'संकटा' };
+            };
+
+            const isForward = [1, 5, 9, 2, 6, 10, 3, 7, 11].includes(lagnaR);
+            const charaSeq = [];
+            for (let i = 0; i < 12; i++) {
+                const rNum = isForward ? (((lagnaR - 1 + i) % 12) + 1) : (((lagnaR - 1 - i + 12) % 12) + 1);
+                const lR = pRashi[rLords[rNum]] || rNum;
+                let diff = isForward ? ((lR - rNum + 12) % 12) : ((rNum - lR + 12) % 12);
+                if (diff === 0) diff = 12;
+                charaSeq.push({ rNum, yrs: Math.max(1, Math.min(12, diff)) });
+            }
+            const getCharaAtAge = (ageY) => {
+                const cyc = charaSeq.reduce((a, b) => a + b.yrs, 0) || 72;
+                let a = ageY % cyc, c = 0;
+                for (let i = 0; i < 12; i++) {
+                    const m = charaSeq[i];
+                    if (a <= c + m.yrs || i === 11) {
+                        const adIdx = Math.min(11, Math.floor(((a - c) / m.yrs) * 12));
+                        return { mdR: m.rNum, adR: charaSeq[(i + adIdx) % 12].rNum };
+                    }
+                    c += m.yrs;
+                }
+                return { mdR: lagnaR, adR: lagnaR };
+            };
+
+            const windows = getLifeDashaWindows(lons, pRashi, lagnaR, birthMs);
+
+            let startMs = birthMs, endMs = birthMs + 120 * YEAR_MS, totalSteps = 240; // 1 point every 6 months across 120 yrs
+            if (mode === 'year') {
+                const yr = opts.year || stockLifeSelectedYear || new Date().getFullYear();
+                startMs = Math.max(birthMs, new Date(yr, 0, 1).getTime());
+                endMs = new Date(yr, 11, 31).getTime();
+                totalSteps = 48; // ~weekly across the selected year
+            } else if (mode === 'vim' || mode === 'yogini' || mode === 'chara') {
+                const list = windows[mode] || windows.vim;
+                const item = list[Math.min(list.length - 1, opts.dashaIdx || 0)] || list[0];
+                startMs = item.startMs;
+                endMs = item.endMs;
+                totalSteps = 120;
+            }
+            if (endMs <= startMs) endMs = startMs + YEAR_MS;
+            const stepMs = (endMs - startMs) / totalSteps;
+
+            const ctxData = {
+                birthMs, YEAR_MS, moonLon, moonR, pScores, rashiScore, getYoginiAtAge, getCharaAtAge,
+                sun0: lons.Sun || 0, mars0: lons.Mars || 0, jup0: lons.Jupiter || 0, sat0: lons.Saturn || 0, rahu0: lons.Rahu || 0,
+                av, bhriguBindu, hLords
+            };
+
+            const series = [];
+            for (let i = 0; i <= totalSteps; i++) {
+                const pt = computeSuperLifePointAtMs(startMs + i * stepMs, ctxData);
+                pt.idx = series.length;
+                series.push(pt);
+            }
+
+            let lookupPt = null;
+            if (stockLifeSelectedDate && stockLifeSelectedDate.includes('-')) {
+                const [y, m, d] = stockLifeSelectedDate.split('-').map(Number);
+                const targetMs = Math.max(birthMs, new Date(y, m - 1, d, 12, 0).getTime());
+                lookupPt = computeSuperLifePointAtMs(targetMs, ctxData);
+            }
+
+            stockLifeSeriesCache = series;
+            return { series, windows, lookupPt, startMs, endMs };
+        }
+
+        function setStockLifeZoom(z, dashaIdx) {
+            stockLifeZoom = z;
+            if (typeof dashaIdx === 'number') stockLifeSelectedDashaIdx = dashaIdx;
+            if (z === 'year') {
+                const inp = document.getElementById('stock-year-inp');
+                if (inp && inp.value) stockLifeSelectedYear = Number(inp.value) || new Date().getFullYear();
+            }
+            const dInp = document.getElementById('stock-date-lookup');
+            if (dInp && dInp.value) stockLifeSelectedDate = dInp.value;
+            const wrap = document.getElementById('stock-life-graph-wrap');
+            if (wrap) {
+                wrap.outerHTML = renderWhiteStockLifeGraphHTML();
+                setTimeout(initStockLifeChartInteractions, 10);
+            }
+        }
+
+        function renderWhiteStockLifeGraphHTML() {
+            const hi = currentLang === 'hi';
+            const { series, windows, lookupPt } = computeSuperLifeGraphSeries(stockLifeZoom, {
+                year: stockLifeSelectedYear,
+                dashaIdx: stockLifeSelectedDashaIdx
+            });
+            if (!series.length) return '';
+            const W = 680, H = 220, PAD_L = 34, PAD_R = 14, PAD_T = 18, PAD_B = 26;
+            const plotW = W - PAD_L - PAD_R, plotH = H - PAD_T - PAD_B;
+
+            const toX = i => PAD_L + (i / Math.max(1, series.length - 1)) * plotW;
+            const toY = v => PAD_T + (1 - v / 100) * plotH;
+
+            const pts = series.map((s, i) => `${toX(i).toFixed(1)},${toY(s.val).toFixed(1)}`).join(' ');
+            const areaPts = `${toX(0).toFixed(1)},${(PAD_T + plotH).toFixed(1)} ${pts} ${toX(series.length - 1).toFixed(1)},${(PAD_T + plotH).toFixed(1)}`;
+
+            const peak = series.reduce((a, b) => b.val > a.val ? b : a, series[0]);
+            const dip = series.reduce((a, b) => b.val < a.val ? b : a, series[0]);
+            const focusPt = lookupPt || series.reduce((a, b) => Math.abs(b.tMs - Date.now()) < Math.abs(a.tMs - Date.now()) ? b : a, series[0]);
+            const focusOnGraph = series.reduce((a, b) => Math.abs(b.tMs - focusPt.tMs) < Math.abs(a.tMs - focusPt.tMs) ? b : a, series[0]);
+            const focusX = toX(focusOnGraph.idx);
+
+            const pName = id => { const x = PLANETS.find(p => p.id === id); return x ? (hi ? x.hindi : x.en) : id; };
+            const activeWinList = (stockLifeZoom === 'vim' || stockLifeZoom === 'yogini' || stockLifeZoom === 'chara') ? windows[stockLifeZoom] : null;
+
+            return `
+                <div id="stock-life-graph-wrap" class="md:col-span-2 p-4 rounded-2xl bg-white text-slate-900 border-2 border-slate-200 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-50 text-[10px] font-bold mb-1">🔐 ${hi ? 'एस्ट्रोलॉजर मोड • 120 वर्षीय सुपर लाइफ ग्राफ' : 'Astrologer Mode • 120-Year Super Life Graph'}</div>
+                            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${hi ? 'संपूर्ण जीवन ग्राफ (0–120 वर्ष • विंशोत्तरी + योगिनी + चर + अष्टकवर्ग + गोचर)' : 'Full Life Graph (0–120 Yrs • Vimshottari + Yogini + Chara + SAV/BAV + Transit)'}</h4>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <button type="button" onclick="setStockLifeZoom('full', 0)" class="px-2.5 py-1.5 rounded-xl font-bold ${stockLifeZoom==='full' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${hi ? 'पूरा जीवन (0–120 वर्ष)' : 'Full (0–120y)'}</button>
+                        <button type="button" onclick="setStockLifeZoom('vim', 0)" class="px-2.5 py-1.5 rounded-xl font-bold ${stockLifeZoom==='vim' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${hi ? 'विंशोत्तरी दशा' : 'Vimshottari'}</button>
+                        <button type="button" onclick="setStockLifeZoom('yogini', 0)" class="px-2.5 py-1.5 rounded-xl font-bold ${stockLifeZoom==='yogini' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${hi ? 'योगिनी दशा' : 'Yogini'}</button>
+                        <button type="button" onclick="setStockLifeZoom('chara', 0)" class="px-2.5 py-1.5 rounded-xl font-bold ${stockLifeZoom==='chara' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${hi ? 'चर दशा' : 'Chara'}</button>
+                        <div class="inline-flex items-center gap-1 bg-slate-100 rounded-xl px-2 py-1 border border-slate-200">
+                            <input type="number" id="stock-year-inp" value="${stockLifeSelectedYear}" class="w-14 bg-transparent text-slate-900 font-bold outline-none text-center">
+                            <button type="button" onclick="setStockLifeZoom('year')" class="px-2 py-0.5 rounded-lg ${stockLifeZoom==='year' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'} font-bold">${hi ? 'साल देखें' : 'Year'}</button>
+                        </div>
+                        <div class="inline-flex items-center gap-1 bg-amber-50 rounded-xl px-2 py-1 border border-amber-200">
+                            <span class="font-bold text-amber-900">${hi ? 'तारीख:' : 'Date:'}</span>
+                            <input type="date" id="stock-date-lookup" value="${stockLifeSelectedDate}" onchange="setStockLifeZoom(stockLifeZoom)" class="bg-transparent text-slate-900 font-bold outline-none">
+                        </div>
+                    </div>
+
+                    ${activeWinList ? `
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700">${hi ? 'दशा चुनें:' : 'Select Dasha:'}</span>
+                            <select onchange="setStockLifeZoom('${stockLifeZoom}', Number(this.value))" class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-900">
+                                ${activeWinList.map((w, idx) => `<option value="${idx}" ${idx===stockLifeSelectedDashaIdx ? 'selected' : ''}>${w.label}</option>`).join('')}
+                            </select>
+                        </div>
+                    ` : ''}
+
+                    <div id="stock-hover-bar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
+                        <div><span class="text-slate-500">${lookupPt ? (hi ? 'चयनित तारीख:' : 'Selected Date:') : (hi ? 'वर्तमान स्थिति:' : 'Current:')}</span> <strong class="text-slate-900">${focusPt.dateStr}</strong> (${focusPt.ageY.toFixed(1)} ${hi ? 'वर्ष' : 'yrs'})</div>
+                        <div class="font-bold text-indigo-800">${pName(focusPt.d5.md)}›${pName(focusPt.d5.ad)}›${pName(focusPt.d5.pd)} • योगिनी: ${focusPt.yog.mdName}/${focusPt.yog.adName} • चर: ${RASHIS[focusPt.chara.mdR-1].hindi} • SAV:${focusPt.savAvg}</div>
+                        <div class="font-extrabold ${focusPt.val >= 55 ? 'text-emerald-700' : 'text-rose-700'}">${focusPt.val}% (${focusPt.evTag})</div>
+                    </div>
+
+                    <div class="relative w-full overflow-hidden rounded-xl bg-white border border-slate-200">
+                        <svg id="stock-life-svg" viewBox="0 0 ${W} ${H}" class="w-full h-56 cursor-crosshair select-none touch-none bg-white">
+                            <defs>
+                                <linearGradient id="whiteStockGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.30" />
+                                    <stop offset="65%" stop-color="#3b82f6" stop-opacity="0.08" />
+                                    <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.02" />
+                                </linearGradient>
+                            </defs>
+                            ${[20, 40, 50, 60, 80].map(v => `<line x1="${PAD_L}" y1="${toY(v).toFixed(1)}" x2="${W-PAD_R}" y2="${toY(v).toFixed(1)}" stroke="${v===50 ? '#94a3b8' : '#e2e8f0'}" stroke-dasharray="${v===50 ? '4 4' : ''}" stroke-width="1" /><text x="4" y="${(toY(v)+3).toFixed(1)}" font-size="9" fill="#64748b">${v}</text>`).join('')}
+                            <polygon points="${areaPts}" fill="url(#whiteStockGrad)" />
+                            <polyline points="${pts}" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" />
+                            <line x1="${focusX.toFixed(1)}" y1="${PAD_T}" x2="${focusX.toFixed(1)}" y2="${PAD_T+plotH}" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 3" />
+                            <circle cx="${toX(peak.idx).toFixed(1)}" cy="${toY(peak.val).toFixed(1)}" r="4" fill="#059669" stroke="#fff" stroke-width="1.5" />
+                            <circle cx="${toX(dip.idx).toFixed(1)}" cy="${toY(dip.val).toFixed(1)}" r="4" fill="#e11d48" stroke="#fff" stroke-width="1.5" />
+                            <line id="stock-crosshair-x" x1="-10" y1="${PAD_T}" x2="-10" y2="${PAD_T+plotH}" stroke="#334155" stroke-width="1" stroke-dasharray="2 2" />
+                            <circle id="stock-crosshair-dot" cx="-10" cy="-10" r="4.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+                            ${[0, 0.25, 0.5, 0.75, 1].map(f => {
+                                const pt = series[Math.min(series.length - 1, Math.round(f * (series.length - 1)))];
+                                const x = toX(pt.idx).toFixed(1);
+                                return `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#64748b">${stockLifeZoom==='full' ? Math.round(pt.ageY)+'y' : pt.dateStr.slice(3)}</text>`;
+                            }).join('')}
+                        </svg>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950"><span class="text-emerald-700 font-bold">▲ शिखर (Peak):</span> ${peak.dateStr} (${peak.ageY.toFixed(1)} वर्ष) • <strong>${peak.val}%</strong></div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950"><span class="text-rose-700 font-bold">▼ सतर्कता (Low):</span> ${dip.dateStr} (${dip.ageY.toFixed(1)} वर्ष) • <strong>${dip.val}%</strong></div>
+                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950"><span class="text-amber-700 font-bold">● ${lookupPt ? 'तारीख पर स्थिति' : 'वर्तमान स्थिति'}:</span> ${focusPt.val}% (${pName(focusPt.d5.md)}/${pName(focusPt.d5.ad)})</div>
+                    </div>
+                </div>`;
+        }
+
+        function initStockLifeChartInteractions() {
+            const svg = document.getElementById('stock-life-svg');
+            const bar = document.getElementById('stock-hover-bar');
+            const cxLine = document.getElementById('stock-crosshair-x');
+            const cxDot = document.getElementById('stock-crosshair-dot');
+            if (!svg || !bar || !stockLifeSeriesCache.length) return;
+            const hi = currentLang === 'hi';
+            const pName = id => { const x = PLANETS.find(p => p.id === id); return x ? (hi ? x.hindi : x.en) : id; };
+
+            const handleMove = (clientX) => {
+                const rect = svg.getBoundingClientRect();
+                if (!rect || !rect.width) return;
+                const W = 680, PAD_L = 34, PAD_R = 14, PAD_T = 18, plotH = 220 - 18 - 26;
+                const relX = ((clientX - rect.left) / rect.width) * W;
+                const frac = Math.max(0, Math.min(1, (relX - PAD_L) / (W - PAD_L - PAD_R)));
+                const idx = Math.min(stockLifeSeriesCache.length - 1, Math.round(frac * (stockLifeSeriesCache.length - 1)));
+                const pt = stockLifeSeriesCache[idx];
+                const sx = (PAD_L + frac * (W - PAD_L - PAD_R)).toFixed(1);
+                const sy = (PAD_T + (1 - pt.val / 100) * plotH).toFixed(1);
+                if (cxLine) { cxLine.setAttribute('x1', sx); cxLine.setAttribute('x2', sx); }
+                if (cxDot) { cxDot.setAttribute('cx', sx); cxDot.setAttribute('cy', sy); }
+                bar.innerHTML = `
+                    <div><span class="text-slate-500">${hi ? 'दिनांक:' : 'Date:'}</span> <strong class="text-slate-900">${pt.dateStr}</strong> (${pt.ageY.toFixed(1)} ${hi ? 'वर्ष' : 'yrs'})</div>
+                    <div class="font-bold text-indigo-800">${pName(pt.d5.md)}›${pName(pt.d5.ad)}›${pName(pt.d5.pd)} • योगिनी: ${pt.yog.mdName}/${pt.yog.adName} • चर: ${RASHIS[pt.chara.mdR-1].hindi} • SAV:${pt.savAvg}</div>
+                    <div class="font-extrabold ${pt.val >= 55 ? 'text-emerald-700' : 'text-rose-700'}">${pt.val}% (${pt.evTag})</div>`;
+            };
+
+            svg.onmousemove = (e) => handleMove(e.clientX);
+            svg.ontouchmove = (e) => { if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX); };
+            svg.onclick = (e) => handleMove(e.clientX);
+        }
+
+        // ==================== ASTROLOGER MODE: LOYALTY ENGINE (D1, Chalit, D9, Nakshatra, Rashi, Mulank) ====================
+        function getD9SignFromLon(lon) {
+            const norm = ((lon % 360) + 360) % 360;
+            const rashi0 = Math.floor(norm / 30);
+            const degInSign = norm % 30;
+            const part = Math.min(8, Math.floor(degInSign / (30 / 9)));
+            const startMap = [0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3];
+            return ((startMap[rashi0] + part) % 12) + 1;
+        }
+
+        function reduceDigit1to9(num) {
+            let n = Math.abs(Math.floor(num));
+            while (n > 9) {
+                n = String(n).split('').reduce((a, b) => a + Number(b), 0);
+            }
+            return n || 9;
+        }
+
+        
         function computeLoyaltyProfile(lons, ascDeg, dobStr, pHouseOverride, cMapOverride) {
             const hi = currentLang === 'hi';
             const rLords = { 1:'Mars',2:'Venus',3:'Mercury',4:'Moon',5:'Sun',6:'Mercury',7:'Venus',8:'Mars',9:'Jupiter',10:'Saturn',11:'Saturn',12:'Jupiter' };
@@ -9095,9 +9757,12 @@
                         const lp = computeLoyaltyProfile(lons, lons.Asc || 0, dobStr, pHouse, cMap);
                         return renderLoyaltyGraphCardHTML(lp);
                     })() : ''}
+                    ${(typeof isAstrologerUnlocked !== 'undefined' && isAstrologerUnlocked) ? renderWhiteStockLifeGraphHTML() : ''}
                 </div>
             `;
+            if (typeof isAstrologerUnlocked !== 'undefined' && isAstrologerUnlocked && typeof initStockLifeChartInteractions === 'function') { setTimeout(initStockLifeChartInteractions, 10); }
         }
+
         function getJDFromDateObj(dt) {
             let y = dt.getUTCFullYear(), m = dt.getUTCMonth()+1, d = dt.getUTCDate();
             const utH = dt.getUTCHours() + dt.getUTCMinutes()/60;
