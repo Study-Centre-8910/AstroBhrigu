@@ -1326,7 +1326,8 @@
         let citySearchTimeout = null;
         let selectedCityCoords = { lat: 26.5645, lon: 78.7873 };
 
-        let isAstrologerUnlocked = false;
+        const ASTROLOGER_MODE_KEY = 'astropro_astrologer_mode_v1';
+        let isAstrologerUnlocked = (() => { try { return localStorage.getItem(ASTROLOGER_MODE_KEY) === '1'; } catch(e) { return false; } })();
         let trishulClickCount = 0;
         let trishulClickTimer = null;
         const VALID_ASTROLOGER_UIDS = ['an sharma 8910', 'ansharma8910', 'an 8910', 'an8910', 'एएन शर्मा 8910', 'एएन 8910'];
@@ -1356,8 +1357,15 @@
                 trishulClickTimer = setTimeout(() => { trishulClickCount = 0; }, 1200);
             };
 
-            trishulEl.addEventListener('click', triggerHandler);
-            trishulEl.addEventListener('touchend', triggerHandler);
+            let lastTrishulTouchMs = 0;
+            trishulEl.addEventListener('touchend', (e) => {
+                lastTrishulTouchMs = Date.now();
+                triggerHandler(e);
+            });
+            trishulEl.addEventListener('click', (e) => {
+                if (Date.now() - lastTrishulTouchMs < 450) return;
+                triggerHandler(e);
+            });
         }
 
         function verifyAstrologerUID(e) {
@@ -1365,6 +1373,7 @@
             const rawVal = document.getElementById('input-astrologer-uid').value.trim().toLowerCase().replace(/\s+/g, ' ');
             if (VALID_ASTROLOGER_UIDS.includes(rawVal)) {
                 isAstrologerUnlocked = true;
+                try { localStorage.setItem(ASTROLOGER_MODE_KEY, '1'); } catch(err) {}
                 updateAstrologerModeUI();
                 closeModals();
                 showToast(currentLang === 'hi' ? 'एस्ट्रोलॉजर यूआईडी सत्यापित!' : 'Astrologer UID verified!');
@@ -1375,6 +1384,7 @@
 
         function logoutAstrologerMode() {
             isAstrologerUnlocked = false;
+            try { localStorage.removeItem(ASTROLOGER_MODE_KEY); } catch(err) {}
             hideContextMenus();
             updateAstrologerModeUI();
             showToast(currentLang === 'hi' ? 'एस्ट्रोलॉजर मोड लॉक कर दिया गया है।' : 'Astrologer mode locked.');
@@ -1390,8 +1400,13 @@
                 if (homeBadge) homeBadge.classList.add('hidden');
                 if (lockBtn) lockBtn.classList.add('hidden');
             }
-            renderFullChart();
-            if (typeof renderMainFaladeshPanel === 'function') { try { renderMainFaladeshPanel(); } catch(e){} }
+            const wsView = document.getElementById('view-workspace');
+            if (wsView && !wsView.classList.contains('hidden')) {
+                try { renderFullChart(); } catch(e){}
+                if (typeof activeWsPanel !== 'undefined' && activeWsPanel === 'faladesh' && typeof renderMainFaladeshPanel === 'function') {
+                    try { renderMainFaladeshPanel(); } catch(e){}
+                }
+            }
             if (typeof refreshMilanIfVisible === 'function') { try { refreshMilanIfVisible(); } catch(e){} }
         }
 
@@ -1781,6 +1796,8 @@
 
         function showView(viewName) {
             hideContextMenus();
+            closeModals();
+            toggleWorkspaceSidebar(false);
             ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'workspace'].forEach(v => {
                 const el = document.getElementById(`view-${v}`);
                 if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
@@ -1791,12 +1808,16 @@
         }
 
         function loadWorkspace() {
-            document.getElementById('ws-client-name').textContent = currentChart.clientName || (currentLang === 'hi' ? 'क्लाइंट का नाम' : 'Client Name');
-            const metaParts = [currentChart.dob, currentChart.tob, currentChart.pob].filter(Boolean);
-            document.getElementById('ws-client-meta').textContent = metaParts.join(' • ') || (currentLang === 'hi' ? 'वैदिक कुंडली चार्ट' : 'Vedic Chart');
-            renderFullChart();
-            addToHistoryCharts(currentChart);
-            switchWorkspacePanel('chart', true);
+            try {
+                document.getElementById('ws-client-name').textContent = currentChart.clientName || (currentLang === 'hi' ? 'क्लाइंट का नाम' : 'Client Name');
+                const metaParts = [currentChart.dob, currentChart.tob, currentChart.pob].filter(Boolean);
+                document.getElementById('ws-client-meta').textContent = metaParts.join(' • ') || (currentLang === 'hi' ? 'वैदिक कुंडली चार्ट' : 'Vedic Chart');
+                renderFullChart();
+            } catch (err) {
+                console.error('renderFullChart error:', err);
+            }
+            try { addToHistoryCharts(currentChart); } catch (e) {}
+            try { switchWorkspacePanel('chart', true); } catch (e) {}
             showView('workspace');
         }
 
@@ -2010,10 +2031,24 @@
         }
 
         function loadSavedChartById(id) {
-            const found = getSavedCharts().find(c => c.id === id);
-            if (found) {
-                currentChart = JSON.parse(JSON.stringify(found));
+            try {
+                const found = getSavedCharts().find(c => c.id === id);
+                if (!found) {
+                    showToast(currentLang === 'hi' ? 'कुंडली नहीं मिली' : 'Chart not found');
+                    return;
+                }
+                const copy = JSON.parse(JSON.stringify(found));
+                if (!copy.rashis) copy.rashis = {};
+                if (!copy.planets) copy.planets = {};
+                for (let h = 1; h <= 12; h++) {
+                    if (!copy.rashis[h]) copy.rashis[h] = h;
+                    if (!Array.isArray(copy.planets[h])) copy.planets[h] = [];
+                }
+                currentChart = copy;
                 loadWorkspace();
+            } catch (err) {
+                console.error('loadSavedChartById error:', err);
+                showToast(currentLang === 'hi' ? 'कुंडली खोलने में त्रुटि आई' : 'Error opening chart');
             }
         }
 
@@ -2438,6 +2473,7 @@
                         span.appendChild(rTag);
                     }
 
+                    span.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
                     span.addEventListener('click', (e) => {
                         e.stopPropagation();
                         if (!isAstrologerUnlocked) return;
@@ -2472,6 +2508,7 @@
 
                 poly.addEventListener('touchstart', (e) => {
                     if (!isAstrologerUnlocked) return;
+                    clearTimeout(longPressTimer);
                     poly.classList.add('active-press');
                     longPressTimer = setTimeout(() => {
                         const touch = e.touches[0];
@@ -2549,7 +2586,7 @@
         }
 
         function closeModals() {
-            ['modal-rashi', 'modal-insert-planet', 'modal-swap-planet', 'modal-color-picker', 'modal-conditions', 'modal-more-info', 'modal-confirm', 'modal-astrologer-uid'].forEach(id => {
+            ['modal-rashi', 'modal-insert-planet', 'modal-swap-planet', 'modal-color-picker', 'modal-conditions', 'modal-more-info', 'modal-confirm', 'modal-astrologer-uid', 'modal-astrologer-quit'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
             });
@@ -5664,7 +5701,7 @@
             const moonVim = vimMDs.find(m => m.id === 'Moon' && m.startAge >= 18);
             const lateVim = vimMDs.find(m => m.startAge >= 52 && m.startAge <= 72) || vimMDs[vimMDs.length - 2];
 
-            // Specific Deep Chart Patterns from the 6 R. Reports
+            // Specific Deep Chart Patterns (Classical + Astrologer Rules)
             const isBad = id => ['red', 'orange', 'pink'].includes(cMap[id]);
             const isStrong = id => ['green', 'pureYellow'].includes(cMap[id]);
             const jupProtects = ['green','pureYellow','blue'].includes(cMap.Jupiter);
@@ -5918,36 +5955,89 @@
 
             // 1. Varna (1)
             const varnaScore = a.varna >= b.varna ? 1 : 0;
-            // 2. Vashya (2)
-            const vashyaScore = a.vashya === b.vashya ? 2 : (Math.abs(a.vashya - b.vashya) === 1 ? 1 : 0.5);
+
+            // 2. Vashya (2) — Exact Classical 5x5 Matrix (0:Chatushpada, 1:Manava, 2:Jalachara, 3:Vanachara, 4:Keeta)
+            const VASHYA_MATRIX = [
+                [2,   1,   1,   0.5, 1  ], // Boy Chatushpada
+                [1,   2,   1.5, 0,   1  ], // Boy Manava
+                [1,   1.5, 2,   1,   1  ], // Boy Jalachara
+                [0.5, 0,   1,   2,   0  ], // Boy Vanachara
+                [1,   1,   1,   0,   2  ]  // Boy Keeta
+            ];
+            const vashyaScore = (VASHYA_MATRIX[a.vashya] && VASHYA_MATRIX[a.vashya][b.vashya] !== undefined)
+                ? VASHYA_MATRIX[a.vashya][b.vashya] : 1;
+
             // 3. Tara (3)
             const t1to2 = ((b.nakIdx - a.nakIdx + 27) % 27) % 9;
             const t2to1 = ((a.nakIdx - b.nakIdx + 27) % 27) % 9;
-            const badTara = [2, 4, 6]; // 3rd, 5th, 7th (0-indexed 2,4,6)
+            const badTara = [2, 4, 6]; // Vipat(3), Pratyak(5), Naidhana(7)
             const taraScore = (!badTara.includes(t1to2) && !badTara.includes(t2to1)) ? 3 : (!badTara.includes(t1to2) || !badTara.includes(t2to1) ? 1.5 : 0);
-            // 4. Yoni (4)
-            const yoniScore = a.yoni === b.yoni ? 4 : 2;
-            // 5. Graha Maitri (5)
-            const NATURAL_FRIENDS = {
-                Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun', 'Mercury'], Mars: ['Sun', 'Moon', 'Jupiter'],
-                Mercury: ['Sun', 'Venus'], Jupiter: ['Sun', 'Moon', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Mercury', 'Venus']
+
+            // 4. Yoni (4) — Exact Classical 14x14 Animal Matrix (4, 3, 2, 1, 0)
+            const YONI_ORDER = ['Horse','Elephant','Sheep','Serpent','Dog','Cat','Rat','Cow','Buffalo','Tiger','Deer','Monkey','Mongoose','Lion'];
+            const YONI_MATRIX = [
+                [4,2,2,3,2,2,2,1,0,1,3,3,2,1], // Horse
+                [2,4,3,3,2,2,2,2,3,1,2,3,2,0], // Elephant
+                [2,3,4,2,1,2,1,3,3,1,2,0,3,1], // Sheep
+                [3,3,2,4,2,1,1,1,1,2,2,2,0,2], // Serpent
+                [2,2,1,2,4,2,1,2,2,1,0,2,1,1], // Dog
+                [2,2,2,1,2,4,0,2,2,1,3,3,2,1], // Cat
+                [2,2,1,1,1,0,4,2,2,2,2,2,1,2], // Rat
+                [1,2,3,1,2,2,2,4,3,0,3,2,2,1], // Cow
+                [0,3,3,1,2,2,2,3,4,1,2,2,2,1], // Buffalo
+                [1,1,1,2,1,1,2,0,1,4,1,1,2,1], // Tiger
+                [3,2,2,2,0,3,2,3,2,1,4,2,2,1], // Deer
+                [3,3,0,2,2,3,2,2,2,1,2,4,3,2], // Monkey
+                [2,2,3,0,1,2,1,2,2,2,2,3,4,2], // Mongoose
+                [1,0,1,2,1,1,2,1,1,1,1,2,2,4]  // Lion
+            ];
+            const yIdx1 = YONI_ORDER.indexOf(a.yoni);
+            const yIdx2 = YONI_ORDER.indexOf(b.yoni);
+            const yoniScore = (yIdx1 !== -1 && yIdx2 !== -1) ? YONI_MATRIX[yIdx1][yIdx2] : 2;
+
+            // 5. Graha Maitri (5) — Exact 7x7 Natural Friendship (F=Friend, N=Neutral, E=Enemy)
+            const GM_REL = {
+                Sun:     { Sun:'F', Moon:'F', Mars:'F', Mercury:'N', Jupiter:'F', Venus:'E', Saturn:'E' },
+                Moon:    { Sun:'F', Moon:'F', Mars:'N', Mercury:'F', Jupiter:'N', Venus:'N', Saturn:'N' },
+                Mars:    { Sun:'F', Moon:'F', Mars:'F', Mercury:'E', Jupiter:'F', Venus:'N', Saturn:'N' },
+                Mercury: { Sun:'F', Moon:'E', Mars:'N', Mercury:'F', Jupiter:'N', Venus:'F', Saturn:'N' },
+                Jupiter: { Sun:'F', Moon:'F', Mars:'F', Mercury:'E', Jupiter:'F', Venus:'E', Saturn:'N' },
+                Venus:   { Sun:'E', Moon:'E', Mars:'N', Mercury:'F', Jupiter:'N', Venus:'F', Saturn:'F' },
+                Saturn:  { Sun:'E', Moon:'E', Mars:'E', Mercury:'F', Jupiter:'N', Venus:'F', Saturn:'F' }
             };
-            const f12 = NATURAL_FRIENDS[a.lord]?.includes(b.lord);
-            const f21 = NATURAL_FRIENDS[b.lord]?.includes(a.lord);
-            const maitriScore = a.lord === b.lord ? 5 : (f12 && f21 ? 5 : (f12 || f21 ? 4 : 1));
-            // 6. Gana (6)
+            let maitriScore = 0;
+            if (a.lord === b.lord) {
+                maitriScore = 5;
+            } else {
+                const r12 = GM_REL[a.lord]?.[b.lord] || 'N';
+                const r21 = GM_REL[b.lord]?.[a.lord] || 'N';
+                const pair = [r12, r21].sort().join('');
+                if (pair === 'FF') maitriScore = 5;
+                else if (pair === 'FN') maitriScore = 4;
+                else if (pair === 'NN') maitriScore = 3;
+                else if (pair === 'EF') maitriScore = 1;
+                else if (pair === 'EN') maitriScore = 0.5;
+                else maitriScore = 0; // EE
+            }
+
+            // 6. Gana (6) — Exact Classical 3x3 Matrix
             let ganaScore = 0;
             if (a.gana === b.gana) ganaScore = 6;
-            else if ((a.gana === 'Deva' && b.gana === 'Manushya') || (a.gana === 'Manushya' && b.gana === 'Deva')) ganaScore = 5;
-            else if (a.gana === 'Rakshasa' && b.gana !== 'Rakshasa') ganaScore = 1;
+            else if (a.gana === 'Deva' && b.gana === 'Manushya') ganaScore = 6;
+            else if (a.gana === 'Manushya' && b.gana === 'Deva') ganaScore = 5;
+            else if (a.gana === 'Rakshasa' && b.gana === 'Deva') ganaScore = 1;
             else ganaScore = 0;
+
             // 7. Bhakoot (7)
             const rDiff = ((b.moonRashi - a.moonRashi + 12) % 12) + 1;
             const bhakootScore = [2, 5, 6, 8, 9, 12].includes(rDiff) ? 0 : 7;
+            const bhakootCancelled = bhakootScore === 0 && (a.lord === b.lord || (GM_REL[a.lord]?.[b.lord] === 'F' && GM_REL[b.lord]?.[a.lord] === 'F'));
+
             // 8. Nadi (8)
             const nadiScore = a.nadi !== b.nadi ? 8 : 0;
+            const nadiCancelled = nadiScore === 0 && ((a.moonRashi === b.moonRashi && a.nakIdx !== b.nakIdx) || (a.nakIdx === b.nakIdx && a.moonRashi !== b.moonRashi));
 
-            const total = varnaScore + vashyaScore + taraScore + yoniScore + maitriScore + ganaScore + bhakootScore + nadiScore;
+            const total = Number((varnaScore + vashyaScore + taraScore + yoniScore + maitriScore + ganaScore + bhakootScore + nadiScore).toFixed(1));
             const verdictHi = total >= 28 ? 'उत्तम मिलान' : (total >= 18 ? 'मध्यम / शुभ मिलान' : 'सामान्य से कम (परामर्श आवश्यक)');
             const verdictEn = total >= 28 ? 'Excellent Match' : (total >= 18 ? 'Good / Compatible Match' : 'Low Score (Needs Review)');
 
@@ -5988,6 +6078,8 @@
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap gap-4">
                     <span><strong>${n1}:</strong> ${a.isManglik ? (currentLang === 'hi' ? 'मांगलिक (भाव ' + a.marsHouse + ')' : 'Manglik (H' + a.marsHouse + ')') : (currentLang === 'hi' ? 'मांगलिक नहीं' : 'Non-Manglik')}</span>
                     <span><strong>${n2}:</strong> ${b.isManglik ? (currentLang === 'hi' ? 'मांगलिक (भाव ' + b.marsHouse + ')' : 'Manglik (H' + b.marsHouse + ')') : (currentLang === 'hi' ? 'मांगलिक नहीं' : 'Non-Manglik')}</span>
+                ${bhakootCancelled ? `<span>• <strong>${currentLang==='hi'?'भकूट परिहार:':'Bhakoot Parihar:'}</strong> ${currentLang==='hi'?'राशि स्वामी मित्र/समान होने से भकूट दोष भंग।':'Cancelled by Moon lord friendship.'}</span>` : ''}
+                    ${nadiCancelled ? `<span>• <strong>${currentLang==='hi'?'नाड़ी परिहार:':'Nadi Parihar:'}</strong> ${currentLang==='hi'?'राशि/नक्षत्र भेद से नाड़ी दोष में आंशिक परिहार।':'Partial relief by Rashi/Nakshatra difference.'}</span>` : ''}
                 </div>
                 ${milanLoyaltyHTML}
             `;
