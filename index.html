@@ -184,7 +184,7 @@
         </div>
     
         <div class="w-full flex justify-start mt-8 pt-2">
-            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.0" data-lang-hi="वर्जन 1.0">वर्जन 1.0</span>
+            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.0.1" data-lang-hi="वर्जन 1.0.1">वर्जन 1.0.1</span>
         </div>
     </div>
 
@@ -2425,6 +2425,71 @@
                         }
                     }
                 });
+            }
+
+            // Step E: Rahu Dispositor, Bypass, Co-Planet & Aspect Check
+            const pMapE = {};
+            for (let hh = 1; hh <= 12; hh++) {
+                const rN = targetChart.rashis[hh];
+                (targetChart.planets[hh] || []).forEach(po => {
+                    pMapE[po.id] = { obj: po, house: hh, rashi: rN };
+                });
+            }
+            if (pMapE.Rahu) {
+                const rInfo = pMapE.Rahu;
+                const rH = rInfo.house;
+                const rR = rInfo.rashi;
+                const hPlanets = targetChart.planets[rH] || [];
+                const rObj = rInfo.obj;
+                const dispObjMeta = RASHIS.find(x => x.num === rR);
+                const dispId = dispObjMeta ? dispObjMeta.lord : null;
+                const dispInfo = dispId ? pMapE[dispId] : null;
+
+                let dispBypassed = false;
+                let dispHealthy = false;
+                if (dispInfo) {
+                    const dc = dispInfo.obj.autoColor;
+                    if (dc === 'golden' || dc === 'green' || dc === 'pureYellow' || dc === 'pink') dispHealthy = true;
+                    const dispSignMeta = RASHIS.find(x => x.num === dispInfo.rashi);
+                    const dispSignLord = dispSignMeta ? dispSignMeta.lord : null;
+                    if (dispSignLord && pMapE[dispSignLord] && pMapE[dispSignLord].house === dispInfo.house) {
+                        const slColor = pMapE[dispSignLord].obj.autoColor;
+                        if (slColor === 'golden' || slColor === 'green' || slColor === 'pureYellow' || isStrongInRashi(dispSignLord, dispInfo.rashi)) {
+                            dispBypassed = true;
+                        }
+                    }
+                }
+
+                let jupAspectsRahu = false;
+                if (pMapE.Jupiter) {
+                    const jH = pMapE.Jupiter.house;
+                    const jCol = pMapE.Jupiter.obj.autoColor;
+                    const distFromJ = ((rH - jH + 12) % 12) + 1;
+                    if ((jCol === 'golden' || jCol === 'green' || jCol === 'pureYellow' || jCol === 'blue') && [1, 5, 7, 9].includes(distFromJ)) {
+                        jupAspectsRahu = true;
+                    }
+                }
+
+                if (rH === 2 && hPlanets.length === 1) {
+                    if (dispInfo && !dispBypassed && !dispHealthy && !jupAspectsRahu) {
+                        if (dispInfo.obj.autoColor === 'red') rObj.autoColor = 'red';
+                        else if (dispInfo.obj.autoColor === 'orange') rObj.autoColor = 'orange';
+                    } else {
+                        rObj.autoColor = 'pureYellow';
+                    }
+                } else if (hPlanets.length > 1 && rH !== 6 && rH !== 12) {
+                    const coPlanets = hPlanets.filter(x => x.id !== 'Rahu');
+                    const hasStrongGood = coPlanets.some(x => ['golden', 'green', 'pureYellow'].includes(x.autoColor));
+                    const hasRed = coPlanets.some(x => x.autoColor === 'red');
+                    const hasOrange = coPlanets.some(x => x.autoColor === 'orange');
+                    if (hasRed && !hasStrongGood && !jupAspectsRahu) rObj.autoColor = 'red';
+                    else if (hasOrange && !hasStrongGood && !jupAspectsRahu) rObj.autoColor = 'orange';
+                    else if (hasStrongGood && ['orange', 'red', 'blue'].includes(rObj.autoColor)) rObj.autoColor = 'pureYellow';
+                    else if (dispInfo && !dispBypassed && !dispHealthy && !jupAspectsRahu && !hasStrongGood) {
+                        if (dispInfo.obj.autoColor === 'red') rObj.autoColor = 'red';
+                        else if (dispInfo.obj.autoColor === 'orange') rObj.autoColor = 'orange';
+                    }
+                }
             }
         }
 
