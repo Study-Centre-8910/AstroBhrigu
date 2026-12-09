@@ -184,7 +184,7 @@
         </div>
     
         <div class="w-full flex justify-start mt-8 pt-2">
-            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.0.1" data-lang-hi="वर्जन 1.0.1">वर्जन 1.0.1</span>
+            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.1.1" data-lang-hi="वर्जन 1.1.1">वर्जन 1.1.1</span>
         </div>
     </div>
 
@@ -571,6 +571,10 @@
                     <i data-lucide="scroll-text" class="w-4 h-4 text-amber-600 shrink-0"></i>
                     <span data-lang-en="Faladesh & Remedies" data-lang-hi="फलादेश">फलादेश</span>
                 </button>
+                <button type="button" onclick="switchWorkspacePanel('kp')" id="nav-ws-kp" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 border border-transparent transition-colors text-left">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                    <span data-lang-en="KP Astrology" data-lang-hi="केपी ज्योतिष (KP)">केपी ज्योतिष (KP)</span>
+                </button>
                 <!-- विशेष कुंडलियां (Advanced Charts) सब-मेनू -->
                 <div>
                     <button type="button" onclick="toggleSidebarGroup('adv')" id="nav-ws-mahakundli" class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 border border-transparent transition-colors text-left">
@@ -858,13 +862,34 @@
             <!-- पैनल 9: फलादेश (साढ़ेसाती + रत्न और उपाय) -->
             <div id="ws-panel-faladesh" class="hidden w-full max-w-4xl flex-col gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-lang-en="Faladesh (Sade Sati, Gemstones & Remedies)" data-lang-hi="फलादेश (साढ़ेसाती, रत्न व उपाय)">फलादेश (साढ़ेसाती, रत्न व उपाय)</h2>
-                            <p class="text-xs text-slate-500" data-lang-en="Detailed Saturn Sade Sati / Dhaiya explanation alongside Gemstone & Mantra Remedies" data-lang-hi="साढ़ेसाती व ढैया का विस्तृत विवरण तथा रत्न व सरल वैदिक उपाय">साढ़ेसाती व ढैया का विस्तृत विवरण तथा रत्न व सरल वैदिक उपाय</p>
+                            <h2 id="fal-panel-title" class="text-base sm:text-lg font-bold text-slate-900" data-lang-en="Faladesh & Chandra Rashi" data-lang-hi="फलादेश व चंद्र राशि पारंपरिक">फलादेश व चंद्र राशि पारंपरिक</h2>
+                            <p class="text-[11px] text-slate-500" data-lang-en="Swipe left/right or tap tabs below" data-lang-hi="फलादेश और चंद्र राशि पारंपरिक के लिए टैब चुनें या स्वाइप करें">फलादेश और चंद्र राशि पारंपरिक के लिए टैब चुनें या स्वाइप करें</p>
+                        </div>
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto">
+                            <button type="button" onclick="setFaladeshSubTab('faladesh')" id="fal-tab-faladesh" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition-colors" data-lang-en="Faladesh" data-lang-hi="फलादेश">फलादेश</button>
+                            <button type="button" onclick="setFaladeshSubTab('chandra')" id="fal-tab-chandra" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors" data-lang-en="Chandra Rashi (Paramparik)" data-lang-hi="चंद्र राशि पारंपरिक">चंद्र राशि पारंपरिक</button>
                         </div>
                     </div>
                     <div id="main-faladesh-content" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- पैनल 8: केपी ज्योतिष (KP Significators & Sub-Lords) -->
+            <div id="ws-panel-kp" class="hidden w-full max-w-4xl flex-col gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-lang-en="KP Astrology (Significators & Sub-Lords)" data-lang-hi="केपी ज्योतिष (नक्षत्र, सब-लॉर्ड व सिग्निफिकेटर)">केपी ज्योतिष (नक्षत्र, सब-लॉर्ड व सिग्निफिकेटर)</h2>
+                            <p class="text-xs text-slate-500" data-lang-en="Mobile-friendly Planet & House Significators (A-B-C-D) with KP Sub & Sub-Sub Lords." data-lang-hi="हर ग्रह के नक्षत्र, सब-लॉर्ड, सब-सब लॉर्ड और किस भाव का सिग्निफिकेंस किस ग्रह पर है।">हर ग्रह के नक्षत्र, सब-लॉर्ड, सब-सब लॉर्ड और किस भाव का सिग्निफिकेंस किस ग्रह पर है।</p>
+                        </div>
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto">
+                            <button type="button" onclick="setKPSubTab('planets')" id="kp-tab-planets" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-800 shadow-xs transition-colors">ग्रह सिग्निफिकेटर</button>
+                            <button type="button" onclick="setKPSubTab('houses')" id="kp-tab-houses" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors">भाव सिग्निफिकेटर (1–12)</button>
+                        </div>
+                    </div>
+                    <div id="main-kp-content" class="space-y-4"></div>
                 </div>
             </div>
         </main>
@@ -3610,7 +3635,7 @@
             activeWsPanel = panel;
             if (!skipSidebarClose) toggleWorkspaceSidebar(false);
 
-            ['chart', 'dasha', 'shadbala', 'varga', 'person', 'mahakundli', 'other', 'analysis', 'faladesh'].forEach(p => {
+            ['chart', 'dasha', 'shadbala', 'varga', 'person', 'mahakundli', 'other', 'analysis', 'faladesh', 'kp'].forEach(p => {
                 const el = document.getElementById(`ws-panel-${p}`);
                 if (el) {
                     el.classList.toggle('hidden', p !== panel);
@@ -3638,7 +3663,8 @@
                 mahakundli: { hi: 'विशेष कुंडलियां', en: 'Advanced Charts' },
                 other:      { hi: 'अन्य • नक्षत्र रिपोर्ट', en: 'Other • Nakshatra Report' },
                 analysis:   { hi: 'कुंडली विवरण (Analysis)', en: 'Analysis' },
-                faladesh:   { hi: 'फलादेश (साढ़ेसाती व उपाय)', en: 'Faladesh & Remedies' }
+                faladesh:   { hi: 'फलादेश (साढ़ेसाती व उपाय)', en: 'Faladesh & Remedies' },
+                kp:         { hi: 'केपी ज्योतिष (KP)', en: 'KP Astrology' }
             };
             if (pill && titles[panel]) {
                 if (panel === 'chart') setD1CompareMode(d1CompareMode);
@@ -3652,7 +3678,8 @@
             if (panel === 'mahakundli') initMahakundliView();
             if (panel === 'other') initOtherView();
             if (panel === 'analysis') renderMainAnalysisPanel();
-            if (panel === 'faladesh') renderMainFaladeshPanel();
+            if (panel === 'faladesh') { setupFaladeshSwipe(); renderMainFaladeshPanel(); }
+            if (panel === 'kp') renderMainKPPanel();
         }
 
         // ==================== देशांतर (Longitudes) हेल्पर ====================
@@ -4444,6 +4471,52 @@
             else if (nakNo >= 4 && nakNo <= 15) { payaHi = 'चांदी (रजत पाया)'; payaEn = 'Silver (Rajat Paya)'; }
             else if (nakNo >= 16 && nakNo <= 24) { payaHi = 'तांबा (ताम्र पाया)'; payaEn = 'Copper (Tamra Paya)'; }
 
+            // Dynamic Lucky Numbers & Rashi Attributes (moved into Person Details)
+            const d1StPD = {};
+            for (let hh = 1; hh <= 12; hh++) ((currentChart.planets && currentChart.planets[hh]) || []).forEach(p => { d1StPD[p.id] = p; });
+            const deepPowersPD = typeof computeDeepGrahaBalaPowers === 'function' ? computeDeepGrahaBalaPowers(lons, d1StPD) : {};
+            const PLANET_NUM_PD = { Sun:1, Moon:2, Jupiter:3, Rahu:4, Mercury:5, Venus:6, Ketu:7, Saturn:8, Mars:9 };
+            const rLordsPD = { 1:'Mars',2:'Venus',3:'Mercury',4:'Moon',5:'Sun',6:'Mercury',7:'Venus',8:'Mars',9:'Jupiter',10:'Saturn',11:'Saturn',12:'Jupiter' };
+            const lagR_PD = Math.floor((((lons.Asc||0)%360)+360)%360/30)+1;
+            const dobStrPD = currentChart.dob || document.getElementById('inDate')?.value || '';
+            const reduce1to9PD = n => { n = Math.abs(Math.floor(n)); while (n > 9) n = String(n).split('').reduce((a,b)=>a+Number(b),0); return n || 9; };
+            let mulPD = null, bhagPD = null;
+            if (dobStrPD.includes('-')) {
+                const pts = dobStrPD.split('-').map(Number);
+                if (pts[2]) {
+                    mulPD = reduce1to9PD(pts[2]);
+                    bhagPD = reduce1to9PD(pts.join(''));
+                }
+            }
+            const trikLordsPD = [rLordsPD[lagR_PD], rLordsPD[((lagR_PD-1+4)%12)+1], rLordsPD[((lagR_PD-1+8)%12)+1], rashiObj.lord];
+            const dynNumsPD = [];
+            trikLordsPD.forEach(id => {
+                const pw = deepPowersPD[id] !== undefined ? deepPowersPD[id] : 60;
+                if (pw >= 55 && PLANET_NUM_PD[id] && !dynNumsPD.includes(PLANET_NUM_PD[id])) dynNumsPD.push(PLANET_NUM_PD[id]);
+            });
+            if (mulPD && !dynNumsPD.includes(mulPD)) dynNumsPD.push(mulPD);
+            if (bhagPD && !dynNumsPD.includes(bhagPD)) dynNumsPD.push(bhagPD);
+            if (dynNumsPD.length < 3) {
+                trikLordsPD.forEach(id => { if (PLANET_NUM_PD[id] && !dynNumsPD.includes(PLANET_NUM_PD[id])) dynNumsPD.push(PLANET_NUM_PD[id]); });
+            }
+            const dynamicLuckyNumsPD = dynNumsPD.slice(0, 4).sort((a,b)=>a-b).join(', ');
+
+            const RASHI_PERSON_META = {
+                1: { dayHi:'मंगलवार, गुरुवार', dayEn:'Tuesday, Thursday', colorHi:'लाल, केसरिया, पीला', colorEn:'Red, Saffron, Yellow', gemHi:'मूंगा • हनुमान जी', gemEn:'Red Coral • Lord Hanuman' },
+                2: { dayHi:'शुक्रवार, बुधवार', dayEn:'Friday, Wednesday', colorHi:'सफेद, क्रीम, हरा', colorEn:'White, Cream, Green', gemHi:'हीरा / ओपल • माँ लक्ष्मी', gemEn:'Diamond / Opal • Maa Lakshmi' },
+                3: { dayHi:'बुधवार, शुक्रवार', dayEn:'Wednesday, Friday', colorHi:'हरा, हल्का पीला, क्रीम', colorEn:'Green, Light Yellow, Cream', gemHi:'पन्ना • भगवान गणेश', gemEn:'Emerald • Lord Ganesha' },
+                4: { dayHi:'सोमवार, गुरुवार', dayEn:'Monday, Thursday', colorHi:'सफेद, सिल्वर, हल्का पीला', colorEn:'White, Silver, Light Yellow', gemHi:'मोती • भगवान शिव', gemEn:'Pearl • Lord Shiva' },
+                5: { dayHi:'रविवार, मंगलवार', dayEn:'Sunday, Tuesday', colorHi:'सुनहरा, केसरिया, लाल', colorEn:'Gold, Saffron, Red', gemHi:'माणिक्य • सूर्य देव', gemEn:'Ruby • Surya Dev' },
+                6: { dayHi:'बुधवार, शुक्रवार', dayEn:'Wednesday, Friday', colorHi:'हरा, सफेद, हल्का नीला', colorEn:'Green, White, Light Blue', gemHi:'पन्ना • भगवान विष्णु', gemEn:'Emerald • Lord Vishnu' },
+                7: { dayHi:'शुक्रवार, शनिवार', dayEn:'Friday, Saturday', colorHi:'सफेद, गुलाबी, आसमानी', colorEn:'White, Pink, Sky Blue', gemHi:'हीरा / ओपल • माँ दुर्गा', gemEn:'Diamond / Opal • Maa Durga' },
+                8: { dayHi:'मंगलवार, सोमवार', dayEn:'Tuesday, Monday', colorHi:'लाल, मैरून, सफेद', colorEn:'Red, Maroon, White', gemHi:'मूंगा / मोती • हनुमान जी व शिव जी', gemEn:'Coral / Pearl • Hanuman & Shiva' },
+                9: { dayHi:'गुरुवार, रविवार', dayEn:'Thursday, Sunday', colorHi:'पीला, सुनहरा, केसरिया', colorEn:'Yellow, Gold, Saffron', gemHi:'पुखराज • भगवान विष्णु', gemEn:'Yellow Sapphire • Lord Vishnu' },
+                10:{ dayHi:'शनिवार, बुधवार', dayEn:'Saturday, Wednesday', colorHi:'नीला, काला, स्लेटी', colorEn:'Blue, Black, Grey', gemHi:'नीलम (सलाह से) • शनि देव व शिव जी', gemEn:'Blue Sapphire • Shani & Shiva' },
+                11:{ dayHi:'शनिवार, शुक्रवार', dayEn:'Saturday, Friday', colorHi:'आसमानी, नीला, बैंगनी', colorEn:'Sky Blue, Blue, Violet', gemHi:'नीलम / पन्ना • भगवान शिव', gemEn:'Blue Sapphire / Emerald • Shiva' },
+                12:{ dayHi:'गुरुवार, सोमवार', dayEn:'Thursday, Monday', colorHi:'पीला, सफेद, केसरिया', colorEn:'Yellow, White, Saffron', gemHi:'पुखराज / मोती • भगवान विष्णु', gemEn:'Yellow Sapphire / Pearl • Vishnu' }
+            };
+            const rpMeta = RASHI_PERSON_META[moonRashi] || RASHI_PERSON_META[1];
+
             const cards = [
                 { hi: 'वर्ण', en: 'Varna', valHi: varnaHi, valEn: varnaEn },
                 { hi: 'योनि', en: 'Yoni', valHi: yoni[0], valEn: yoni[1] },
@@ -4451,7 +4524,11 @@
                 { hi: 'गण', en: 'Gana', valHi: ganaHi, valEn: ganaEn },
                 { hi: 'नाड़ी', en: 'Nadi', valHi: nadiHi, valEn: nadiEn },
                 { hi: 'पाया', en: 'Paya', valHi: payaHi, valEn: payaEn },
-                { hi: 'चंद्र राशि व नक्षत्र', en: 'Moon Sign & Nakshatra', valHi: `${rashiObj.hindi} • ${nakName} (${pada})`, valEn: `${rashiObj.enName} • ${nakName} (${pada})` }
+                { hi: 'चंद्र राशि व नक्षत्र', en: 'Moon Sign & Nakshatra', valHi: `${rashiObj.hindi} • ${nakName} (${pada})`, valEn: `${rashiObj.enName} • ${nakName} (${pada})` },
+                { hi: 'शुभ अंक (कुंडली अनुसार)', en: 'Lucky Numbers (Chart-based)', valHi: dynamicLuckyNumsPD, valEn: dynamicLuckyNumsPD },
+                { hi: 'शुभ वार', en: 'Favorable Days', valHi: rpMeta.dayHi, valEn: rpMeta.dayEn },
+                { hi: 'शुभ रंग', en: 'Favorable Colors', valHi: rpMeta.colorHi, valEn: rpMeta.colorEn },
+                { hi: 'रत्न व इष्ट', en: 'Gemstone & Deity', valHi: rpMeta.gemHi, valEn: rpMeta.gemEn }
             ];
 
             const grid = document.getElementById('person-avakahada-grid');
@@ -9707,11 +9784,307 @@
             }
         }
 
+        
+        // ==================== केपी ज्योतिष (KP SIGNIFICATORS & SUB-LORDS - MOBILE FIRST) ====================
+        let activeKPSubTab = 'planets';
+
+        function setKPSubTab(tab) {
+            activeKPSubTab = tab === 'houses' ? 'houses' : 'planets';
+            const bP = document.getElementById('kp-tab-planets');
+            const bH = document.getElementById('kp-tab-houses');
+            if (bP && bH) {
+                bP.className = activeKPSubTab === 'planets' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-800 shadow-xs transition-colors' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors';
+                bH.className = activeKPSubTab === 'houses' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-800 shadow-xs transition-colors' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors';
+            }
+            renderMainKPPanel();
+        }
+
+        function getKPSubLordInfo(lon) {
+            const norm = ((lon % 360) + 360) % 360;
+            const nakSpan = 360 / 27;
+            const nakIdx = Math.floor(norm / nakSpan) % 27;
+            const starLord = VIM_ORDER[nakIdx % 9].id;
+            const degInNak = norm % nakSpan;
+            const startIdx = nakIdx % 9;
+            let acc = 0, subLord = starLord, subSubLord = starLord;
+            for (let i = 0; i < 9; i++) {
+                const s = VIM_ORDER[(startIdx + i) % 9];
+                const span = nakSpan * (s.years / 120);
+                if (degInNak <= acc + span || i === 8) {
+                    subLord = s.id;
+                    const degInSub = Math.max(0, degInNak - acc);
+                    let acc2 = 0;
+                    const sIdx = (startIdx + i) % 9;
+                    for (let j = 0; j < 9; j++) {
+                        const ss = VIM_ORDER[(sIdx + j) % 9];
+                        const span2 = span * (ss.years / 120);
+                        if (degInSub <= acc2 + span2 || j === 8) { subSubLord = ss.id; break; }
+                        acc2 += span2;
+                    }
+                    break;
+                }
+                acc += span;
+            }
+            const rashiNum = Math.floor(norm / 30) + 1;
+            const signLord = RASHIS[rashiNum - 1]?.lord || 'Mars';
+            return { nakIdx, rashiNum, signLord, starLord, subLord, subSubLord, degInSign: norm % 30 };
+        }
+
+        function renderMainKPPanel() {
+            const box = document.getElementById('main-kp-content');
+            if (!box) return;
+            const hi = currentLang === 'hi';
+            const rawLons = getChartLongitudes();
+            const norm = x => ((x % 360) + 360) % 360;
+            const kpLons = {};
+            for (const [k, v] of Object.entries(rawLons)) {
+                if (typeof v === 'number') kpLons[k] = norm(v - 0.10);
+            }
+            const rashiOf = lon => Math.floor(norm(lon) / 30) + 1;
+            const lagnaR = rashiOf(kpLons.Asc || 0);
+            const rLord = r => RASHIS[(r - 1 + 12) % 12]?.lord || 'Mars';
+            const pName = id => { const x = PLANETS.find(p => p.id === id); return x ? (hi ? x.hindi : x.en) : id; };
+            const rName = r => (hi ? RASHIS[(r - 1 + 12) % 12]?.hindi : RASHIS[(r - 1 + 12) % 12]?.enName) || r;
+            const nakName = idx => hi ? NAKSHATRAS_HI[idx] : NAKSHATRAS_EN[idx];
+
+            const pHouse = {}, ownedHouses = {};
+            PLANETS.forEach(p => { ownedHouses[p.id] = []; });
+            for (let h = 1; h <= 12; h++) {
+                const r = ((lagnaR - 1 + h - 1) % 12) + 1;
+                const lord = rLord(r);
+                if (ownedHouses[lord]) ownedHouses[lord].push(h);
+            }
+            PLANETS.forEach(p => {
+                pHouse[p.id] = ((rashiOf(kpLons[p.id] || 0) - lagnaR + 12) % 12) + 1;
+            });
+
+            const planetSigs = {};
+            const houseSigs = {};
+            for (let h = 1; h <= 12; h++) houseSigs[h] = [];
+
+            const planetRows = PLANETS.map(p => {
+                const info = getKPSubLordInfo(kpLons[p.id] || 0);
+                const lvlA = pHouse[info.starLord] ? [pHouse[info.starLord]] : [];
+                const lvlB = [pHouse[p.id]];
+                const lvlC = ownedHouses[info.starLord] || [];
+                const lvlD = ownedHouses[p.id] || [];
+                const allSigs = [...new Set([...lvlA, ...lvlB, ...lvlC, ...lvlD])].sort((a, b) => a - b);
+                planetSigs[p.id] = { info, lvlA, lvlB, lvlC, lvlD, allSigs };
+                allSigs.forEach(h => {
+                    if (!houseSigs[h].includes(p.id)) houseSigs[h].push(p.id);
+                });
+                return { id: p.id, info, lvlA, lvlB, lvlC, lvlD, allSigs };
+            });
+
+            const birthDate = getChartStartDate();
+            const DAY_LORDS = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+            const dayLord = DAY_LORDS[birthDate.getDay()];
+            const moonKP = getKPSubLordInfo(kpLons.Moon || 0);
+            const ascKP = getKPSubLordInfo(kpLons.Asc || 0);
+
+            const rpBar = `
+                <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs space-y-1.5">
+                    <div class="font-bold text-indigo-950">${hi ? 'KP रूलिंग प्लैनेट्स (Ruling Planets)' : 'KP Ruling Planets'}</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200"><strong>${hi?'दिन':'Day'}:</strong> ${pName(dayLord)}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200"><strong>${hi?'चंद्र नक्षत्र':'Moon Star'}:</strong> ${pName(moonKP.starLord)}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200"><strong>${hi?'चंद्र राशि':'Moon Sign'}:</strong> ${pName(moonKP.signLord)}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200"><strong>${hi?'लग्न नक्षत्र':'Asc Star'}:</strong> ${pName(ascKP.starLord)}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200"><strong>${hi?'लग्न राशि':'Asc Sign'}:</strong> ${pName(ascKP.signLord)}</span>
+                    </div>
+                </div>`;
+
+            if (activeKPSubTab === 'planets') {
+                const cardsHTML = planetRows.map(r => {
+                    const deg = Math.floor(r.info.degInSign);
+                    const min = Math.floor((r.info.degInSign - deg) * 60);
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="font-extrabold text-sm text-slate-900">${pName(r.id)} <span class="text-xs font-semibold text-slate-500">(${rName(r.info.rashiNum)} ${deg}°${String(min).padStart(2,'0')}' • ${hi?'भाव':'H'}${pHouse[r.id]})</span></div>
+                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-extrabold text-[11px]">${hi?'भाव':'H'}: ${r.allSigs.join(', ')}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+                                <div class="p-2 rounded-lg bg-white border border-slate-200"><span class="text-slate-400">${hi?'नक्षत्र':'Nakshatra'}:</span> <strong>${nakName(r.info.nakIdx)}</strong></div>
+                                <div class="p-2 rounded-lg bg-white border border-slate-200"><span class="text-slate-400">${hi?'नक्षत्र स्वामी':'Star Lord'}:</span> <strong>${pName(r.info.starLord)}</strong></div>
+                                <div class="p-2 rounded-lg bg-amber-50 border border-amber-200"><span class="text-amber-700">${hi?'सब-लॉर्ड':'Sub Lord'}:</span> <strong class="text-amber-950">${pName(r.info.subLord)}</strong></div>
+                                <div class="p-2 rounded-lg bg-white border border-slate-200"><span class="text-slate-400">${hi?'सब-सब':'Sub-Sub'}:</span> <strong>${pName(r.info.subSubLord)}</strong></div>
+                            </div>
+                            <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+                                <span><strong>A (नक्षत्र भाव):</strong> ${r.lvlA.join(',') || '-'}</span>
+                                <span><strong>B (स्वभाव):</strong> ${r.lvlB.join(',') || '-'}</span>
+                                <span><strong>C (नक्षत्र स्वामित्व):</strong> ${r.lvlC.join(',') || '-'}</span>
+                                <span><strong>D (स्व-स्वामित्व):</strong> ${r.lvlD.join(',') || '-'}</span>
+                            </div>
+                        </div>`;
+                }).join('');
+                box.innerHTML = rpBar + `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHTML}</div>`;
+            } else {
+                const cuspCards = [];
+                for (let h = 1; h <= 12; h++) {
+                    const cLon = norm((kpLons.Asc || 0) + (h - 1) * 30);
+                    const cInfo = getKPSubLordInfo(cLon);
+                    const sigPlanets = houseSigs[h] || [];
+                    const deg = Math.floor(cInfo.degInSign);
+                    const min = Math.floor((cInfo.degInSign - deg) * 60);
+                    cuspCards.push(`
+                        <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="font-extrabold text-sm text-slate-900">${hi ? `${h}वाँ भाव` : `House ${h}`} <span class="text-xs font-semibold text-slate-500">(${rName(cInfo.rashiNum)} ${deg}°${String(min).padStart(2,'0')}')</span></div>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px]">Sub: ${pName(cInfo.subLord)}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-600">
+                                <strong>${hi?'राशि/नक्षत्र/सब-सब':'Sign/Star/SS'}:</strong> ${pName(cInfo.signLord)} → ${pName(cInfo.starLord)} → ${pName(cInfo.subLord)} → ${pName(cInfo.subSubLord)}
+                            </div>
+                            <div class="p-2 rounded-xl bg-white border border-slate-200">
+                                <div class="text-[10px] font-bold text-slate-500 mb-1">${hi ? 'इस भाव का सिग्निफिकेंस देने वाले ग्रह:' : 'Significator Planets for this House:'}</div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${sigPlanets.length ? sigPlanets.map(pid => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-[11px]">${pName(pid)}</span>`).join('') : `<span class="text-slate-400">${hi?'कोई नहीं':'None'}</span>`}
+                                </div>
+                            </div>
+                        </div>`);
+                }
+                box.innerHTML = rpBar + `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${cuspCards.join('')}</div>`;
+            }
+        }
+
+        // ==================== फलादेश सब-टैब व स्वाइप + चंद्र राशि पारंपरिक (ASTROSAGE STYLE) ====================
+        let activeFaladeshSubTab = 'faladesh';
+        let falSwipeBound = false;
+
+        function setFaladeshSubTab(tab) {
+            activeFaladeshSubTab = tab === 'chandra' ? 'chandra' : 'faladesh';
+            const bF = document.getElementById('fal-tab-faladesh');
+            const bC = document.getElementById('fal-tab-chandra');
+            if (bF && bC) {
+                bF.className = activeFaladeshSubTab === 'faladesh' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition-colors' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors';
+                bC.className = activeFaladeshSubTab === 'chandra' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-900 shadow-xs transition-colors' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors';
+            }
+            renderMainFaladeshPanel();
+        }
+
+        function setupFaladeshSwipe() {
+            const panel = document.getElementById('ws-panel-faladesh');
+            if (!panel || falSwipeBound) return;
+            falSwipeBound = true;
+            let sx = 0, sy = 0;
+            panel.addEventListener('touchstart', (e) => {
+                if (!e.touches || !e.touches[0]) return;
+                sx = e.touches[0].clientX;
+                sy = e.touches[0].clientY;
+            }, { passive: true });
+            panel.addEventListener('touchend', (e) => {
+                if (!e.changedTouches || !e.changedTouches[0]) return;
+                if (e.target && e.target.closest && e.target.closest('#stock-life-svg')) return;
+                const dx = e.changedTouches[0].clientX - sx;
+                const dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    if (dx < 0 && activeFaladeshSubTab === 'faladesh') setFaladeshSubTab('chandra');
+                    else if (dx > 0 && activeFaladeshSubTab === 'chandra') setFaladeshSubTab('faladesh');
+                }
+            }, { passive: true });
+        }
+
+        function renderChandraRashiParamparikHTML(lons, pHouse, pRashi) {
+            const hi = currentLang === 'hi';
+            const norm = x => ((x % 360) + 360) % 360;
+            const moonLon = norm(lons.Moon || 0);
+            const moonR = pRashi.Moon || (Math.floor(moonLon / 30) + 1);
+            const rashiMeta = RASHIS[moonR - 1] || RASHIS[0];
+
+            const PARAMPARIK_TEXT = {
+                1: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `मेष राशि में जन्म होने पर जातक में पित्त प्रकृति की प्रधानता, गौर या ताम्र आभा लिए वर्ण, गोल एवं तेजस्वी नेत्र, घनी भौहें तथा मस्तक या घुटनों पर किसी चोट या चिह्न के योग बनते हैं। स्वभाव से उत्साही, शीघ्र निर्णय लेने वाला, स्वजनों से कभी-कभी मतभेद रखने वाला और स्वच्छ तथा सात्त्विक भोजन का प्रेमी होता है। मंगलवार, गुरुवार एवं रविवार शुभ फलदायी तथा बुधवार और शनिवार प्रायः प्रतिकूल रहते हैं। अश्विनी नक्षत्र हो तो सिर या नेत्र में संवेदनशीलता अधिक रहती है; यदि राशीश मंगल उच्च या स्वराशि का हो तो शारीरिक पीड़ाएँ अल्प रहती हैं। बचपन में 3, 7 और 12वें वर्ष में ज्वर, अग्नि अथवा ऊँचाई से गिरने का भय तथा 18, 24, 32 और 45वें वर्ष में रक्तविकार, पित्तज रोग या शस्त्र-चोट से सावधानी आवश्यक मानी गई है। लाल, केसरिया एवं श्वेत वस्तुओं, तांबे तथा भूमि से जुड़े कार्यों में विशेष लाभ मिलता है। घर का मुख्य द्वार पूर्व अथवा उत्तर दिशा में होना शुभ फल देता है। दो विवाह अथवा दांपत्य में आरंभिक उतार-चढ़ाव के उपरांत स्थिरता, मध्यम संख्या में संतान तथा राजपक्ष या प्रशासनिक वर्ग से सम्मान प्राप्त होता है। युवावस्था में संघर्ष के बाद पराक्रम से धनार्जन होता है; चैत्र मास व मंगल के वर्ष में यात्रा तथा कार्य-परिवर्तन अधिक रहते हैं। यदि चंद्रमा और मंगल बली हों तो 72 से 85 वर्ष तक उत्तम आयु तथा तीर्थ-यात्राओं का योग बनता है। जन्म समय चंद्र राशि, राशीश एवं स्वयं चंद्रमा बली हों तो ये फल पूर्ण रूप से घटित होते हैं; लग्न राशि के साथ समन्वयपूर्वक विचार कर निश्चय करना चाहिए।`,
+                    en: `Aries Moon (Classical Paramparik): Pitta-dominant constitution, bright expressive eyes, energetic and decisive temperament. Tuesday, Thursday, and Sunday are favorable; Wednesday and Saturday require caution. Critical periods around ages 3, 7, 12, 18, 24, 32, and 45 warrant care from fever, fire, or injuries. Red, saffron, and white commodities bring gains; East or North facing house entrance is auspicious. Strong Mars and Moon grant 72–85 years longevity and honors.`
+                },
+                2: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `वृषभ राशि में चंद्रमा होने से जातक वात-कफ संतुलित प्रकृति का, सुडौल एवं आकर्षक मुख-मण्डल, बड़ी व सौम्य आँखों, चौड़े कंधों तथा मधुर वाणी वाला होता है। भोजन, सुगंध, संगीत और सुंदर वस्त्रों में स्वाभाविक रुचि रहती है। शुक्रवार, बुधवार एवं शनिवार विशेष लाभप्रद तथा मंगलवार व गुरुवार मध्यम या प्रतिकूल फल देते हैं। यदि शुक्र उच्चगत अथवा स्वगृही हो तो जीवन में भोग, वाहन और गंध-सौंदर्य की वस्तुओं से प्रचुर लाभ मिलता है। कृषि, पशुधन, दुग्ध-पदार्थ, श्वेत वस्त्र तथा रत्न-आभूषणों के व्यापार में सफलता मिलती है। 4, 8, 16, 22, 30 और 48वें वर्ष में कफज विकार, गले व मुख के रोग, जलभय अथवा वाहन से सावधानी रखने का निर्देश है; 56वें वर्ष के आसपास वात-पीड़ा संभावित रहती है। घर का द्वार उत्तर या पश्चिम दिशा में होना कल्याणकारी माना गया है। माता-पिता एवं कुल के प्रति निष्ठावान, धैर्यशील, अपने निश्चय पर अडिग रहने वाला तथा जीवन के मध्य भाग में स्थिर धन-संपत्ति का स्वामी बनता है। दांपत्य जीवन प्रायः सुखी व संतान से संतोष देने वाला होता है, यद्यपि कभी-कभी हठ के कारण स्वजनों से विवाद संभव है। कार्तिक व ज्येष्ठ मास में स्वास्थ्य का ध्यान रखें। बली चंद्रमा व शुक्र होने पर 80 से 96 वर्ष तक दीर्घायु तथा अंत में धर्म-कर्म में लीनता रहती है। शास्त्रमत से लग्न व चंद्र बल का समन्वय देख कर ही पूर्ण फलादेश करना चाहिए।`,
+                    en: `Taurus Moon (Classical Paramparik): Exalted Moon gives calm, graceful appearance, large expressive eyes, love for music, fine food, and fragrance. Friday, Wednesday, and Saturday are auspicious. Caution advised at ages 4, 8, 16, 22, 30, 48, and 56 regarding throat/kapha ailments and travel. North or West house entrance brings prosperity. Strong Venus and Moon grant stable wealth in mid-life and longevity of 80–96 years.`
+                },
+                3: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `मिथुन राशि में जन्म होने पर जातक सम-प्रकृति (वात-पित्त मिश्रित), पतले व फुर्तीले शरीर, चमकदार आँखों, घुंघराले या घने केश तथा तीक्ष्ण स्मरण-शक्ति वाला होता है। वाक्-चातुर्य, लेखन, गणित, काव्य और शास्त्र-चर्चा में विशेष निपुणता पाई जाती है। बुधवार, शुक्रवार एवं सोमवार शुभ तथा मंगलवार और रविवार कुछ अवरोधकारी माने जाते हैं। यदि बुध उच्च अथवा मित्रक्षेत्री हो तो व्यापार, मध्यस्थता, पुस्तकों व हरी वस्तुओं से विशेष धन-लाभ होता है। अपने लोगों से तर्क-वितर्क करने वाला, एक साथ कई कार्यों में रुचि रखने वाला और चंचल मन वाला होता है। 5, 9, 14, 21, 28, 36 और 52वें वर्ष में श्वास, त्वचा-विकार, स्नायु-दुर्बलता, ज्वर अथवा यात्रा में कष्ट व जल-पशु से भय का योग बनता है। आषाढ़ व मार्गशीर्ष मास में औषधि-सेवन या विश्राम की आवश्यकता पड़ सकती है। घर का मुख्य द्वार पूर्व अथवा पश्चिम दिशा में शुभ होता है। दो प्रमुख आजीविका स्रोतों से आय, मित्रों व ससुराल पक्ष से सहयोग तथा संतान सुख प्राप्त होता है; युवावस्था में कुछ अस्थिरता के बाद 32वें वर्ष से भाग्योदय होता है। चंद्र व बुध के बली होने पर 76 से 88 वर्ष तक आयु तथा विद्या-यश की प्राप्ति होती है। यह फल चंद्र राशि और लग्न के सम्यक् विचार से ही पूर्णतः घटित होता है।`,
+                    en: `Gemini Moon (Classical Paramparik): Agile build, sharp eyes, eloquence, wit, and skill in commerce, writing, and calculation. Wednesday, Friday, and Monday are favorable. Watch health at ages 5, 9, 14, 21, 28, 36, and 52 (respiratory, skin, travel caution). East or West entrance suits best. Rise in fortune from age 32; strong Mercury and Moon grant 76–88 years lifespan.`
+                },
+                4: {
+                    cite: '-जन्मप्रदीप',
+                    hi: `कर्क राशि में चंद्रमा स्वराशिगत होने से जातक कफ-वात प्रधान प्रकृति, गौर वर्ण, सौम्य व गोल मुखाकृति तथा भावपूर्ण नेत्रों वाला होता है। रविवार, मंगलवार और सोमवार में कार्यों से विशेष लाभ होता है, जबकि बुधवार एवं शुक्रवार में लेन-देन या नए आरंभ में हानि की आशंका रहती है। काली वस्तुओं की अपेक्षा श्वेत, रजत एवं लाल रंग की वस्तुओं, सुगंधित द्रव्यों, जल से जुड़े कार्यों तथा कृषि-उद्यान से अधिक लाभ मिलता है। पैर या कटि-प्रदेश में हल्की दुर्बलता अथवा ग्रंथि (गांठ), नेत्र-ज्योति में संवेदनशीलता तथा जलोदर या पाचन संबंधी पीड़ा की प्रवृत्ति रह सकती है। जीवन में 2, 4, 8, 12, 16, 21, 24, 29, 32 और 36वें वर्ष में ज्वर, त्रिदोष, जलभय, कीट-सर्प भय, ऊँचाई या शत्रु से कष्ट के संकेत मिलते हैं; चंद्र वर्षेश हो तो जल से सावधानी पर गंध-पदार्थों से लाभ होता है। यदि कर्क लग्न हो अथवा मकरगत चंद्रमा या संक्रांति के दिन कोई शुभ वस्तु ग्रहण की जाए तो वह वृद्धि को प्राप्त होती है। घर का द्वार पूर्व या उत्तर दिशा में होना श्रेष्ठ रहता है। प्रारंभिक युवावस्था में कुछ अभाव के पश्चात् मध्यावस्था में सुख, स्त्रीवशता या कोमल हृदय, कार्य-कुशलता और तीर्थ-भ्रमण का योग बनता है। रोमक व यवन मत के साथ जन्मप्रदीप का कथन है कि बली चंद्रमा होने पर 84 वर्ष तक दीर्घायु तथा सुख-संपदा प्राप्त होती है।`,
+                    en: `Cancer Moon (Janmapradeep / Romaka / Yavana tradition): Moon in its own sign gives fair complexion, compassionate eyes, Kapha-Vata temperament. Sunday, Tuesday, and Monday bring gains; Wednesday and Friday need care. White, red, fragrant, and agricultural items prosper; East or North house entrance is favorable. Critical ages 2, 4, 8, 12, 16, 21, 24, 29, 32, and 36 require protection from fever, water, and ailments. Strong Moon confers mid-life comfort and longevity up to 84 years.`
+                },
+                5: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `सिंह राशि में जन्म होने पर जातक पित्त-प्रधान प्रकृति, चौड़े ललाट, रोबीले व तेजस्वी नेत्रों, मजबूत अस्थि-संरचना तथा गंभीर स्वर वाला होता है। स्वभाव से स्वाभिमानी, उदार, क्रोध आने पर शीघ्र शांत हो जाने वाला और अल्प या सात्त्विक भोजन पसंद करने वाला होता है। रविवार, मंगलवार एवं गुरुवार अत्यंत अनुकूल तथा शनिवार व शुक्रवार अपेक्षाकृत प्रतिकूल रहते हैं। यदि राशीश सूर्य उच्च या स्वराशि में हो तो राजपक्ष, प्रशासन एवं बड़े पदों से मान-सम्मान और कष्टों में न्यूनता प्राप्त होती है। उदर, हृदय या दंत-नेत्र संबंधी विकारों के प्रति सचेत रहना चाहिए; जीवन में 1, 6, 14, 20, 28, 36, 44 और 56वें वर्ष में पित्तज ज्वर, अग्निभय, शस्त्र-चोट अथवा वन्य-जीवों से सावधानी आवश्यक मानी गई है। माघ व श्रावण मास में स्वास्थ्य तथा धन-व्यय पर नियंत्रण रखना हितकर रहता है। सुनहरे, पीले व ताम्र वर्ण की वस्तुओं, स्वर्ण एवं औषधि-व्यापार से लाभ मिलता है। घर का द्वार पूर्व या दक्षिण दिशा में होना उपयुक्त बताया गया है। सीमित किंतु योग्य संतान, जीवनसाथी का प्रभावशाली व्यक्तित्व, परदेश या पर्वतीय क्षेत्रों में उन्नति तथा दान-यज्ञ की प्रवृत्ति रहती है। चंद्र व सूर्य के बली होने पर 75 से 90 वर्ष की आयु प्राप्त होती है। लग्न व ग्रहबल के समन्वय से ही अंतिम निर्णय करना चाहिए।`,
+                    en: `Leo Moon (Classical Paramparik): Pitta-dominant, broad forehead, commanding eyes, proud and generous nature. Sunday, Tuesday, and Thursday are auspicious; Saturday and Friday need restraint. Care required at ages 1, 6, 14, 20, 28, 36, 44, and 56 for fever, fire, or digestive/heart health. Gold, yellow, and copper trades prosper; East or South entrance is favorable. Strong Sun and Moon yield 75–90 years lifespan.`
+                },
+                6: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `कन्या राशि में चंद्रमा होने से जातक वात-कफ मिश्रित प्रकृति, कोमल व युवा दिखने वाले मुख, सुंदर दंत-पंक्ति, व्यवस्थित चाल तथा अत्यंत सूक्ष्मदर्शी बुद्धि वाला होता है। लेखन, हिसाब-किताब, चिकित्सा, औषधि-ज्ञान और शिल्प-कला में विशेष दक्षता रहती है। बुधवार, शुक्रवार एवं शनिवार शुभ फल देते हैं, जबकि मंगलवार व गुरुवार में कार्य-विघ्न की संभावना रहती है। यदि बुध स्वराशि या उच्च में हो तो विद्या, व्यापार और कृषि-अनाज से उत्तम धन-लाभ प्राप्त होता है। कंधे, कमर या उदर-स्नायु में पीड़ा तथा अधिक चिंतन से अनिद्रा की प्रवृत्ति हो सकती है। जीवन के 4, 8, 15, 22, 27, 34, 42 और 54वें वर्ष में वात-विकार, त्वचा-रोग, विष या दूषित जल से भय तथा गिरने से चोट के प्रति सावधानी अपेक्षित है। भाद्रपद व फाल्गुन मास में स्वास्थ्य का विशेष ध्यान रखें। हरे, श्वेत व हल्के पीले रंग की वस्तुओं, पुस्तकों एवं औषधियों से लाभ मिलता है। घर का मुख्य द्वार उत्तर अथवा पश्चिम दिशा में होना शुभकारी है। मितव्ययी, विश्वसनीय मित्रों से युक्त, कन्या संतान की अधिकता या संतान से सुख तथा जीवन के उत्तरार्ध में स्थायी संपत्ति का स्वामी होता है। बली चंद्रमा व बुध होने पर 78 से 92 वर्ष की आयु प्राप्त होती है।`,
+                    en: `Virgo Moon (Classical Paramparik): Youthful appearance, analytical mind, skilled in accounts, medicine, and crafts. Wednesday, Friday, and Saturday are favorable. Watch health at ages 4, 8, 15, 22, 27, 34, 42, and 54 (digestion, nerves, skin, water caution). North or West entrance is auspicious. Green and white commodities bring gains; strong Mercury and Moon grant 78–92 years longevity.`
+                },
+                7: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `तुला राशि में चंद्रमा होने से जातक कफ-वात प्रकृति, गौर-श्याम वर्ण, सुंदर नेत्र एवं मुख, आकर्षक व्यक्तित्व और राजकीय या प्रतिष्ठित लोगों से स्नेह रखने वाला होता है। बुध, शुक्र एवं शनिवार में कार्यों से विशेष लाभ प्राप्त होता है। स्वभाव से बुद्धिमान, न्यायप्रिय, शास्त्र या तीर्थ-भ्रमण में रुचि रखने वाला, सजावट का शौकीन, कभी-कभी अपने कार्यों में आलस्य करने वाला तथा शीघ्र क्रोधित होकर स्वजनों से विवाद करने वाला हो सकता है। कमर व कटि-प्रदेश में पीड़ा, सिर या मुख पर चोट की संभावना तथा बालों के शीघ्र श्वेत होने की प्रवृत्ति देखी जाती है। यदि शुक्र उच्चगत हो तो सुगंधित द्रव्यों और कला-वस्तुओं से प्रचुर लाभ मिलता है; सामान्य क्रय-विक्रय में अपेक्षा से कम लाभ मिल सकता है। जीवन में 3, 7, 8, 12, 14, 18, 20, 21, 24, 26, 28, 42, 47, 55 और 63वें वर्ष में श्वास रोग, कफ-वायु की गांठें, जलभय, अग्निभय, वृक्ष या वाहन से पतन, कीट-सर्प भय तथा हाथ-पैरों में पीड़ा से बचाव आवश्यक है। 30वें वर्ष में दांपत्य परिवर्तन या द्वितीय संबंध का योग, अधिक संतान तथा नदी, तड़ाग या पर्वतीय क्षेत्र में निवास संभव है। वैशाख शुक्ल दशमी, अश्लेषा नक्षत्र व मंगलवार प्रतिकूल संकेत देते हैं, किंतु शुभ दशा में जातक 84 वर्ष की आयु में भी युवा-सुलभ स्फूर्ति रखता है।`,
+                    en: `Libra Moon (Romaka tradition): Graceful features, intelligent, diplomatic, fond of travel, textiles, and noble company. Wednesday, Friday, and Saturday bring gains; exalted Venus multiplies profit from fragrances and luxury. Critical ages include 3, 8, 12, 14, 18, 21, 26, 42, 47, 55, and 63 (respiratory, kapha-vata, water/fire/fall caution). Strong Venus and Moon preserve vitality even up to 84 years.`
+                },
+                8: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `वृश्चिक राशि में जन्म होने पर जातक पित्त-प्रधान प्रकृति, लालिमा लिए गौर वर्ण, गहरी व भेदक आँखों, गोल छाती तथा दृढ़ संकल्प वाला होता है। बृहस्पति (गुरु), मंगल एवं सोमवार के दिन कार्यों में सफलता मिलती है, जबकि बुधवार को प्रयासों में अवरोध या असफलता रह सकती है। कड़वी और अत्यधिक खारी वस्तुएँ स्वास्थ्य के लिए अशुभ मानी गई हैं; गाय के दूध व दही का सेवन लाभप्रद रहता है। स्वभाव से शुभाचारी, मध्यस्थता करने वाला, मातृपक्ष से संतुष्ट, राजवर्ग या पराक्रम से धन पाने वाला, फल व लाल-पीली वस्तुओं से लाभ कमाने वाला तथा परदेश में धन अर्जित करने वाला होता है। शीघ्र उन्नति और अवनति देखने के साथ-साथ जल्दी ही मान जाने वाला तथा स्वप्न को कम याद रख सकने वाला होता है। जीवन में 1, 7, 12, 14, 16, 24, 25, 28, 32, 39, 40, 54 और 72-75वें वर्ष में श्वास कष्ट, ज्वर, अग्नि, शस्त्र, विष, जल, कीट या धन-आयु हानि से सतर्क रहने का विधान है; विशेषकर 54वें वर्ष तथा बुध के वर्ष में बड़ी हानि से बचना चाहिए। 50वें वर्ष में श्रेष्ठ तीर्थ-यात्रा का योग बनता है। घर का द्वार दक्षिण या उत्तर दिशा में होना शुभ है। संतान सुख व स्त्री सुख के साथ ज्येष्ठ शुक्ल दशमी, बुधवार व हस्त नक्षत्र प्रतिकूल माने गए हैं; बली मंगल व गुरु समस्त अरिष्टों का शमन करते हैं।`,
+                    en: `Scorpio Moon (Romaka tradition): Pitta-dominant, intense gaze, broad chest, determined and resilient. Thursday, Tuesday, and Monday bring success; Wednesday requires caution. Gains from red-yellow goods, fruits, and distant lands; South or North house entrance is auspicious. Watch health and risks at ages 1, 7, 12, 16, 25, 32, 39, 54, and 72–75. Pilgrimage around age 50; strong Mars and Jupiter protect longevity.`
+                },
+                9: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `धनु राशि में जन्म होने पर जातक पित्त-प्रधान प्रकृति, गौर वर्ण, भूरे या हल्के केश, सुंदर नेत्र, अच्छी जठराग्नि तथा मिष्टान्न-प्रिय होता है। जोड़ों व पिण्डलियों में पीड़ा, रक्तविकार या त्वचा की संवेदनशीलता रह सकती है; यदि मूल नक्षत्र हो तो मस्तक पीड़ा तथा कर्क में सूर्य हो तो शूल व त्वचा रोग की संभावना बढ़ती है। गुरु, मंगल एवं सोमवार अनुकूल तथा शनि व शुक्र वार प्रतिकूल माने गए हैं; माघ एवं कर्क मास में विशेष सावधानी रखनी चाहिए। यदि राशीश बृहस्पति उच्च का हो तो जीवन के कष्टों में उल्लेखनीय कमी आती है। स्वभाव से चतुर, न्यायप्रिय या दंडाधिकारी तुल्य, देवतीर्थों की यात्रा करने वाला, काव्य-साहित्य में रुचि रखने वाला और दूसरों से कार्य करवाने में प्रारंभिक कठिनाई अनुभव करने वाला होता है। 1, 7, 9, 13, 14, 16, 18, 20, 24, 25, 27, 30, 35, 36, 40 और 54वें वर्ष में वात-रोग, चोट, अग्निभय, सींग वाले पशुओं से भय अथवा प्रमेह-त्रिदोष के प्रति सचेत रहना चाहिए। लाल, पीली व श्वेत वस्तुओं से लाभ तथा उत्तर या पूर्व दिशा में घर का द्वार शुभ रहता है। आषाढ़ कृष्ण पंचमी, श्रवण नक्षत्र व शुक्रवार प्रतिकूल संकेत देते हैं, पर बली गुरु व चंद्रमा होने पर 64 से 100 वर्ष तक उत्तम परमायु प्राप्त होती है।`,
+                    en: `Dhanu (Sagittarius) Moon (Romaka tradition): Pitta-dominant, fair complexion, expressive eyes, fond of sweets, virtuous and eloquent. Thursday, Tuesday, and Monday are favorable; Saturday, Friday, and Magha/Karka months require care. Exalted Jupiter reduces hardships significantly. Red, yellow, and white items bring gains; North or East entrance is auspicious. Care at ages 7, 14, 18, 24, 30, 36, 40, and 54. Strong Jupiter and Moon confer 64–100 years lifespan.`
+                },
+                10: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `मकर राशि में चंद्रमा होने से जातक वात-पित्त की अधिकता वाला, शूरवीर, बुद्धिमान, यथार्थवादी और राजमान्य होता है। पिण्डली, हाथों व कमर में गांठ या पीड़ा, नेत्र-संवेदनशीलता तथा त्वचा विकार के प्रति सचेत रहना चाहिए। बुध, शनि एवं शुक्र वार अत्यंत अनुकूल तथा रविवार प्रतिकूल फलदायी रहते हैं। माघ व भाद्रपद मास में तथा गोचरवश सिंह में चंद्रमा होने पर धन-स्वास्थ्य की हानि या औषधि-सेवन का योग बनता है। शनि के वर्ष में काली वस्तुओं, लौह, खनिज व भूमि से विशेष लाभ मिलता है। बचपन से प्रौढ़ावस्था तक 5, 7, 8, 10, 16, 20, 21, 25, 30, 32, 35, 44 और 59वें वर्ष में जलभय, वृक्ष-पतन, ज्वर, शत्रुभय, नेत्र-पीड़ा, शस्त्र या उदर-दोष से बचाव का निर्देश शास्त्रों में मिलता है; 40 से 60 वर्ष के बीच खान-पान और पेट के स्वास्थ्य पर विशेष ध्यान देना चाहिए। घर का मुख्य द्वार दक्षिण अथवा पश्चिम दिशा में होना शुभ माना गया है। आरंभिक संघर्ष और मितव्ययिता के बाद जातक ठोस व स्थायी संपत्ति का निर्माण करता है; बुरी संगति और व्यसनों से दूर रहना भाग्योदय के लिए अनिवार्य है। श्रावण शुक्ल मंगलवार व ज्येष्ठा नक्षत्र प्रतिकूल माने जाते हैं, किंतु बली शनि व चंद्रमा होने पर 76 से 90 वर्ष की दीर्घायु प्राप्त होती है।`,
+                    en: `Capricorn Moon (Romaka tradition): Vata-Pitta temperament, courageous, wise, and respected by authority. Wednesday, Friday, and Saturday are auspicious; Sunday and Magha/Bhadrapada months require caution. Black/iron commodities bring gains; South or West house entrance is favorable. Watch health at ages 7, 10, 16, 21, 30, 32, 44, and 59. Strong Saturn and Moon build lasting assets and 76–90 years longevity.`
+                },
+                11: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `कुंभ राशि में जन्म होने पर जातक वात-प्रधान प्रकृति, ऊँचे या सुडौल कद, चौड़े व चिंतनशील ललाट, गहरी दृष्टि तथा गंभीर एवं परोपकारी स्वभाव वाला होता है। शनिवार, शुक्रवार एवं बुधवार शुभ तथा मंगलवार व रविवार अपेक्षाकृत अवरोधकारी माने जाते हैं। यदि राशीश शनि स्वगृही या उच्च का हो तो विज्ञान, तकनीक, न्याय, जन-कल्याण, जलीय पदार्थों और धातुओं के व्यापार से असाधारण लाभ प्राप्त होता है। गुप्त रूप से दान-पुण्य करने वाला, स्वतंत्र विचारों वाला, मित्र-मण्डली में प्रभावशाली किंतु कभी-कभी एकांतप्रिय होता है। पिण्डली, टखनों, रक्त-संचार एवं श्वास-तंत्र की संवेदनशीलता रह सकती है। जीवन के 6, 11, 18, 24, 31, 38, 46 और 58वें वर्ष में वात-व्याधि, अचानक स्थान-परिवर्तन, जलभय, वाहन-चोट अथवा विश्वासघात से सावधानी रखनी चाहिए। पौष व आश्विन मास में यात्रा करते समय सतर्क रहें। नीले, श्वेत व आसमानी रंग की वस्तुओं से लाभ तथा पश्चिम या उत्तर दिशा में घर का द्वार कल्याणकारी रहता है। प्रारंभिक विलंब के पश्चात् 34वें वर्ष से स्थायी उन्नति व संतान सुख प्राप्त होता है। चंद्र व शनि के बली होने पर 80 से 92 वर्ष तक आयु प्राप्त होती है; लग्न बल के साथ समन्वयपूर्वक फलादेश करना चाहिए।`,
+                    en: `Aquarius Moon (Romaka tradition): Vata-dominant, tall or well-proportioned build, visionary, humanitarian, and independent. Saturday, Friday, and Wednesday are favorable. Care advised at ages 6, 11, 18, 24, 31, 38, 46, and 58 for circulation, ankles, and travel. West or North entrance is auspicious; rise in fortune after age 34 with strong Saturn and Moon granting 80–92 years lifespan.`
+                },
+                12: {
+                    cite: '-रोमकक या रोमक का मत',
+                    hi: `मीन राशि में चंद्रमा होने से जातक कफ-प्रधान प्रकृति, खिलते हुए वर्ण, सुंदर नेत्र व दृष्टि, बड़े मस्तक, सजने-संवरने का शौकीन, संगीत-प्रेमी, विद्वान, धनी, सच्चरित्र, अतिथि-प्रिय और माता-पिता का भक्त होता है। बाएँ अंग में हल्की संवेदनशीलता या कोख पर निशान तथा कभी-कभी रक्तस्राव (चोट या शल्य-क्रिया) के योग बन सकते हैं। गुरुवार, सोमवार व मंगलवार शुभ फलदायी रहते हैं। यदि जीवन में शुभ ग्रहों की दशान्तर्दशा निरंतर चलती रहे अथवा कष्टकारी वर्षों में शुभ दशा आए तो 100 वर्ष तक पूर्ण आयु का योग बनता है। जन्म के प्रथम वर्ष में जलभय, 8 व 12वें वर्ष में ज्वर, 14 में क्षय-पीड़ा, 18 में सर्पभय, 20 व 24 में स्वास्थ्य-संकट, 22 में परदेश में भय, 27 में जलभय तथा 32, 36, 40 और 48वें वर्ष में कीट, शस्त्र, अग्नि, त्वचा-विकार या ज्वर से सावधानी रखने का निर्देश है। जल से जुड़ी आजीविका, शिक्षा, शास्त्र-ज्ञान और दूरस्थ व्यापार से विशेष लाभ तथा घर का द्वार उत्तर या पूर्व दिशा में शुभ रहता है। आश्विन कृष्ण चतुर्थी, गुरुवार व रोहिणी नक्षत्र में विशेष संयम रखें। आचार्य वराह ने चन्द्रराशिशीलाध्याय में कहा है कि जन्म समय चंद्र राशि, राशीश और स्वयं चंद्रमा बली हों तो ये संपूर्ण फल घटित होते हैं; इस राशिफल का कुछ अंश लग्न राशि में भी देखा जाता है, अतः स्वबुद्धि से समन्वयपूर्वक निश्चय करना चाहिए।`,
+                    en: `Pisces Moon (Romaka / Varaha Chandrarashisheeladhyaya): Kapha-dominant, radiant complexion, handsome eyes, fond of music, learning, hospitality, and devotion to parents. Thursday, Monday, and Tuesday are auspicious; water-related professions and scholarship thrive. Caution at ages 1, 8, 12, 18, 24, 27, 32, 36, 40, and 48. Continuous benefic dashas can bestow up to 100 years lifespan when Moon, Rashi Lord, and Lagna are strong.`
+                }
+            };
+
+            const entry = PARAMPARIK_TEXT[moonR] || PARAMPARIK_TEXT[1];
+            const titleText = hi
+                ? `वैदिक ज्योतिष के अनुसार राशि ${rashiMeta.hindi}`
+                : `Vedic Astrology Moon Sign: ${rashiMeta.enName}`;
+            const bodyText = hi ? entry.hi : entry.en;
+            const citeText = hi ? entry.cite : '— Classical Vedic Tradition (Romaka / Varaha)';
+
+            return `
+                <div class="bg-white border border-slate-300 rounded-xl p-4 sm:p-6 shadow-sm">
+                    <h3 class="text-center text-base sm:text-lg font-extrabold text-slate-900 pb-3 mb-4 border-b border-slate-200">
+                        ${titleText}
+                    </h3>
+                    <p class="text-[13.5px] sm:text-sm text-slate-800 leading-relaxed text-justify">
+                        ${bodyText}
+                    </p>
+                    <div class="text-right font-bold text-[13px] sm:text-sm text-slate-900 mt-5">
+                        ${citeText}
+                    </div>
+                </div>`;
+        }
+
         function renderMainFaladeshPanel() {
             const box = document.getElementById('main-faladesh-content');
             if (!box) return;
             const hi = currentLang === 'hi';
-            const { lons, pRashi, hLords } = evaluateD1YogasAndDoshas();
+            const { lons, pHouse, pRashi, hLords } = evaluateD1YogasAndDoshas();
+            if (activeFaladeshSubTab === 'chandra') {
+                box.innerHTML = renderChandraRashiParamparikHTML(lons, pHouse, pRashi);
+                return;
+            }
             const l1 = hLords[1], l5 = hLords[5], l9 = hLords[9];
             const moonR = pRashi.Moon || (Math.floor((lons.Moon||0)/30)+1);
             const pName = id => { const x = PLANETS.find(p=>p.id===id); return x ? (hi?x.hindi:x.en) : id; };
