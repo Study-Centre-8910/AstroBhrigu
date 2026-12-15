@@ -486,44 +486,11 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleAIJApiModal(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1.5">
-                    <span>⚙️</span><span id="aij-api-status-lbl">API सेटिंग</span>
-                </button>
                 <button type="button" id="aij-toggle-selector-btn" onclick="toggleAIJKundliPicker()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold">
                     कुंडली चुनें / बदलें
                 </button>
             </div>
         </header>
-
-        <!-- Optional Live AI API Key Modal -->
-        <div id="aij-api-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">⚙️ लाइव AI API सेटिंग (वैकल्पिक)</h3>
-                    <button type="button" onclick="toggleAIJApiModal(false)" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    यदि आप Falcon व नवग्रह को लाइव AI (Gemini या OpenAI) से जोड़ना चाहते हैं, तो अपनी API Key यहाँ डालें। पूरी कुंडली (D1–D60, चलित, 5-स्तरीय दशा, योगिनी, चर दशा, अष्टकवर्ग व गोचर) गणना हमारा इंजन करके AI को भेजेगा।
-                </p>
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">प्रदाता (Provider)</label>
-                        <select id="aij-api-provider" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900">
-                            <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
-                            <option value="openai">OpenAI (gpt-4o-mini / gpt-4o)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">API Key (केवल आपके ब्राउज़र में सुरक्षित रहेगी)</label>
-                        <input id="aij-api-key" type="password" placeholder="AIza... या sk-..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-amber-500">
-                    </div>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-2">
-                    <button type="button" onclick="clearAIJApiKey()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Key हटाएं</button>
-                    <button type="button" onclick="saveAIJApiKey()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">सेव करें</button>
-                </div>
-            </div>
-        </div>
 
         <!-- Kundli Selector / New Entry Panel -->
         <div id="aij-kundli-picker" class="p-4 max-w-4xl mx-auto w-full">
@@ -10453,7 +10420,7 @@
 
         function openAIJyotishiFromHome() {
             aijOrigin = 'home';
-            showView('ai-jyotishi'); updateAIJApiBadge();
+            showView('ai-jyotishi');
             document.getElementById('aij-back-btn').textContent = '← होम';
             document.getElementById('aij-toggle-selector-btn').classList.remove('hidden');
             setAIJPickerTab('new');
@@ -10470,7 +10437,7 @@
         function openAIJyotishiFromWorkspace() {
             aijOrigin = 'workspace';
             toggleWorkspaceSidebar(false);
-            showView('ai-jyotishi'); updateAIJApiBadge();
+            showView('ai-jyotishi');
             document.getElementById('aij-back-btn').textContent = '← कुंडली पर लौटें';
             document.getElementById('aij-toggle-selector-btn').classList.add('hidden');
             document.getElementById('aij-kundli-picker').classList.add('hidden');
@@ -11101,110 +11068,14 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        const AIJ_API_KEY_STORAGE = 'astropro_ai_api_cfg_v1';
-        function getAIJApiConfig() {
-            try { return JSON.parse(localStorage.getItem(AIJ_API_KEY_STORAGE) || 'null'); } catch(e) { return null; }
-        }
-        function updateAIJApiBadge() {
-            const cfg = getAIJApiConfig();
-            const lbl = document.getElementById('aij-api-status-lbl');
-            if (lbl) lbl.textContent = (cfg && cfg.key) ? `API: ${cfg.provider === 'openai' ? 'OpenAI' : 'Gemini'} ✓` : 'API सेटिंग';
-        }
-        function toggleAIJApiModal(open) {
-            const m = document.getElementById('aij-api-modal');
-            if (!m) return;
-            if (open) {
-                const cfg = getAIJApiConfig();
-                if (cfg) {
-                    document.getElementById('aij-api-provider').value = cfg.provider || 'gemini';
-                    document.getElementById('aij-api-key').value = cfg.key || '';
-                }
-                m.classList.remove('hidden');
-            } else {
-                m.classList.add('hidden');
-            }
-        }
-        function saveAIJApiKey() {
-            const provider = document.getElementById('aij-api-provider').value;
-            const key = document.getElementById('aij-api-key').value.trim();
-            if (!key) { alert('कृपया API Key दर्ज करें।'); return; }
-            localStorage.setItem(AIJ_API_KEY_STORAGE, JSON.stringify({ provider, key }));
-            updateAIJApiBadge();
-            toggleAIJApiModal(false);
-        }
-        function clearAIJApiKey() {
-            localStorage.removeItem(AIJ_API_KEY_STORAGE);
-            document.getElementById('aij-api-key').value = '';
-            updateAIJApiBadge();
-            toggleAIJApiModal(false);
-        }
-
-        function buildFullKundliDossierForLLM() {
-            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
-            const sys = collectAllSystemsContext();
-            const lagR = currentChart.rashis[1] || 1;
-            const planetsSummary = PLANETS.map(p => {
-                const pr = aijProfiles[p.id];
-                return `${p.hindi}(${p.id}): H${pr.house} ${pr.rashiName} ${pr.deg}deg (${pr.dignity}, Bala:${pr.power}%, D9:${pr.d9Name}, D10:${RASHIS[(sys.vargas.D10?.[p.id]||1)-1].hindi}, Chalit:H${sys.chalitHouses[p.id]}, KP_Sub:${pName(pr.kpSub)}, Conj:[${pr.conjuncts.join(',')}], AspFrom:[${pr.aspectsFrom.join(',')}], Combust:${pr.isCombust}, Retro:${pr.isRetro})`;
-            }).join('\n');
-            const marW = scanFullLifeWindows([7,2,11], ['Venus','Jupiter'], 18, 46, 'marriage');
-            const carW = scanFullLifeWindows([10,6,11], ['Sun','Saturn','Jupiter'], 19, 60, 'career');
-            const fmtW = arr => arr.map(w => `${fmtDateHi(w.startMs)}-${fmtDateHi(w.endMs)} (PD:${fmtDateHi(w.pdStartMs)}-${fmtDateHi(w.pdEndMs)}, ${w.md}-${w.ad}-${w.pd}, Age:${w.age})`).join(' | ');
-            return `Name:${currentChart.clientName}, DOB:${currentChart.dob}, TOB:${currentChart.tob}, POB:${currentChart.pob}\nLagna:${RASHIS[lagR-1].hindi}, Moon:${RASHIS[sys.moonR-1].hindi}\nVimshottari5:${sys.vim5.md}-${sys.vim5.ad}-${sys.vim5.pd}-${sys.vim5.sk}-${sys.vim5.pr}\nYogini:${sys.yogini.md}/${sys.yogini.ad}\nJaiminiChara:${sys.jaimini.charaMd}/${sys.jaimini.charaAd}, AK:${sys.jaimini.ak}, AmK:${sys.jaimini.amk}, DK:${sys.jaimini.dk}\nSAV:[${(aijProfiles.Sun.avData?.sav||[]).join(',')}]\nTopMarriageWindows(Past): ${fmtW(marW.past)}\nTopMarriageWindows(Future): ${fmtW(marW.future)}\nTopCareerWindows(Future): ${fmtW(carW.future)}\nPlanets:\n${planetsSummary}`;
-        }
-
-        async function callLiveJyotishiLLM(systemPrompt, userQuestion) {
-            const cfg = getAIJApiConfig();
-            if (!cfg || !cfg.key) return null;
-            try {
-                if (cfg.provider === 'openai') {
-                    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.key}` },
-                        body: JSON.stringify({
-                            model: 'gpt-4o-mini',
-                            messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userQuestion }],
-                            temperature: 0.35
-                        })
-                    });
-                    const d = await r.json();
-                    return d.choices?.[0]?.message?.content || null;
-                } else {
-                    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.key)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: systemPrompt + '\n\nUser Question: ' + userQuestion }] }],
-                            generationConfig: { temperature: 0.35 }
-                        })
-                    });
-                    const d = await r.json();
-                    return d.candidates?.[0]?.content?.parts?.[0]?.text || null;
-                }
-            } catch (err) {
-                return null;
-            }
-        }
-
-        async function handleFalconSubmit(e) {
+        function handleFalconSubmit(e) {
             e.preventDefault();
             const inp = document.getElementById('falcon-input');
             const q = inp.value.trim();
             if (!q) return;
             inp.value = '';
             aijFalconHistory.push({ role: 'user', text: q });
-            const cfg = getAIJApiConfig();
-            if (cfg && cfg.key) {
-                aijFalconHistory.push({ role: 'falcon', html: '<div class="text-xs text-slate-500">गणना हो रही है...</div>' });
-                renderFalconMessages();
-                const dossier = buildFullKundliDossierForLLM();
-                const sysPrompt = `You are Falcon, an elite Vedic + KP + Jaimini + Ashtakavarga + Shodashvarga astrologer. Answer strictly in clear, direct, deeply reasoned Hindi paragraphs matching the exact question asked (if asked quality/respect, answer quality/respect WITHOUT dumping unrequested dates; if asked timing, analyze both past and future exact windows using the dossier). Never invent chart placements—use ONLY this exact computed Kundli data:\n${dossier}`;
-                const llmText = await callLiveJyotishiLLM(sysPrompt, q);
-                aijFalconHistory.pop();
-                aijFalconHistory.push({ role: 'falcon', html: llmText ? `<div class="whitespace-pre-line">${llmText.replace(/</g,'&lt;')}</div>` : generateFalconReply(q) });
-            } else {
-                aijFalconHistory.push({ role: 'falcon', html: generateFalconReply(q) });
-            }
+            aijFalconHistory.push({ role: 'falcon', html: generateFalconReply(q) });
             renderFalconMessages();
         }
 
@@ -11726,31 +11597,16 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        async function handleAIJPlanetSubmit(e) {
+        function handleAIJPlanetSubmit(e) {
             e.preventDefault();
             const inp = document.getElementById('aij-pchat-input');
             const q = inp.value.trim();
             if (!q) return;
             inp.value = '';
-            const pid = aijActivePlanet;
-            aijPlanetHistories[pid].push({ role: 'user', text: q });
-            const cfg = getAIJApiConfig();
-            if (cfg && cfg.key) {
-                aijPlanetHistories[pid].push({ role: 'planet', html: '<div class="text-xs text-slate-500">गणना हो रही है...</div>' });
-                renderAIJPlanetMessages();
-                const dossier = buildFullKundliDossierForLLM();
-                const pHi = PLANETS.find(x => x.id === pid)?.hindi || pid;
-                const dept = AIJ_PLANET_DEPTS[pid] || '';
-                const sysPrompt = `You are ${pHi} (${pid}) speaking in first person in this native's Vedic Kundli. Your department is: ${dept}. If the user asks about a topic strictly belonging to another planet's department (e.g., marriage to Sun instead of Venus/Jupiter, or career to Moon instead of Sun/Saturn), politely decline in 1 line saying "यह मेरा डिपार्टमेंट नहीं है, [सही ग्रह] से बात करिए।". Otherwise answer strictly in clear, direct Hindi matching the exact question asked (without dumping unrequested timing dates if asked about quality/respect). Use ONLY this exact computed Kundli data:\n${dossier}`;
-                const llmText = await callLiveJyotishiLLM(sysPrompt, q);
-                aijPlanetHistories[pid].pop();
-                aijPlanetHistories[pid].push({ role: 'planet', html: llmText ? `<div class="whitespace-pre-line">${llmText.replace(/</g,'&lt;')}</div>` : generateAIJPlanetReply(pid, q) });
-            } else {
-                aijPlanetHistories[pid].push({ role: 'planet', html: generateAIJPlanetReply(pid, q) });
-            }
+            aijPlanetHistories[aijActivePlanet].push({ role: 'user', text: q });
+            aijPlanetHistories[aijActivePlanet].push({ role: 'planet', html: generateAIJPlanetReply(aijActivePlanet, q) });
             renderAIJPlanetMessages();
         }
-
     </script>
 
     </body>
