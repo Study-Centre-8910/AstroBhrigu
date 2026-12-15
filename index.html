@@ -486,11 +486,44 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleAIJApiModal(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+                    <span>⚙️</span><span id="aij-api-status-lbl">API सेटिंग</span>
+                </button>
                 <button type="button" id="aij-toggle-selector-btn" onclick="toggleAIJKundliPicker()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold">
                     कुंडली चुनें / बदलें
                 </button>
             </div>
         </header>
+
+        <!-- Optional Live AI API Key Modal -->
+        <div id="aij-api-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">⚙️ लाइव AI API सेटिंग (वैकल्पिक)</h3>
+                    <button type="button" onclick="toggleAIJApiModal(false)" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    यदि आप Falcon व नवग्रह को लाइव AI (Gemini या OpenAI) से जोड़ना चाहते हैं, तो अपनी API Key यहाँ डालें। पूरी कुंडली (D1–D60, चलित, 5-स्तरीय दशा, योगिनी, चर दशा, अष्टकवर्ग व गोचर) गणना हमारा इंजन करके AI को भेजेगा।
+                </p>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">प्रदाता (Provider)</label>
+                        <select id="aij-api-provider" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900">
+                            <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+                            <option value="openai">OpenAI (gpt-4o-mini / gpt-4o)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">API Key (केवल आपके ब्राउज़र में सुरक्षित रहेगी)</label>
+                        <input id="aij-api-key" type="password" placeholder="AIza... या sk-..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="clearAIJApiKey()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Key हटाएं</button>
+                    <button type="button" onclick="saveAIJApiKey()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">सेव करें</button>
+                </div>
+            </div>
+        </div>
 
         <!-- Kundli Selector / New Entry Panel -->
         <div id="aij-kundli-picker" class="p-4 max-w-4xl mx-auto w-full">
@@ -10420,7 +10453,7 @@
 
         function openAIJyotishiFromHome() {
             aijOrigin = 'home';
-            showView('ai-jyotishi');
+            showView('ai-jyotishi'); updateAIJApiBadge();
             document.getElementById('aij-back-btn').textContent = '← होम';
             document.getElementById('aij-toggle-selector-btn').classList.remove('hidden');
             setAIJPickerTab('new');
@@ -10437,7 +10470,7 @@
         function openAIJyotishiFromWorkspace() {
             aijOrigin = 'workspace';
             toggleWorkspaceSidebar(false);
-            showView('ai-jyotishi');
+            showView('ai-jyotishi'); updateAIJApiBadge();
             document.getElementById('aij-back-btn').textContent = '← कुंडली पर लौटें';
             document.getElementById('aij-toggle-selector-btn').classList.add('hidden');
             document.getElementById('aij-kundli-picker').classList.add('hidden');
@@ -10807,8 +10840,87 @@
             };
         }
 
-        // ==================== FULL-LIFE TIMELINE SCANNER (PAST + FUTURE EXACT DATES) ====================
-        function scanFullLifeWindows(targetHouses, targetKarakas, minAge = 14, maxAge = 68) {
+        // ==================== INTENT PARSER & HIGH-ACCURACY TIMELINE ENGINE ====================
+        function parseAIJIntent(rawQ) {
+            const q = rawQ.toLowerCase();
+            // 1. Question Type (What is the user actually asking?)
+            const isWhen = ['कब', 'किस साल', 'किस वर्ष', 'किस उम्र', 'कितने साल', 'तारीख', 'समय', 'योग कब', 'पहली बार', 'when', 'which year', 'what age', 'date', 'timing'].some(w => q.includes(w));
+            const isWhy = ['क्यों', 'किस वजह', 'कारण', 'रुकावट', 'दिक्कत', 'परेशानी', 'देरी', 'why', 'reason', 'delay'].some(w => q.includes(w));
+            const isWhoWhere = ['कैसा होगा', 'कैसी होगी', 'कौन', 'कहाँ', 'किस दिशा', 'स्वभाव', 'रूप', 'कैसे मिलेंगे', 'what kind', 'where', 'direction', 'nature of'].some(w => q.includes(w));
+            const isRemedy = ['उपाय', 'क्या करूँ', 'क्या करें', 'कैसे ठीक', 'बचाव', 'रत्न', 'मंत्र', 'दान', 'remedy', 'solution'].some(w => q.includes(w));
+
+            let qType = 'quality_how';
+            if (isWhen) qType = 'timing_when';
+            else if (isRemedy && !q.includes('कैसी') && !q.includes('कैसा')) qType = 'remedy';
+            else if (isWhy) qType = 'reason_why';
+            else if (isWhoWhere) qType = 'who_where';
+
+            // 2. Specific Sub-Topic
+            let topic = 'general';
+            if (['पहली बार', 'पहला प्यार', 'क्रश', 'बॉयफ्रेंड', 'गर्लफ्रेंड', 'डेट', 'first partner', 'first time'].some(w => q.includes(w)) || (['पार्टनर', 'लव', 'प्यार', 'love', 'partner'].some(w => q.includes(w)) && !q.includes('शादी') && !q.includes('विवाह'))) {
+                topic = 'first_partner';
+            } else if (['शादी', 'विवाह', 'जीवनसाथी', 'पति', 'पत्नी', 'सगाई', 'marriage', 'spouse', 'wedding'].some(w => q.includes(w))) {
+                topic = 'marriage';
+            } else if (['मान', 'सम्मान', 'प्रतिष्ठा', 'इज्ज़त', 'इज्जत', 'रुतबा', 'प्रमोशन', 'पदोन्नति', 'बॉस', 'अधिकार', 'respect', 'reputation', 'promotion', 'authority'].some(w => q.includes(w))) {
+                topic = 'respect_authority';
+            } else if (['सरकारी', 'गवर्नमेंट', 'ias', 'ips', 'upsc', 'ssc', 'प्रशासन', 'govt', 'government'].some(w => q.includes(w))) {
+                topic = 'govt_job';
+            } else if (['नौकरी', 'जॉब', 'करियर', 'कामकाज', 'प्रोफेशन', 'व्यवसाय', 'job', 'career', 'work'].some(w => q.includes(w))) {
+                topic = 'career';
+            } else if (['व्यापार', 'बिजनेस', 'बिज़नेस', 'पैसा', 'धन', 'इनकम', 'कमाई', 'बैंक', 'निवेश', 'शेयर', 'अमीर', 'business', 'money', 'wealth', 'income'].some(w => q.includes(w))) {
+                topic = 'wealth';
+            } else if (['विदेश', 'फॉरेन', 'वीजा', 'वीज़ा', 'पासपोर्ट', 'foreign', 'visa', 'abroad'].some(w => q.includes(w))) {
+                topic = 'foreign';
+            } else if (['पढ़ाई', 'शिक्षा', 'परीक्षा', 'एग्जाम', 'डिग्री', 'कॉलेज', 'कोडिंग', 'study', 'education', 'exam'].some(w => q.includes(w))) {
+                topic = 'education';
+            } else if (['स्वास्थ्य', 'सेहत', 'बीमारी', 'रोग', 'तनाव', 'नींद', 'ऑपरेशन', 'मानसिक', 'health', 'disease'].some(w => q.includes(w))) {
+                topic = 'health';
+            } else if (['संतान', 'बच्चा', 'बच्चे', 'बेटा', 'बेटी', 'प्रेग्नेंसी', 'child', 'children'].some(w => q.includes(w))) {
+                topic = 'children';
+            } else if (['ज़मीन', 'जमीन', 'प्रॉपर्टी', 'प्लॉट', 'मकान', 'घर', 'गाड़ी', 'वाहन', 'साहस', 'क्रोध', 'property', 'land', 'vehicle', 'home'].some(w => q.includes(w))) {
+                topic = 'property';
+            } else if (['शत्रु', 'दुश्मन', 'कर्ज़', 'कर्ज', 'कोर्ट', 'केस', 'मुकदमा', 'झगड़ा', 'enemy', 'debt', 'court'].some(w => q.includes(w))) {
+                topic = 'enemies';
+            } else if (['अध्यात्म', 'मोक्ष', 'पूजा', 'ध्यान', 'रिसर्च', 'शोध', 'वैराग्य', 'spirituality', 'moksha'].some(w => q.includes(w))) {
+                topic = 'spirituality';
+            } else if (['पिता', 'पापा', 'बाप', 'father'].some(w => q.includes(w))) {
+                topic = 'father';
+            } else if (['माँ', 'माता', 'मम्मी', 'मन', 'शांति', 'mother', 'peace'].some(w => q.includes(w))) {
+                topic = 'mother';
+            }
+
+            return { qType, topic };
+        }
+
+        function computeMarriageDelayProfile() {
+            const base = aijProfiles.Sun;
+            if (!base) return { minAge: 21, idealMin: 22, idealMax: 28, maxAge: 34, delayLevel: 'normal', reasons: [] };
+            const hLords = base.hLords;
+            const pHouse = base.pHouse;
+            const l7 = aijProfiles[hLords[7]];
+            const ven = aijProfiles.Venus;
+            const jup = aijProfiles.Jupiter;
+            const sat = aijProfiles.Saturn;
+            const rah = aijProfiles.Rahu;
+
+            let delayPts = 0;
+            const reasons = [];
+            if (sat.house === 7 || sat.aspectsToHouses.includes(7)) { delayPts += 2; reasons.push('शनि का सप्तम भाव पर प्रभाव'); }
+            if (sat.house === l7.house || sat.aspectsToHouses.includes(l7.house)) { delayPts += 1.5; reasons.push('शनि का सप्तमेश से संबंध'); }
+            if (rah.house === 7 || rah.aspectsToHouses.includes(7)) { delayPts += 1; }
+            if ([6, 8, 12].includes(l7.house) || l7.isRetro || l7.isCombust) { delayPts += 1.5; reasons.push('सप्तमेश की स्थिति में संघर्ष'); }
+            if (ven.mood === 'malefic') { delayPts += 1; }
+            if (jup.house === 7 || jup.aspectsToHouses.includes(7) || jup.house === l7.house || jup.aspectsToHouses.includes(l7.house)) {
+                delayPts -= 1.5; // Jupiter rescues delay!
+            }
+            if (l7.mood === 'benefic' && ven.mood === 'benefic') delayPts -= 1;
+
+            if (delayPts >= 3.5) return { minAge: 21, idealMin: 23, idealMax: 28, maxAge: 34, delayLevel: 'delayed', reasons };
+            if (delayPts >= 1.5) return { minAge: 20, idealMin: 22, idealMax: 27, maxAge: 32, delayLevel: 'moderate', reasons };
+            return { minAge: 20, idealMin: 21, idealMax: 26, maxAge: 30, delayLevel: 'early_normal', reasons };
+        }
+
+        function scanFullLifeWindows(targetHouses, targetKarakas, minAge = 18, maxAge = 55, topic = 'general') {
             const base = aijProfiles.Sun;
             if (!base) return { past: [], future: [], ageNow: 20 };
             const birthMs = base.birthMs;
@@ -10818,22 +10930,29 @@
             const nowMs = Date.now();
             const ageNow = Math.max(0, Math.floor((nowMs - birthMs) / YEAR_MS));
 
+            // Pure astrological scan without artificial age cutoffs (18..48 for marriage, 15..38 for first partner)
+            if (topic === 'marriage') { minAge = 18; maxAge = 46; }
+            if (topic === 'first_partner') { minAge = 14; maxAge = 38; }
+
             const nakSpan = 360 / 27;
             const normMoon = ((moonLon % 360) + 360) % 360;
             const nakIdx = Math.floor(normMoon / nakSpan) % 27;
             const fracRem = 1 - ((normMoon % nakSpan) / nakSpan);
             const startIdx = nakIdx % 9;
+            const sys = collectAllSystemsContext();
 
             const scorePlanet = (pid) => {
                 const pr = aijProfiles[pid];
                 if (!pr) return 0;
                 let sc = 0;
-                if (targetHouses.includes(pr.house)) sc += 32;
-                if (pr.ownedHouses.some(h => targetHouses.includes(h))) sc += 30;
+                if (targetHouses.includes(pr.house)) sc += 34;
+                if (pr.ownedHouses.some(h => targetHouses.includes(h))) sc += 32;
                 if (pr.aspectsToHouses.some(h => targetHouses.includes(h))) sc += 16;
-                if (targetKarakas.includes(pid)) sc += 22;
-                if (targetHouses.includes(pr.pHouse?.[pr.kpSub] || 0)) sc += 12;
-                sc += (pr.power - 50) * 0.35;
+                if (targetKarakas.includes(pid)) sc += 24;
+                if (targetHouses.includes(pr.pHouse?.[pr.kpSub] || 0)) sc += 14;
+                if (topic === 'marriage' && pid === sys.jaimini?.dk) sc += 26;
+                if (topic === 'career' && pid === sys.jaimini?.amk) sc += 20;
+                sc += (pr.power - 50) * 0.25;
                 return sc;
             };
 
@@ -10850,7 +10969,6 @@
                 const mdFullStartMs = (i === 0) ? (mdEndMs - mdFullYears * YEAR_MS) : mdStartMs;
                 const mdIdx = (startIdx + i) % 9;
 
-                // Walk 9 Antardashas inside this Mahadasha
                 let adCursor = mdFullStartMs;
                 for (let j = 0; j < 9; j++) {
                     const adOrd = VIM_ORDER[(mdIdx + j) % 9];
@@ -10864,49 +10982,72 @@
                     const ageAtMid = (midMs - birthMs) / YEAR_MS;
                     if (ageAtMid < minAge || ageAtMid > maxAge) continue;
 
-                    let winScore = scorePlanet(mdOrd.id) * 0.48 + scorePlanet(adOrd.id) * 0.65;
+                    const mdSc = scorePlanet(mdOrd.id);
+                    const adSc = scorePlanet(adOrd.id);
+                    let winScore = mdSc * 0.50 + adSc * 0.65;
+                    // Bonus when BOTH MD and AD are strong marriage/event activators
+                    if (mdSc >= 40 && adSc >= 40) winScore += 24;
 
-                    // Transit Double-Check at midMs (Jupiter & Saturn over target houses)
-                    const jupTr = getApproxTransitRashiAtMs('Jupiter', midMs);
-                    const satTr = getApproxTransitRashiAtMs('Saturn', midMs);
-                    const jupTrH = ((jupTr - lagR + 12) % 12) + 1;
-                    const satTrH = ((satTr - lagR + 12) % 12) + 1;
-                    const jupHits = targetRashis.includes(jupTr) || getBPHSAspectsAIJ('Jupiter', jupTrH).some(h => targetHouses.includes(h));
-                    const satHits = targetRashis.includes(satTr) || getBPHSAspectsAIJ('Saturn', satTrH).some(h => targetHouses.includes(h));
-                    if (jupHits) winScore += 18;
-                    if (satHits) winScore += 12;
-                    if (jupHits && satHits) winScore += 15; // Double transit!
+                    // Drill into 9 Pratyantardashas (PD) and evaluate transit at EACH PD midpoint!
+                    const adIdx = (mdIdx + j) % 9;
+                    let pdCursor = adCursor - adSpanMs;
+                    const pdCandidates = [];
+                    const lagLordId = RASHIS[lagR - 1]?.lord;
+                    for (let k = 0; k < 9; k++) {
+                        const pdOrd = VIM_ORDER[(adIdx + k) % 9];
+                        const pdSpanMs = adSpanMs * (pdOrd.years / 120);
+                        const pdS = Math.max(pdCursor, adStart);
+                        const pdE = Math.min(pdCursor + pdSpanMs, adEnd);
+                        pdCursor += pdSpanMs;
+                        if (pdE <= pdS) continue;
+                        const pdMid = (pdS + pdE) / 2;
+                        const pdAge = (pdMid - birthMs) / YEAR_MS;
+                        if (pdAge < minAge || pdAge > maxAge) continue;
 
-                    if (winScore >= 42) {
-                        // Drill into 9 Pratyantardashas (PD) to pinpoint exact 1-4 month sub-window
-                        const adIdx = (mdIdx + j) % 9;
-                        let pdCursor = adCursor - adSpanMs;
-                        let bestPd = null;
-                        for (let k = 0; k < 9; k++) {
-                            const pdOrd = VIM_ORDER[(adIdx + k) % 9];
-                            const pdSpanMs = adSpanMs * (pdOrd.years / 120);
-                            const pdS = Math.max(pdCursor, adStart);
-                            const pdE = Math.min(pdCursor + pdSpanMs, adEnd);
-                            pdCursor += pdSpanMs;
-                            if (pdE <= pdS) continue;
-                            const pdScore = scorePlanet(pdOrd.id);
-                            if (!bestPd || pdScore > bestPd.pdScore) {
-                                bestPd = { pd: pdOrd.id, pdStart: pdS, pdEnd: pdE, pdScore };
-                            }
+                        let pdScore = scorePlanet(pdOrd.id);
+                        if ((topic === 'marriage' || topic === 'first_partner') && pdOrd.id === lagLordId && aijProfiles[lagLordId]?.house === 7) {
+                            pdScore += 14;
                         }
+                        const jTr = getApproxTransitRashiAtMs('Jupiter', pdMid);
+                        const sTr = getApproxTransitRashiAtMs('Saturn', pdMid);
+                        const jTrH = ((jTr - lagR + 12) % 12) + 1;
+                        const sTrH = ((sTr - lagR + 12) % 12) + 1;
+                        const jHits = targetRashis.includes(jTr) || getBPHSAspectsAIJ('Jupiter', jTrH).some(h => targetHouses.includes(h));
+                        const sHits = targetRashis.includes(sTr) || getBPHSAspectsAIJ('Saturn', sTrH).some(h => targetHouses.includes(h));
+                        const jHitsLagna = (jTrH === 1) || getBPHSAspectsAIJ('Jupiter', jTrH).includes(1);
+                        const sHitsLagna = (sTrH === 1) || getBPHSAspectsAIJ('Saturn', sTrH).includes(1);
+                        if (jHits) pdScore += 20;
+                        if (sHits) pdScore += 14;
+                        if (jHits && sHits) pdScore += 18;
+                        if ((topic === 'marriage' || topic === 'first_partner') && jHitsLagna && sHitsLagna) pdScore += 16;
+                        pdCandidates.push({ pd: pdOrd.id, pdStart: pdS, pdEnd: pdE, pdScore, jHits: jHits || jHitsLagna, sHits: sHits || sHitsLagna, jTr, sTr });
+                    }
+                    let bestPd = null;
+                    if (pdCandidates.length) {
+                        const maxPdSc = Math.max(...pdCandidates.map(x => x.pdScore));
+                        if (topic === 'marriage' || topic === 'first_partner') {
+                            const qualifiedPds = pdCandidates.filter(x => x.pdScore >= Math.max(65, maxPdSc * 0.72));
+                            bestPd = (qualifiedPds.length ? qualifiedPds : pdCandidates).sort((a, b) => a.pdStart - b.pdStart)[0];
+                        } else {
+                            bestPd = pdCandidates.sort((a, b) => b.pdScore - a.pdScore)[0];
+                        }
+                    }
+
+                    if (!bestPd) continue;
+                    winScore += bestPd.pdScore * 0.45;
+
+                    if (winScore >= 55) {
                         allWindows.push({
-                            md: mdOrd.id,
-                            ad: adOrd.id,
-                            pd: bestPd ? bestPd.pd : adOrd.id,
-                            pdStartMs: bestPd ? bestPd.pdStart : adStart,
-                            pdEndMs: bestPd ? bestPd.pdEnd : adEnd,
-                            startMs: adStart,
-                            endMs: adEnd,
+                            md: mdOrd.id, ad: adOrd.id,
+                            pd: bestPd.pd,
+                            pdStartMs: bestPd.pdStart,
+                            pdEndMs: bestPd.pdEnd,
+                            startMs: adStart, endMs: adEnd,
                             age: Math.round(ageAtMid * 10) / 10,
-                            score: Math.round(winScore + (bestPd ? bestPd.pdScore * 0.2 : 0)),
-                            doubleTransit: (jupHits && satHits),
-                            jupTrRashi: RASHIS[jupTr - 1].hindi,
-                            satTrRashi: RASHIS[satTr - 1].hindi
+                            score: Math.round(winScore),
+                            doubleTransit: (bestPd.jHits && bestPd.sHits),
+                            jupTrRashi: RASHIS[bestPd.jTr - 1].hindi,
+                            satTrRashi: RASHIS[bestPd.sTr - 1].hindi
                         });
                     }
                 }
@@ -10914,18 +11055,27 @@
             }
 
             const past = allWindows.filter(w => w.startMs < nowMs).sort((a, b) => b.score - a.score);
-            const future = allWindows.filter(w => w.endMs >= nowMs).sort((a, b) => b.score - a.score);
+            let future = allWindows.filter(w => w.endMs >= nowMs);
+            if ((topic === 'marriage' || topic === 'first_partner') && future.length) {
+                const topSc = Math.max(...future.map(w => w.score));
+                const qualThresh = Math.max(100, topSc * 0.72);
+                const qualified = future.filter(w => w.score >= qualThresh).sort((a, b) => a.startMs - b.startMs);
+                const others = future.filter(w => w.score < qualThresh).sort((a, b) => b.score - a.score);
+                future = [...qualified, ...others];
+            } else {
+                future.sort((a, b) => b.score - a.score);
+            }
             return { past: past.slice(0, 3), future: future.slice(0, 3), ageNow };
         }
 
-        // ==================== FALCON CHAT UI & DEEP EXPLANATION ENGINE ====================
+        // ==================== FALCON CHAT UI & QUESTION-MATCHED ENGINE ====================
         const FALCON_SUGGESTIONS = [
             'मुझे पहली बार मेरा पार्टनर कब मिलेगा?',
             'मेरी शादी कब और कैसे जीवनसाथी से होगी?',
-            'मेरी सरकारी नौकरी या करियर का सबसे बड़ा योग कब है?',
-            'मेरा धन, व्यापार और आर्थिक भविष्य विस्तार से बताओ',
-            'विदेश यात्रा या सेटलमेंट का योग कब बनेगा?',
-            'मेरी कुंडली की सबसे बड़ी ताकत और कमज़ोरी क्या है?'
+            'नौकरी में मान, सम्मान व प्रतिष्ठा कैसी रहेगी?',
+            'मेरी सरकारी नौकरी का योग कैसा है?',
+            'मेरा धन, व्यापार और आर्थिक भविष्य बताओ',
+            'विदेश यात्रा या सेटलमेंट का योग कब बनेगा?'
         ];
 
         function renderFalconSuggestions() {
@@ -10944,63 +11094,181 @@
             const box = document.getElementById('falcon-messages');
             box.innerHTML = aijFalconHistory.map(m => {
                 if (m.role === 'user') {
-                    return `<div class="flex justify-end"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-amber-600 text-white font-bold text-xs sm:text-sm shadow">${m.text}</div></div>`;
+                    return `<div class="flex justify-end"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-amber-600 text-white font-semibold text-xs sm:text-sm shadow-sm">${m.text}</div></div>`;
                 }
                 return `<div class="flex justify-start"><div class="max-w-[94%] px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed shadow-sm">${m.html}</div></div>`;
             }).join('');
             box.scrollTop = box.scrollHeight;
         }
 
-        function handleFalconSubmit(e) {
+        const AIJ_API_KEY_STORAGE = 'astropro_ai_api_cfg_v1';
+        function getAIJApiConfig() {
+            try { return JSON.parse(localStorage.getItem(AIJ_API_KEY_STORAGE) || 'null'); } catch(e) { return null; }
+        }
+        function updateAIJApiBadge() {
+            const cfg = getAIJApiConfig();
+            const lbl = document.getElementById('aij-api-status-lbl');
+            if (lbl) lbl.textContent = (cfg && cfg.key) ? `API: ${cfg.provider === 'openai' ? 'OpenAI' : 'Gemini'} ✓` : 'API सेटिंग';
+        }
+        function toggleAIJApiModal(open) {
+            const m = document.getElementById('aij-api-modal');
+            if (!m) return;
+            if (open) {
+                const cfg = getAIJApiConfig();
+                if (cfg) {
+                    document.getElementById('aij-api-provider').value = cfg.provider || 'gemini';
+                    document.getElementById('aij-api-key').value = cfg.key || '';
+                }
+                m.classList.remove('hidden');
+            } else {
+                m.classList.add('hidden');
+            }
+        }
+        function saveAIJApiKey() {
+            const provider = document.getElementById('aij-api-provider').value;
+            const key = document.getElementById('aij-api-key').value.trim();
+            if (!key) { alert('कृपया API Key दर्ज करें।'); return; }
+            localStorage.setItem(AIJ_API_KEY_STORAGE, JSON.stringify({ provider, key }));
+            updateAIJApiBadge();
+            toggleAIJApiModal(false);
+        }
+        function clearAIJApiKey() {
+            localStorage.removeItem(AIJ_API_KEY_STORAGE);
+            document.getElementById('aij-api-key').value = '';
+            updateAIJApiBadge();
+            toggleAIJApiModal(false);
+        }
+
+        function buildFullKundliDossierForLLM() {
+            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
+            const sys = collectAllSystemsContext();
+            const lagR = currentChart.rashis[1] || 1;
+            const planetsSummary = PLANETS.map(p => {
+                const pr = aijProfiles[p.id];
+                return `${p.hindi}(${p.id}): H${pr.house} ${pr.rashiName} ${pr.deg}deg (${pr.dignity}, Bala:${pr.power}%, D9:${pr.d9Name}, D10:${RASHIS[(sys.vargas.D10?.[p.id]||1)-1].hindi}, Chalit:H${sys.chalitHouses[p.id]}, KP_Sub:${pName(pr.kpSub)}, Conj:[${pr.conjuncts.join(',')}], AspFrom:[${pr.aspectsFrom.join(',')}], Combust:${pr.isCombust}, Retro:${pr.isRetro})`;
+            }).join('\n');
+            const marW = scanFullLifeWindows([7,2,11], ['Venus','Jupiter'], 18, 46, 'marriage');
+            const carW = scanFullLifeWindows([10,6,11], ['Sun','Saturn','Jupiter'], 19, 60, 'career');
+            const fmtW = arr => arr.map(w => `${fmtDateHi(w.startMs)}-${fmtDateHi(w.endMs)} (PD:${fmtDateHi(w.pdStartMs)}-${fmtDateHi(w.pdEndMs)}, ${w.md}-${w.ad}-${w.pd}, Age:${w.age})`).join(' | ');
+            return `Name:${currentChart.clientName}, DOB:${currentChart.dob}, TOB:${currentChart.tob}, POB:${currentChart.pob}\nLagna:${RASHIS[lagR-1].hindi}, Moon:${RASHIS[sys.moonR-1].hindi}\nVimshottari5:${sys.vim5.md}-${sys.vim5.ad}-${sys.vim5.pd}-${sys.vim5.sk}-${sys.vim5.pr}\nYogini:${sys.yogini.md}/${sys.yogini.ad}\nJaiminiChara:${sys.jaimini.charaMd}/${sys.jaimini.charaAd}, AK:${sys.jaimini.ak}, AmK:${sys.jaimini.amk}, DK:${sys.jaimini.dk}\nSAV:[${(aijProfiles.Sun.avData?.sav||[]).join(',')}]\nTopMarriageWindows(Past): ${fmtW(marW.past)}\nTopMarriageWindows(Future): ${fmtW(marW.future)}\nTopCareerWindows(Future): ${fmtW(carW.future)}\nPlanets:\n${planetsSummary}`;
+        }
+
+        async function callLiveJyotishiLLM(systemPrompt, userQuestion) {
+            const cfg = getAIJApiConfig();
+            if (!cfg || !cfg.key) return null;
+            try {
+                if (cfg.provider === 'openai') {
+                    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.key}` },
+                        body: JSON.stringify({
+                            model: 'gpt-4o-mini',
+                            messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userQuestion }],
+                            temperature: 0.35
+                        })
+                    });
+                    const d = await r.json();
+                    return d.choices?.[0]?.message?.content || null;
+                } else {
+                    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.key)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: systemPrompt + '\n\nUser Question: ' + userQuestion }] }],
+                            generationConfig: { temperature: 0.35 }
+                        })
+                    });
+                    const d = await r.json();
+                    return d.candidates?.[0]?.content?.parts?.[0]?.text || null;
+                }
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function handleFalconSubmit(e) {
             e.preventDefault();
             const inp = document.getElementById('falcon-input');
             const q = inp.value.trim();
             if (!q) return;
             inp.value = '';
             aijFalconHistory.push({ role: 'user', text: q });
-            aijFalconHistory.push({ role: 'falcon', html: generateFalconReply(q) });
+            const cfg = getAIJApiConfig();
+            if (cfg && cfg.key) {
+                aijFalconHistory.push({ role: 'falcon', html: '<div class="text-xs text-slate-500">गणना हो रही है...</div>' });
+                renderFalconMessages();
+                const dossier = buildFullKundliDossierForLLM();
+                const sysPrompt = `You are Falcon, an elite Vedic + KP + Jaimini + Ashtakavarga + Shodashvarga astrologer. Answer strictly in clear, direct, deeply reasoned Hindi paragraphs matching the exact question asked (if asked quality/respect, answer quality/respect WITHOUT dumping unrequested dates; if asked timing, analyze both past and future exact windows using the dossier). Never invent chart placements—use ONLY this exact computed Kundli data:\n${dossier}`;
+                const llmText = await callLiveJyotishiLLM(sysPrompt, q);
+                aijFalconHistory.pop();
+                aijFalconHistory.push({ role: 'falcon', html: llmText ? `<div class="whitespace-pre-line">${llmText.replace(/</g,'&lt;')}</div>` : generateFalconReply(q) });
+            } else {
+                aijFalconHistory.push({ role: 'falcon', html: generateFalconReply(q) });
+            }
             renderFalconMessages();
         }
 
+        function buildRespectAuthorityAnalysis(profs, sys, pName, lagR) {
+            const sun = profs.Sun, sat = profs.Saturn, jup = profs.Jupiter;
+            const hLords = sun.hLords;
+            const l10 = profs[hLords[10]];
+            const l6 = profs[hLords[6]];
+            const d10SunR = sys.vargas.D10?.Sun || sun.d9Rashi;
+            const d10L10R = sys.vargas.D10?.[l10.id] || l10.d9Rashi;
+            const sav10 = sun.avData?.sav?.[9] || 28;
+
+            const sunGood = sun.mood === 'benefic' || [1, 5, 9, 10, 11].includes(sun.house);
+            const sunAfflicted = sun.conjuncts.some(c => ['Saturn', 'Rahu', 'Ketu'].includes(c)) || sun.aspectsFrom.some(a => ['Saturn', 'Rahu'].includes(a));
+            const jupProtects = sun.conjuncts.includes('Jupiter') || sun.aspectsFrom.includes('Jupiter') || l10.aspectsFrom.includes('Jupiter');
+
+            let verdict = '';
+            if (sunGood && !sunAfflicted) {
+                verdict = `<b>सीधा उत्तर: नौकरी में मान-सम्मान और प्रतिष्ठा उच्च स्तर की रहेगी।</b> आपकी कुंडली में प्रतिष्ठा व अधिकार के कारक <b>सूर्य</b> ${sun.house}वें भाव में ${sun.rashiName} (${sun.dignity}, बल ${sun.power}%) में मज़बूत हैं और दशमेश <b>${pName(l10.id)}</b> ${l10.house}वें भाव (${l10.dignity}) में स्थित हैं। वरिष्ठ अधिकारी आपके काम की कद्र करेंगे और नेतृत्व वाले पद मिलने के प्रबल योग हैं।`;
+            } else if (sunAfflicted) {
+                const affBy = [...new Set([...sun.conjuncts, ...sun.aspectsFrom].filter(x => ['Saturn', 'Rahu', 'Ketu'].includes(x)))].map(pName).join(', ');
+                verdict = `<b>सीधा उत्तर: मेहनत के अनुपात में सम्मान देर से मिलेगा और कार्यालय में राजनीति/टकराव से बचना होगा।</b> आपकी कुंडली में सूर्य (${sun.house}वाँ भाव, ${sun.rashiName}, बल ${sun.power}%) पर <b>${affBy}</b> का प्रभाव है। ${jupProtects ? 'हालांकि गुरु की रक्षात्मक दृष्टि होने से आपकी छवि पूरी तरह खराब नहीं होगी और वरिष्ठों के एक वर्ग का समर्थन बना रहेगा।' : 'इसी कारण कई बार आपके किए काम का श्रेय कोई और ले सकता है या उच्च अधिकारियों से वैचारिक मतभेद हो सकते हैं।'}`;
+            } else {
+                verdict = `<b>सीधा उत्तर: नौकरी में मान-सम्मान संतुलित और आपके प्रदर्शन पर निर्भर रहेगा।</b> सूर्य ${sun.house}वें भाव (${sun.rashiName}, बल ${sun.power}%) में हैं और दशमेश <b>${pName(l10.id)}</b> ${l10.house}वें भाव में हैं। न तो कोई बड़ी बदनामी का योग है, न ही बिना परिश्रम के स्वतः पद मिलने का—स्थिर मेहनत से धीरे-धीरे सम्मान बढ़ेगा।`;
+            }
+
+            const d10Block = `<b>D10 (दशमांश), चलित व अष्टकवर्ग प्रमाण:</b> दशमांश कुंडली में सूर्य <b>${RASHIS[d10SunR - 1].hindi}</b> राशि में तथा दशमेश ${pName(l10.id)} <b>${RASHIS[d10L10R - 1].hindi}</b> में हैं। चलित में सूर्य <b>${sys.chalitHouses.Sun}वें भाव</b> का फल दे रहे हैं। दशम भाव को अष्टकवर्ग (SAV) में <b>${sav10} बिंदु</b> मिले हैं (${sav10 >= 30 ? 'जो पद-प्रतिष्ठा के लिए अत्यंत उत्तम है' : sav10 >= 25 ? 'जो सामान्य व स्थिर है' : 'जो लगातार परिश्रम की माँग करता है'})।`;
+
+            const tipBlock = `<b>कार्यक्षेत्र में प्रतिष्ठा बढ़ाने का व्यावहारिक नियम:</b> ${sunAfflicted ? 'बॉस या वरिष्ठों से अहं (Ego) का टकराव बिल्कुल न करें, हर काम लिखित/प्रमाणित रखें और प्रतिदिन प्रातः सूर्य को जल अर्घ्य दें।' : 'अपनी नेतृत्व क्षमता का सही उपयोग करें और अनावश्यक ऑफिस गॉसिप से दूर रहें।'}`;
+
+            return `<div class="space-y-2.5"><div>${verdict}</div><div>${d10Block}</div><div>${tipBlock}</div></div>`;
+        }
+
         function generateFalconReply(rawQ) {
-            const q = rawQ.toLowerCase();
+            const { qType, topic } = parseAIJIntent(rawQ);
             const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
             const profs = aijProfiles;
             const lagR = currentChart.rashis[1] || 1;
             const hLords = profs.Sun.hLords;
             const avSav = profs.Sun.avData?.sav || Array(12).fill(28);
+            const sys = collectAllSystemsContext();
 
-            // Detect Topic
-            let topic = 'general';
-            if (['पहली बार', 'पार्टनर', 'लव', 'प्यार', 'बॉयफ्रेंड', 'गर्लफ्रेंड', 'डेट', 'क्रश', 'partner', 'first time', 'love'].some(w => q.includes(w))) {
-                topic = q.includes('शादी') || q.includes('विवाह') ? 'marriage' : 'first_partner';
-            } else if (['शादी', 'विवाह', 'जीवनसाथी', 'पति', 'पत्नी', 'marriage', 'spouse'].some(w => q.includes(w))) {
-                topic = 'marriage';
-            } else if (['सरकारी', 'नौकरी', 'जॉब', 'करियर', 'पदोन्नति', 'job', 'career', 'govt'].some(w => q.includes(w))) {
-                topic = 'career';
-            } else if (['धन', 'पैसा', 'व्यापार', 'बिजनेस', 'बिज़नेस', 'इनकम', 'अमीर', 'money', 'wealth', 'business'].some(w => q.includes(w))) {
-                topic = 'wealth';
-            } else if (['विदेश', 'फॉरेन', 'वीजा', 'वीज़ा', 'foreign', 'visa'].some(w => q.includes(w))) {
-                topic = 'foreign';
-            } else if (['स्वास्थ्य', 'बीमारी', 'रोग', 'सेहत', 'health'].some(w => q.includes(w))) {
-                topic = 'health';
-            } else if (['संतान', 'बच्चा', 'बच्चे', 'बेटा', 'बेटी', 'child'].some(w => q.includes(w))) {
-                topic = 'children';
-            } else if (['पढ़ाई', 'शिक्षा', 'परीक्षा', 'study', 'exam'].some(w => q.includes(w))) {
-                topic = 'education';
+            // Dedicated clear answer for Respect/Authority in Job!
+            if (topic === 'respect_authority' && qType !== 'timing_when') {
+                return `<div class="space-y-2"><div class="text-sm font-extrabold text-amber-800 border-b border-slate-200 pb-1">🦅 नौकरी में मान-सम्मान व प्रतिष्ठा का विश्लेषण</div>${buildRespectAuthorityAnalysis(profs, sys, pName, lagR)}</div>`;
             }
 
-            // Build Topic-Specific Deep Analysis
             const topicCfg = {
-                first_partner: { title: 'प्रथम पार्टनर / प्रेम-मिलन का संपूर्ण विश्लेषण', houses: [5, 7, 11], karakas: ['Venus', 'Moon', 'Rahu', 'Jupiter'], minAge: 14, maxAge: 45 },
-                marriage:      { title: 'विवाह एवं जीवनसाथी का संपूर्ण विश्लेषण', houses: [7, 2, 11], karakas: ['Venus', 'Jupiter'], minAge: 19, maxAge: 48 },
-                career:        { title: 'करियर, सरकारी नौकरी व कर्म क्षेत्र का विश्लेषण', houses: [10, 6, 11, 9], karakas: ['Sun', 'Saturn', 'Jupiter'], minAge: 18, maxAge: 60 },
-                wealth:        { title: 'धन, व्यापार व आर्थिक समृद्धि का विश्लेषण', houses: [2, 11, 5, 9], karakas: ['Jupiter', 'Mercury', 'Venus'], minAge: 18, maxAge: 65 },
-                foreign:       { title: 'विदेश यात्रा व स्थायी निवास का विश्लेषण', houses: [12, 9, 3], karakas: ['Rahu', 'Moon', 'Saturn'], minAge: 16, maxAge: 60 },
-                health:        { title: 'स्वास्थ्य, रोग व शारीरिक बल का विश्लेषण', houses: [1, 6, 8], karakas: ['Sun', 'Moon', 'Saturn'], minAge: 1, maxAge: 75 },
-                children:      { title: 'संतान सुख व पंचम भाव का विश्लेषण', houses: [5, 9, 11], karakas: ['Jupiter'], minAge: 20, maxAge: 50 },
-                education:     { title: 'शिक्षा, बुद्धि व प्रतियोगी परीक्षा का विश्लेषण', houses: [4, 5, 9], karakas: ['Mercury', 'Jupiter'], minAge: 12, maxAge: 38 },
-                general:       { title: 'संपूर्ण कुंडली सार व जीवन दिशा', houses: [1, 9, 10], karakas: ['Jupiter', 'Sun', 'Moon'], minAge: 15, maxAge: 65 }
+                first_partner:     { title: 'प्रथम पार्टनर व प्रेम-मिलन विश्लेषण', houses: [5, 7, 11], karakas: ['Venus', 'Moon', 'Rahu'], minAge: 15, maxAge: 34 },
+                marriage:          { title: 'विवाह एवं जीवनसाथी विश्लेषण', houses: [7, 2, 11], karakas: ['Venus', 'Jupiter'], minAge: 20, maxAge: 35 },
+                respect_authority: { title: 'नौकरी में मान-सम्मान व पदोन्नति का समय', houses: [10, 1, 9], karakas: ['Sun', 'Jupiter'], minAge: 20, maxAge: 60 },
+                govt_job:          { title: 'सरकारी नौकरी व प्रशासनिक योग', houses: [10, 6, 9], karakas: ['Sun', 'Mars', 'Jupiter', 'Saturn'], minAge: 20, maxAge: 38 },
+                career:            { title: 'करियर व नौकरी विश्लेषण', houses: [10, 6, 11], karakas: ['Saturn', 'Sun', 'Mercury'], minAge: 19, maxAge: 60 },
+                wealth:            { title: 'धन, व्यापार व आर्थिक स्थिति', houses: [2, 11, 5, 9], karakas: ['Jupiter', 'Mercury', 'Venus'], minAge: 18, maxAge: 65 },
+                foreign:           { title: 'विदेश यात्रा व सेटलमेंट विश्लेषण', houses: [12, 9, 3], karakas: ['Rahu', 'Moon', 'Saturn'], minAge: 16, maxAge: 60 },
+                education:         { title: 'शिक्षा, परीक्षा व बुद्धि विश्लेषण', houses: [4, 5, 9], karakas: ['Mercury', 'Jupiter'], minAge: 12, maxAge: 36 },
+                health:            { title: 'स्वास्थ्य व रोग विश्लेषण', houses: [1, 6, 8], karakas: ['Sun', 'Moon', 'Saturn'], minAge: 1, maxAge: 75 },
+                children:          { title: 'संतान सुख व पंचम भाव विश्लेषण', houses: [5, 9, 11], karakas: ['Jupiter'], minAge: 21, maxAge: 46 },
+                property:          { title: 'भूमि, मकान, वाहन व साहस', houses: [4, 3, 11], karakas: ['Mars', 'Venus'], minAge: 20, maxAge: 60 },
+                enemies:           { title: 'शत्रु, कर्ज़ व कोर्ट-कचहरी विश्लेषण', houses: [6, 8, 12], karakas: ['Saturn', 'Mars', 'Rahu'], minAge: 18, maxAge: 65 },
+                spirituality:      { title: 'अध्यात्म, शोध व मोक्ष विश्लेषण', houses: [9, 12, 8], karakas: ['Ketu', 'Jupiter'], minAge: 18, maxAge: 75 },
+                father:            { title: 'पिता व पैतृक सुख विश्लेषण', houses: [9, 10], karakas: ['Sun'], minAge: 1, maxAge: 70 },
+                mother:            { title: 'माता, मन व घरेलू सुख विश्लेषण', houses: [4, 1], karakas: ['Moon'], minAge: 1, maxAge: 70 },
+                general:           { title: 'संपूर्ण कुंडली विश्लेषण', houses: [1, 9, 10], karakas: ['Jupiter', 'Sun', 'Moon'], minAge: 15, maxAge: 65 }
             }[topic];
 
             const mainH = topicCfg.houses[0];
@@ -11010,75 +11278,126 @@
             const secLordId = hLords[secH];
             const secLord = profs[secLordId];
             const mainSav = avSav[mainH - 1] || 28;
-            const timeline = scanFullLifeWindows(topicCfg.houses, topicCfg.karakas, topicCfg.minAge, topicCfg.maxAge);
-
-            // Paragraph 1: Structural & Bhava Analysis
-            const p1 = `<b>1. भाव, भावेश व ग्रह स्थिति (सूक्ष्म आधार):</b> आपकी <b>${RASHIS[lagR-1].hindi} लग्न</b> की कुंडली में <b>${mainH}वें भाव</b> का स्वामी <b>${pName(mainLordId)}</b> है, जो कुंडली के <b>${mainLord.house}वें भाव</b> में <b>${mainLord.rashiName} (${mainLord.deg}°)</b> में <b>${mainLord.dignity}</b> होकर <b>${mainLord.power}% बल</b> के साथ स्थित है। इसके साथ ही <b>${secH}वें भाव</b> के स्वामी <b>${pName(secLordId)}</b> की स्थिति <b>${secLord.house}वें भाव</b> (${secLord.dignity}, बल ${secLord.power}%) में है। अष्टकवर्ग (SAV) में आपके ${mainH}वें भाव को <b>${mainSav} बिंदु</b> प्राप्त हैं (${mainSav >= 30 ? 'जो अत्यंत श्रेष्ठ और फलदायी संख्या है' : mainSav >= 25 ? 'जो संतुलित व संतोषजनक है' : 'जो अतिरिक्त प्रयास की माँग करता है'})।`;
-
-            const sys = collectAllSystemsContext();
-            const relVargaMap = {
-                first_partner: 'D9', marriage: 'D9', career: 'D10', wealth: 'D2',
-                foreign: 'D12', health: 'D30', children: 'D7', education: 'D24', general: 'D60'
-            };
-            const relDiv = relVargaMap[topic] || 'D9';
-            const chalitShift = sys.chalitHouses[mainLordId] !== mainLord.house
-                ? `चलित कुंडली में ${pName(mainLordId)} <b>${sys.chalitHouses[mainLordId]}वें भाव</b> का फल दे रहे हैं`
-                : `चलित कुंडली में भी ${pName(mainLordId)} <b>${mainLord.house}वें भाव</b> में स्थिर हैं`;
-
             const primaryKarakaId = topicCfg.karakas[0];
             const pk = profs[primaryKarakaId];
-            const kpInfo = `KP पद्धति में ${pName(mainLordId)} का नक्षत्र स्वामी <b>${pName(mainLord.kpStar)}</b> और उप-स्वामी (Sub-Lord) <b>${pName(mainLord.kpSub)}</b> है`;
+            const relVargaMap = { first_partner:'D9', marriage:'D9', career:'D10', govt_job:'D10', respect_authority:'D10', wealth:'D2', foreign:'D12', health:'D30', children:'D7', education:'D24', property:'D4', general:'D60' };
+            const relDiv = relVargaMap[topic] || 'D9';
             const vargaRashiOfLord = sys.vargas[relDiv]?.[mainLordId] || mainLord.d9Rashi;
             const d60RashiOfLord = sys.vargas.D60?.[mainLordId] || mainLord.d9Rashi;
-            const moonHouseOfLord = sys.chandraHouses[mainLordId] || mainLord.house;
 
-            const p2 = `<b>2. षोडश वर्ग (${relDiv}, D9, D60), चलित, चंद्र कुंडली व दशा-समन्वय:</b> ${chalitShift} तथा चंद्र कुंडली से यह <b>${moonHouseOfLord}वें भाव</b> में स्थित हैं। इस विषय की विशेष वर्ग कुंडली <b>${relDiv}</b> में भावेश <b>${RASHIS[vargaRashiOfLord - 1].hindi}</b> में, <b>D9 नवांश</b> में <b>${mainLord.d9Name}</b> में और सूक्ष्म <b>D60 षष्ट्यांश</b> में <b>${RASHIS[d60RashiOfLord - 1].hindi}</b> राशि में है। मुख्य कारक <b>${pName(primaryKarakaId)}</b> (${pk.house}वाँ भाव, बल ${pk.power}%) हैं व ${kpInfo}।<br><span class="text-slate-600"><b>त्रै-दशा व जैमिनी स्थिति:</b> विंशोत्तरी 5-स्तरीय दशा <b>${pName(sys.vim5.md)}-${pName(sys.vim5.ad)}-${pName(sys.vim5.pd)}-${pName(sys.vim5.sk)}-${pName(sys.vim5.pr)}</b>, योगिनी दशा <b>${sys.yogini.md} / ${sys.yogini.ad}</b>, तथा जैमिनी चर दशा <b>${sys.jaimini.charaMd} / ${sys.jaimini.charaAd}</b> (आत्मकारक: ${pName(sys.jaimini.ak)}, अमात्यकारक: ${pName(sys.jaimini.amk)}, दारकारक: ${pName(sys.jaimini.dk)}) सक्रिय है।</span>`;
+            const p1 = `<b>1. भाव, भावेश व कारक की वास्तविक स्थिति:</b> आपकी <b>${RASHIS[lagR-1].hindi} लग्न</b> की कुंडली में <b>${mainH}वें भाव</b> का स्वामी <b>${pName(mainLordId)}</b> है, जो <b>${mainLord.house}वें भाव</b> में <b>${mainLord.rashiName} (${mainLord.deg}°)</b> में <b>${mainLord.dignity}</b> (बल ${mainLord.power}%) होकर बैठा है। चलित कुंडली में यह <b>${sys.chalitHouses[mainLordId]}वें भाव</b> का तथा चंद्र कुंडली से <b>${sys.chandraHouses[mainLordId]}वें भाव</b> का फल दे रहा है। मुख्य कारक <b>${pName(primaryKarakaId)}</b> ${pk.house}वें भाव (${pk.rashiName}, ${pk.dignity}, बल ${pk.power}%) में हैं। अष्टकवर्ग (SAV) में ${mainH}वें भाव को <b>${mainSav} बिंदु</b> प्राप्त हैं।`;
 
-            // Paragraph 3: Past + Future Exact Date Windows
-            let pastText = '';
-            if (timeline.past.length > 0) {
-                const topPast = timeline.past[0];
-                const pastAlt = timeline.past[1] ? ` तथा उससे पहले या बाद में <b>${fmtDateHi(timeline.past[1].startMs)} से ${fmtDateHi(timeline.past[1].endMs)}</b> (${pName(timeline.past[1].md)}-${pName(timeline.past[1].ad)})` : '';
-                pastText = `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-slate-800">
-                    <div class="font-extrabold text-indigo-900 mb-1">⏳ भूतकाल की जांच (क्या यह योग पहले बीत चुका है?):</div>
-                    <div>आपकी वर्तमान आयु लगभग <b>${timeline.ageNow} वर्ष</b> है। आपकी जन्म से लेकर आज तक की दशा-गोचर गणना के अनुसार, आपके जीवन में इस विषय का सबसे प्रबल पिछला योग <b>${fmtDateHi(topPast.startMs)} से ${fmtDateHi(topPast.endMs)}</b> के बीच (लगभग <b>${topPast.age} वर्ष</b> की आयु में, <b>${pName(topPast.md)} महादशा / ${pName(topPast.ad)} अंतर्दशा</b>, जब गोचर गुरु <b>${topPast.jupTrRashi}</b> व शनि <b>${topPast.satTrRashi}</b> में थे${topPast.doubleTransit ? ' — दोहरा गोचर सक्रिय था' : ''}) बन चुका है—और उसका सूक्ष्म प्रत्यंतर्दशा शिखर <b>${fmtDateHi(topPast.pdStartMs)} से ${fmtDateHi(topPast.pdEndMs)}</b> (${pName(topPast.md)}-${pName(topPast.ad)}-${pName(topPast.pd)}) में रहा${pastAlt}। ${topic === 'first_partner' ? 'अतः प्रबल संभावना है कि आपके जीवन में किसी खास व्यक्ति से पहली मुलाकात, आकर्षण या पहला जुड़ाव इसी अवधि के आसपास पहले ही हो चुका हो।' : 'उस अवधि में इस विषय से जुड़ा कोई प्रारंभिक अवसर या अनुभव अवश्य आया होगा।'}</div>
-                </div>`;
-            } else {
-                pastText = `<div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
-                    <div class="font-extrabold text-slate-900 mb-1">⏳ भूतकाल की जांच:</div>
-                    <div>आपकी वर्तमान आयु (~${timeline.ageNow} वर्ष) से पहले इस विषय का कोई पूर्ण-परिपक्व दशा-गोचर योग सक्रिय नहीं हुआ था, इसलिए मुख्य व वास्तविक घटना आगे ही घटित होना तय है।</div>
-                </div>`;
+            const p2 = `<b>2. षोडश वर्ग (${relDiv}, D9, D60), KP व त्रै-दशा समन्वय:</b> ${relDiv} वर्ग कुंडली में भावेश <b>${RASHIS[vargaRashiOfLord - 1].hindi}</b> में, D9 नवांश में <b>${mainLord.d9Name}</b> में और D60 षष्ट्यांश में <b>${RASHIS[d60RashiOfLord - 1].hindi}</b> में है। KP उप-स्वामी <b>${pName(mainLord.kpSub)}</b> है। वर्तमान में विंशोत्तरी <b>${pName(sys.vim5.md)}-${pName(sys.vim5.ad)}-${pName(sys.vim5.pd)}-${pName(sys.vim5.sk)}-${pName(sys.vim5.pr)}</b>, योगिनी <b>${sys.yogini.md}/${sys.yogini.ad}</b> और जैमिनी चर दशा <b>${sys.jaimini.charaMd}/${sys.jaimini.charaAd}</b> (दारकारक: ${pName(sys.jaimini.dk)}, अमात्यकारक: ${pName(sys.jaimini.amk)}) चल रही है।`;
+
+            let timingHtml = '';
+            if (qType === 'timing_when') {
+                const timeline = scanFullLifeWindows(topicCfg.houses, topicCfg.karakas, topicCfg.minAge, topicCfg.maxAge, topic);
+
+                let pastText = '';
+                if (timeline.past.length > 0) {
+                    const tp = timeline.past[0];
+                    pastText = `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-slate-800">
+                        <div class="font-extrabold text-indigo-900 mb-1">⏳ भूतकाल की जांच (आयु ~${timeline.ageNow} वर्ष से पहले):</div>
+                        <div>आपके जीवन में इस विषय का पिछला प्रबल योग <b>${fmtDateHi(tp.startMs)} से ${fmtDateHi(tp.endMs)}</b> (आयु ~<b>${tp.age} वर्ष</b>, <b>${pName(tp.md)}-${pName(tp.ad)}</b>, सूक्ष्म शिखर: <b>${fmtDateHi(tp.pdStartMs)}–${fmtDateHi(tp.pdEndMs)}</b>) में बन चुका है।</div>
+                    </div>`;
+                }
+
+                let futureText = '';
+                if (timeline.future.length > 0) {
+                    const tf = timeline.future[0];
+                    const tf2 = timeline.future[1] ? ` (द्वितीय विकल्प: <b>${fmtDateHi(timeline.future[1].startMs)}–${fmtDateHi(timeline.future[1].endMs)}</b>, ${pName(timeline.future[1].md)}-${pName(timeline.future[1].ad)})` : '';
+                    futureText = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800">
+                        <div class="font-extrabold text-emerald-900 mb-1">🚀 सटीक व प्रबल आगामी समय:</div>
+                        <div>सबसे प्रबल योग <b>${fmtDateHi(tf.startMs)} से ${fmtDateHi(tf.endMs)}</b> (आयु ~<b>${tf.age} वर्ष</b>, <b>${pName(tf.md)} महादशा / ${pName(tf.ad)} अंतर्दशा</b>) में बन रहा है—और इसका सबसे सटीक <b>प्रत्यंतर्दशा</b> समय <b>${fmtDateHi(tf.pdStartMs)} से ${fmtDateHi(tf.pdEndMs)}</b> (${pName(tf.md)}-${pName(tf.ad)}-${pName(tf.pd)}) रहेगा, जब गोचर गुरु <b>${tf.jupTrRashi}</b> व शनि <b>${tf.satTrRashi}</b> में होंगे${tf.doubleTransit ? ' (दोहरा गोचर सक्रिय)' : ''}।${tf2}</div>
+                    </div>`;
+                }
+                timingHtml = pastText + futureText;
             }
 
-            let futureText = '';
-            if (timeline.future.length > 0) {
-                const topFut = timeline.future[0];
-                const futAlt = timeline.future[1] ? ` इसके पश्चात् द्वितीय प्रबल खिड़की <b>${fmtDateHi(timeline.future[1].startMs)} से ${fmtDateHi(timeline.future[1].endMs)}</b> (${pName(timeline.future[1].md)}-${pName(timeline.future[1].ad)}) में बनेगी।` : '';
-                futureText = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800">
-                    <div class="font-extrabold text-emerald-900 mb-1">🚀 आगामी सबसे सटीक व प्रबल समय:</div>
-                    <div>आने वाले समय में सबसे प्रबल और सटीक खिड़की <b>${fmtDateHi(topFut.startMs)} से ${fmtDateHi(topFut.endMs)}</b> के मध्य (आयु ~<b>${topFut.age} वर्ष</b>, <b>${pName(topFut.md)} महादशा / ${pName(topFut.ad)} अंतर्दशा</b>) खुल रही है, जिसमें सबसे सटीक प्रत्यंतर्दशा समय <b>${fmtDateHi(topFut.pdStartMs)} से ${fmtDateHi(topFut.pdEndMs)}</b> (${pName(topFut.md)}-${pName(topFut.ad)}-${pName(topFut.pd)}) का रहेगा। इस समय गोचर बृहस्पति <b>${topFut.jupTrRashi}</b> और शनि <b>${topFut.satTrRashi}</b> में रहकर ${topFut.doubleTransit ? 'सीधा <b>दोहरा गोचर (Double Transit)</b> बना रहे हैं, जो घटना को निश्चित रूप प्रदान करता है' : 'संबंधित भाव को सक्रिय कर रहे हैं'}।${futAlt}</div>
-                </div>`;
-            }
-
-            // Paragraph 4: Practical Nature & Guidance
-            let natureNote = '';
-            if (topic === 'first_partner' || topic === 'marriage') {
+            // Specific Quality/Conclusion paragraph directly answering what they asked
+            let conclusion = '';
+            if (topic === 'marriage' || topic === 'first_partner') {
                 const s7 = profs[hLords[7]];
-                const venue = [3, 9, 12].includes(s7.house) ? 'यात्रा, ऑनलाइन माध्यम या जन्मस्थान से दूर के परिवेश' : ([4, 5].includes(s7.house) ? 'शिक्षा, कॉलेज या पारिवारिक जान-पहचान' : ([6, 10, 11].includes(s7.house) ? 'कार्यस्थल, मित्र-मण्डली या प्रोफेशनल नेटवर्क' : 'स्वयं के सामाजिक दायरे'));
-                natureNote = `<b>4. पार्टनर का स्वरूप व मिलने का माध्यम:</b> आपके सप्तमेश <b>${pName(hLords[7])}</b> के ${s7.house}वें भाव में होने से जीवनसाथी/पार्टनर से जुड़ाव मुख्यतः <b>${venue}</b> के माध्यम से होने के प्रबल संकेत हैं। ${pk.mood === 'benefic' ? 'रिश्ते में समझदारी और सहयोग अच्छा रहेगा।' : 'शुरुआती संवाद में गलतफहमी से बचें और स्पष्ट बातचीत रखें।'}`;
+                const venue = [3, 9, 12].includes(s7.house) ? 'यात्रा, ऑनलाइन या दूर के स्थान' : ([4, 5].includes(s7.house) ? 'शिक्षा, कॉलेज या पारिवारिक परिचय' : 'कार्यस्थल या मित्र-समूह');
+                conclusion = `<b>निष्कर्ष:</b> सप्तमेश ${pName(hLords[7])} (${s7.house}वाँ भाव, ${s7.dignity}) व दारकारक ${pName(sys.jaimini.dk)} के अनुसार पार्टनर से जुड़ाव मुख्यतः <b>${venue}</b> से होगा। ${pk.mood === 'benefic' ? 'संबंध में सामंजस्य और सहयोग मजबूत रहेगा।' : 'आपसी संवाद में धैर्य और स्पष्टता आवश्यक रहेगी।'}`;
+            } else if (topic === 'govt_job' || topic === 'career') {
+                const sun = profs.Sun, sat = profs.Saturn;
+                conclusion = `<b>निष्कर्ष:</b> दशमेश ${pName(mainLordId)} (${mainLord.dignity}) व सूर्य (${sun.house}वाँ भाव, बल ${sun.power}%) और शनि (${sat.house}वाँ भाव, बल ${sat.power}%) को देखते हुए ${topic === 'govt_job' ? (sun.power >= 60 || [1,5,9,10,11].includes(sun.house) ? 'सरकारी व प्रशासनिक परीक्षा में सफलता की प्रबल संभावना है।' : 'सरकारी सेवा के लिए अत्यधिक परिश्रम और सही दशा का इंतजार आवश्यक होगा; तकनीकी/निजी क्षेत्र अधिक सहज फल देगा।') : 'करियर में स्थिर प्रगति और पदोन्नति के योग हैं।'}`;
             } else {
-                natureNote = `<b>4. व्यावहारिक निष्कर्ष व मार्गदर्शन:</b> वर्तमान में आपकी <b>${pName(profs.Sun.dashaNow.md)}-${pName(profs.Sun.dashaNow.ad)}</b> दशा चल रही है। ${mainLord.mood === 'benefic' ? 'भावेश बलवान होने से आपके प्रयासों का सीधा व ठोस लाभ मिलेगा।' : `${pName(mainLordId)} पर दबाव होने के कारण शॉर्टकट न लें; धैर्य और अनुशासन के साथ आगे बढ़ें।`}`;
+                conclusion = `<b>निष्कर्ष:</b> ${mainLord.mood === 'benefic' ? `${pName(mainLordId)} व ${pName(primaryKarakaId)} के बली होने से इस विषय में सकारात्मक व ठोस परिणाम प्राप्त होंगे।` : `${pName(mainLordId)} पर दबाव होने से परिणाम विलंब और परिश्रम के बाद ही मिलेंगे; जल्दबाजी से बचें।`}`;
             }
 
-            return `
-                <div class="space-y-3">
-                    <div class="text-sm font-extrabold text-amber-800 border-b border-slate-200 pb-1.5">🦅 ${topicCfg.title}</div>
-                    <div>${p1}</div>
-                    <div>${p2}</div>
-                    ${pastText}
-                    ${futureText}
-                    <div>${natureNote}</div>
-                </div>`;
+            return `<div class="space-y-2.5"><div class="text-sm font-extrabold text-amber-800 border-b border-slate-200 pb-1">🦅 ${topicCfg.title}</div><div>${p1}</div><div>${p2}</div>${timingHtml}<div>${conclusion}</div></div>`;
+        }
+
+        function generateAIJPlanetReply(pid, rawQ) {
+            const prof = aijProfiles[pid];
+            const { qType, topic } = parseAIJIntent(rawQ);
+            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
+            const sys = collectAllSystemsContext();
+            const isSelfOrRemedy = (qType === 'remedy' || ['कैसे हो', 'स्थिति', 'दशा', 'प्रभाव', 'फल', 'status'].some(w => rawQ.toLowerCase().includes(w)));
+
+            let matchedDept = null;
+            for (const d of AIJ_DEPARTMENTS) {
+                if (d.keywords.some(kw => rawQ.toLowerCase().includes(kw))) { matchedDept = d; break; }
+            }
+
+            // Department check
+            if (matchedDept && !isSelfOrRemedy) {
+                const isKaraka = matchedDept.karakas.includes(pid);
+                const ownsHouse = matchedDept.houses.some(h => prof.ownedHouses.includes(h));
+                const sitsInHouse = matchedDept.houses.includes(prof.house);
+                if (!isKaraka && !ownsHouse && !sitsInHouse) {
+                    const targetPid = matchedDept.karakas[0];
+                    const houseLordId = prof.hLords[matchedDept.houses[0]];
+                    const altTxt = (houseLordId && houseLordId !== targetPid) ? `और आपकी कुंडली के ${matchedDept.houses[0]}वें भाव के स्वामी <b>${pName(houseLordId)}</b>` : '';
+                    return `<div class="space-y-2.5">
+                        <div>सीधी बात सुनो—<b>${matchedDept.label}</b> मेरा डिपार्टमेंट नहीं है। तुम्हारी कुंडली में न मैं इस विषय का कारक हूँ, न इसके भाव में बैठा हूँ और न ही इसका स्वामी हूँ।</div>
+                        <div>इस विषय का सीधा अधिकार <b>${pName(targetPid)}</b> के पास है ${altTxt}—जाकर <b>${pName(targetPid)}</b> से बात करो, वही तुम्हें सही और सटीक उत्तर देंगे।</div>
+                        <div class="pt-1 flex flex-wrap gap-2">
+                            <button type="button" onclick="openAIJPlanetChat('${targetPid}')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs">${pName(targetPid)} से बात करें →</button>
+                            ${(houseLordId && houseLordId !== targetPid && houseLordId !== pid) ? `<button type="button" onclick="openAIJPlanetChat('${houseLordId}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs">${pName(houseLordId)} (भावेश) से पूछें →</button>` : ''}
+                        </div>
+                    </div>`;
+                }
+            }
+
+            // 1. Specific Respect & Authority in Job question to Sun (or 10th lord)
+            if (topic === 'respect_authority' && qType !== 'timing_when') {
+                return buildRespectAuthorityAnalysis(aijProfiles, sys, pName, currentChart.rashis[1] || 1);
+            }
+
+            // 2. Only show Past/Future dates if user actually asked WHEN ("कब")!
+            let timingBlock = '';
+            if (qType === 'timing_when') {
+                const housesToScan = matchedDept ? matchedDept.houses : (prof.ownedHouses.length ? prof.ownedHouses : [prof.house]);
+                const tTopic = (topic === 'marriage' || topic === 'first_partner') ? topic : 'general';
+                const timeline = scanFullLifeWindows(housesToScan, [pid], tTopic === 'marriage' ? 20 : 15, tTopic === 'marriage' ? 35 : 65, tTopic);
+                const pWin = timeline.past[0], fWin = timeline.future[0];
+                if (pWin || fWin) {
+                    timingBlock = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs space-y-1.5">
+                        ${pWin ? `<div><b>पिछला प्रबल योग:</b> ${fmtDateHi(pWin.startMs)} – ${fmtDateHi(pWin.endMs)} (आयु ~${pWin.age} वर्ष, ${pName(pWin.md)}-${pName(pWin.ad)}-${pName(pWin.pd)})</div>` : ''}
+                        ${fWin ? `<div><b>अगला सटीक योग:</b> ${fmtDateHi(fWin.startMs)} – ${fmtDateHi(fWin.endMs)} (सूक्ष्म शिखर: <b>${fmtDateHi(fWin.pdStartMs)}–${fmtDateHi(fWin.pdEndMs)}</b>, आयु ~${fWin.age} वर्ष, ${pName(fWin.md)}-${pName(fWin.ad)}-${pName(fWin.pd)})</div>` : ''}
+                    </div>`;
+                }
+            }
+
+            // 3. Direct, Question-Matched First-Person Answer
+            const conjTxt = prof.conjuncts.length ? `मेरे साथ <b>${prof.conjuncts.map(pName).join(', ')}</b> युति में हैं` : 'मैं इस भाव में अकेला स्थित हूँ';
+            const aspTxt = prof.aspectsFrom.length ? `और मुझ पर <b>${prof.aspectsFrom.map(pName).join(', ')}</b> की दृष्टि है` : '';
+            const chalitNote = sys.chalitHouses[pid] !== prof.house ? ` (चलित में ${sys.chalitHouses[pid]}वें भाव का फल)` : '';
+
+            const directAnswer = prof.mood === 'benefic'
+                ? `<b>सीधा उत्तर: इस विषय में परिणाम तुम्हारे पक्ष में और मजबूत रहेगा।</b> मैं तुम्हारी कुंडली के <b>${prof.house}वें भाव</b>${chalitNote} में <b>${prof.rashiName} (${prof.deg}°)</b> में <b>${prof.dignity}</b> होकर <b>${prof.power}% बल</b> के साथ प्रबल हूँ (${conjTxt} ${aspTxt})। नवांश (D9) में <b>${prof.d9Name}</b> और D60 में <b>${RASHIS[(sys.vargas.D60?.[pid] || prof.d9Rashi) - 1].hindi}</b> में होने से मैं तुम्हें स्थायी व सकारात्मक फल दूँगा।`
+                : (prof.mood === 'malefic'
+                    ? `<b>सीधा उत्तर: यहाँ संघर्ष, देरी या दबाव रहेगा—इसे हल्के में मत लो।</b> मैं <b>${prof.house}वें भाव</b>${chalitNote} में <b>${prof.rashiName} (${prof.deg}°)</b> में <b>${prof.dignity}${prof.isCombust ? ', अस्त' : ''}</b> होकर केवल <b>${prof.power}% बल</b> के साथ पीड़ित हूँ (${conjTxt} ${aspTxt})। बिना धैर्य और सही उपाय के इस क्षेत्र में रुकावटें आएँगी।`
+                    : `<b>सीधा उत्तर: परिणाम मध्यम व तुम्हारे परिश्रम के अनुपात में रहेगा।</b> मैं <b>${prof.house}वें भाव</b>${chalitNote} में <b>${prof.rashiName} (${prof.deg}°)</b> में <b>${prof.dignity}</b> होकर <b>${prof.power}% बल</b> के साथ स्थित हूँ (${conjTxt} ${aspTxt})। सही रणनीति और अनुशासन से काम बनेगा।`);
+
+            const remedyHtml = (qType === 'remedy' || prof.mood === 'malefic')
+                ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs"><b>मेरा सीधा उपाय:</b> ${AIJ_REMEDIES[pid]}</div>`
+                : '';
+
+            return `<div class="space-y-2.5"><div>${directAnswer}</div>${timingBlock}${remedyHtml}</div>`;
         }
 
         // ==================== HIGH-CRAFT 3D AXIS-ROTATING PLANET CARDS ====================
@@ -11407,75 +11726,31 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        function handleAIJPlanetSubmit(e) {
+        async function handleAIJPlanetSubmit(e) {
             e.preventDefault();
             const inp = document.getElementById('aij-pchat-input');
             const q = inp.value.trim();
             if (!q) return;
             inp.value = '';
-            aijPlanetHistories[aijActivePlanet].push({ role: 'user', text: q });
-            aijPlanetHistories[aijActivePlanet].push({ role: 'planet', html: generateAIJPlanetReply(aijActivePlanet, q) });
+            const pid = aijActivePlanet;
+            aijPlanetHistories[pid].push({ role: 'user', text: q });
+            const cfg = getAIJApiConfig();
+            if (cfg && cfg.key) {
+                aijPlanetHistories[pid].push({ role: 'planet', html: '<div class="text-xs text-slate-500">गणना हो रही है...</div>' });
+                renderAIJPlanetMessages();
+                const dossier = buildFullKundliDossierForLLM();
+                const pHi = PLANETS.find(x => x.id === pid)?.hindi || pid;
+                const dept = AIJ_PLANET_DEPTS[pid] || '';
+                const sysPrompt = `You are ${pHi} (${pid}) speaking in first person in this native's Vedic Kundli. Your department is: ${dept}. If the user asks about a topic strictly belonging to another planet's department (e.g., marriage to Sun instead of Venus/Jupiter, or career to Moon instead of Sun/Saturn), politely decline in 1 line saying "यह मेरा डिपार्टमेंट नहीं है, [सही ग्रह] से बात करिए।". Otherwise answer strictly in clear, direct Hindi matching the exact question asked (without dumping unrequested timing dates if asked about quality/respect). Use ONLY this exact computed Kundli data:\n${dossier}`;
+                const llmText = await callLiveJyotishiLLM(sysPrompt, q);
+                aijPlanetHistories[pid].pop();
+                aijPlanetHistories[pid].push({ role: 'planet', html: llmText ? `<div class="whitespace-pre-line">${llmText.replace(/</g,'&lt;')}</div>` : generateAIJPlanetReply(pid, q) });
+            } else {
+                aijPlanetHistories[pid].push({ role: 'planet', html: generateAIJPlanetReply(pid, q) });
+            }
             renderAIJPlanetMessages();
         }
 
-        function generateAIJPlanetReply(pid, rawQ) {
-            const prof = aijProfiles[pid];
-            const q = rawQ.toLowerCase();
-            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
-            const isSelfOrRemedy = ['उपाय', 'रत्न', 'मंत्र', 'दान', 'कैसे हो', 'स्थिति', 'दशा', 'प्रभाव', 'फल', 'remedy', 'status'].some(w => q.includes(w));
-
-            let matchedDept = null;
-            for (const d of AIJ_DEPARTMENTS) {
-                if (d.keywords.some(kw => q.includes(kw))) { matchedDept = d; break; }
-            }
-
-            if (matchedDept && !isSelfOrRemedy) {
-                const isKaraka = matchedDept.karakas.includes(pid);
-                const ownsHouse = matchedDept.houses.some(h => prof.ownedHouses.includes(h));
-                const sitsInHouse = matchedDept.houses.includes(prof.house);
-                if (!isKaraka && !ownsHouse && !sitsInHouse) {
-                    const targetPid = matchedDept.karakas[0];
-                    const houseLordId = prof.hLords[matchedDept.houses[0]];
-                    const altTxt = (houseLordId && houseLordId !== targetPid) ? `और आपकी कुंडली के ${matchedDept.houses[0]}वें भाव के स्वामी <b>${pName(houseLordId)}</b>` : '';
-                    return `<div class="space-y-2.5">
-                        <div>सीधी बात सुन लो—<b>${matchedDept.label}</b> मेरा डिपार्टमेंट नहीं है। तुम्हारी कुंडली में न मैं इस विषय का कारक हूँ, न इसके भाव में बैठा हूँ और न ही इसका स्वामी हूँ।</div>
-                        <div>इस विषय का सीधा अधिकार <b>${pName(targetPid)}</b> के पास है ${altTxt}—जाकर <b>${pName(targetPid)}</b> से बात करो, वही तुम्हें सही और विस्तार से उत्तर देंगे।</div>
-                        <div class="pt-1 flex flex-wrap gap-2">
-                            <button type="button" onclick="openAIJPlanetChat('${targetPid}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">${pName(targetPid)} से बात करें →</button>
-                            ${(houseLordId && houseLordId !== targetPid && houseLordId !== pid) ? `<button type="button" onclick="openAIJPlanetChat('${houseLordId}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs">${pName(houseLordId)} (भावेश) से पूछें →</button>` : ''}
-                        </div>
-                    </div>`;
-                }
-            }
-
-            // Full-life timeline for in-department timing questions!
-            const housesToScan = matchedDept ? matchedDept.houses : (prof.ownedHouses.length ? prof.ownedHouses : [prof.house]);
-            const timeline = scanFullLifeWindows(housesToScan, [pid], 14, 65);
-            const conjTxt = prof.conjuncts.length ? `मेरे साथ <b>${prof.conjuncts.map(pName).join(', ')}</b> युति में हैं` : 'मैं इस भाव में अकेला स्थित हूँ';
-            const aspTxt = prof.aspectsFrom.length ? `और मुझ पर <b>${prof.aspectsFrom.map(pName).join(', ')}</b> की दृष्टि पड़ रही है` : '';
-
-            let timingBlock = '';
-            if (timeline.past.length || timeline.future.length) {
-                const pWin = timeline.past[0];
-                const fWin = timeline.future[0];
-                timingBlock = `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs space-y-1">
-                    ${pWin ? `<div><b>पिछला प्रबल योग:</b> ${fmtDateHi(pWin.startMs)} – ${fmtDateHi(pWin.endMs)} (आयु ~${pWin.age} वर्ष, ${pName(pWin.md)}-${pName(pWin.ad)})</div>` : ''}
-                    ${fWin ? `<div><b>अगला प्रबल योग:</b> ${fmtDateHi(fWin.startMs)} – ${fmtDateHi(fWin.endMs)} (आयु ~${fWin.age} वर्ष, ${pName(fWin.md)}-${pName(fWin.ad)})</div>` : ''}
-                </div>`;
-            }
-
-            const intro = prof.mood === 'benefic'
-                ? `<b>सीधा व स्पष्ट उत्तर:</b> तुम्हारी कुंडली के <b>${prof.house}वें भाव</b> में <b>${prof.rashiName} (${prof.deg}°)</b> में मैं <b>${prof.dignity}</b> होकर <b>${prof.power}% बल</b> के साथ प्रबल हूँ (${conjTxt} ${aspTxt})। नवांश (D9) में <b>${prof.d9Name}</b> और KP उप-स्वामी <b>${pName(prof.kpSub)}</b> मेरे परिणाम को मज़बूती व स्थायित्व दे रहे हैं।`
-                : (prof.mood === 'malefic'
-                    ? `<b>सीधा व कठोर सत्य:</b> तुम्हारी कुंडली के <b>${prof.house}वें भाव</b> में <b>${prof.rashiName} (${prof.deg}°)</b> में मैं <b>${prof.dignity}${prof.isCombust ? ', अस्त' : ''}</b> होकर केवल <b>${prof.power}% बल</b> के साथ पीड़ित हूँ (${conjTxt} ${aspTxt})। इसी कारण इस विषय में अड़चन, देरी या मानसिक दबाव आ रहा है।`
-                    : `<b>सीधा उत्तर:</b> मैं <b>${prof.house}वें भाव</b> में <b>${prof.rashiName} (${prof.deg}°)</b> में <b>${prof.dignity}</b> होकर <b>${prof.power}% मध्यम बल</b> में हूँ (${conjTxt} ${aspTxt})। जितना सही दिशा में प्रयास करोगे, उतना परिणाम मेरे द्वारा अवश्य मिलेगा।`);
-
-            const remedyHtml = (q.includes('उपाय') || q.includes('remedy') || prof.mood === 'malefic')
-                ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs"><b>मेरा सीधा उपाय:</b> ${AIJ_REMEDIES[pid]}</div>`
-                : '';
-
-            return `<div class="space-y-2.5"><div>${intro}</div>${timingBlock}${remedyHtml}</div>`;
-        }
     </script>
 
     </body>
