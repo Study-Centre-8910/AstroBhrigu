@@ -171,20 +171,27 @@
                 <p class="text-sm text-slate-500" data-lang-en="Tithi, Nakshatra, Panchak, Choghadiya, Hora & more." data-lang-hi="तिथि, नक्षत्र, पंचक, भद्रा, चौघड़िया व होरा देखें।">तिथि, नक्षत्र, पंचक, भद्रा, चौघड़िया व होरा देखें।</p>
             </button>
 
-            <!-- ग्रह चक्र (3D Live Planetary Chart) कार्ड -->
-            <button type="button" onclick="openGrahaChakraView()" class="group sm:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-4 p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl border border-indigo-500/40 shadow-md hover:shadow-xl hover:border-amber-400 transition-all text-left">
-                <div class="w-12 h-12 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-sm">
+            <!-- ग्रह चक्र कार्ड -->
+            <button type="button" onclick="openGrahaChakraView()" class="group flex flex-col items-start p-7 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all text-left">
+                <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-5 group-hover:scale-105 transition-transform shadow-sm">
                     <i data-lucide="orbit" class="w-6 h-6"></i>
                 </div>
-                <div>
-                    <h2 class="text-xl font-bold text-white mb-0.5" data-lang-en="Graha Chakra (3D Live)" data-lang-hi="ग्रह चक्र (3D लाइव कुंडली)">ग्रह चक्र (3D लाइव कुंडली)</h2>
-                    <p class="text-xs sm:text-sm text-indigo-200" data-lang-en="Watch 3D rotating planets move in real-time across houses, with Rahu Black Hole, combust dimming & retrograde motion." data-lang-hi="अपनी धुरी पर घूमते 3D ग्रह, राहु ब्लैक होल, अस्त व वक्री गति को लाइव या किसी भी तारीख पर देखें।">अपनी धुरी पर घूमते 3D ग्रह, राहु ब्लैक होल, अस्त व वक्री गति को लाइव या किसी भी तारीख पर देखें।</p>
+                <h2 class="text-xl font-bold text-slate-900 mb-1" data-lang-en="Graha Chakra" data-lang-hi="ग्रह चक्र">ग्रह चक्र</h2>
+                <p class="text-sm text-slate-500" data-lang-en="3D Live Kundli" data-lang-hi="3D लाइव कुंडली">3D लाइव कुंडली</p>
+            </button>
+
+            <!-- एआई ज्योतिषी कार्ड -->
+            <button type="button" onclick="openAIJyotishiFromHome()" class="group flex flex-col items-start p-7 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition-all text-left">
+                <div class="w-12 h-12 rounded-xl bg-amber-600 text-white flex items-center justify-center mb-5 group-hover:scale-105 transition-transform shadow-sm">
+                    <i data-lucide="message-circle" class="w-6 h-6"></i>
                 </div>
+                <h2 class="text-xl font-bold text-slate-900 mb-1" data-lang-en="AI Jyotishi" data-lang-hi="एआई ज्योतिषी">एआई ज्योतिषी</h2>
+                <p class="text-sm text-slate-500" data-lang-en="Falcon & Navagraha Chat" data-lang-hi="Falcon व नवग्रह संवाद">Falcon व नवग्रह संवाद</p>
             </button>
         </div>
     
         <div class="w-full flex justify-start mt-8 pt-2">
-            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.1.1" data-lang-hi="वर्जन 1.1.1">वर्जन 1.1.1</span>
+            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.2.0" data-lang-hi="वर्जन 1.2.0">वर्जन 1.2.0</span>
         </div>
     </div>
 
@@ -465,6 +472,159 @@
         <div id="gc-legend-bar" class="w-full max-w-[660px] mx-auto mt-3 grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
     </div>
 
+    <!-- ==================== व्यू 3D: एआई ज्योतिषी (Falcon + 3D नवग्रह संवाद) ==================== -->
+    <div id="view-ai-jyotishi" class="hidden flex-1 flex-col min-h-screen bg-slate-50 text-slate-900">
+        <!-- Top Bar -->
+        <header class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" id="aij-back-btn" onclick="exitAIJyotishi()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 shrink-0">
+                    ← वापस
+                </button>
+                <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-amber-700 truncate" id="aij-header-title">एआई ज्योतिषी • Falcon व नवग्रह 3D</div>
+                    <div class="text-[11px] text-slate-500 truncate" id="aij-header-meta">कुंडली चुनें या विवरण भरें</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="aij-toggle-selector-btn" onclick="toggleAIJKundliPicker()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold">
+                    कुंडली चुनें / बदलें
+                </button>
+            </div>
+        </header>
+
+        <!-- Kundli Selector / New Entry Panel -->
+        <div id="aij-kundli-picker" class="p-4 max-w-4xl mx-auto w-full">
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">किस कुंडली पर विश्लेषण करना है?</h3>
+                        <p class="text-[11px] text-slate-500">पहले से सेव कुंडली चुनें या तुरंत नई जन्म डिटेल भरें</p>
+                    </div>
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button type="button" id="aij-src-new-btn" onclick="setAIJPickerTab('new')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-sm">नई कुंडली</button>
+                        <button type="button" id="aij-src-saved-btn" onclick="setAIJPickerTab('saved')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">सेव्ड कुंडली</button>
+                    </div>
+                </div>
+
+                <form id="aij-picker-new" onsubmit="applyAIJNewChart(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">नाम</label>
+                            <input id="aij-in-name" type="text" required placeholder="जैसे: आरव शर्मा" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="relative">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">जन्म स्थान</label>
+                            <input id="aij-in-pob" type="text" required autocomplete="off" placeholder="Bhind, Gwalior, Delhi..." oninput="onAIJPlaceInput(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-amber-500">
+                            <div id="aij-place-dd" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-40"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">जन्म तिथि</label>
+                            <input id="aij-in-dob" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">जन्म समय</label>
+                            <input id="aij-in-tob" type="time" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+                        कुंडली लागू करें व ज्योतिषी खोलें →
+                    </button>
+                </form>
+
+                <div id="aij-picker-saved" class="hidden space-y-2">
+                    <div id="aij-saved-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mode Selector: Falcon vs Navagraha 3D -->
+        <div id="aij-main-stage" class="hidden flex-1 flex flex-col max-w-5xl mx-auto w-full px-3 sm:px-5 pb-6">
+            <div class="flex items-center justify-center gap-2 my-3">
+                <button type="button" id="aij-mode-falcon-btn" onclick="setAIJMode('falcon')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-amber-600 text-white shadow-sm transition">
+                    🦅 Falcon एआई ज्योतिषी
+                </button>
+                <button type="button" id="aij-mode-navagraha-btn" onclick="setAIJMode('navagraha')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                    🪐 नवग्रह 3D संवाद
+                </button>
+            </div>
+
+            <!-- ===== MODE 1: FALCON AI JYOTISHI (LIGHT THEME) ===== -->
+            <div id="aij-panel-falcon" class="flex-1 flex flex-col rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden min-h-[520px]">
+                <div class="px-4 py-3 bg-gradient-to-r from-amber-50 via-white to-orange-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">🦅</div>
+                        <div>
+                            <div class="text-sm font-extrabold text-slate-900">Falcon</div>
+                            <div class="text-[11px] text-slate-500">संपूर्ण कुंडली विश्लेषण</div>
+                        </div>
+                    </div>
+                    <span id="falcon-dasha-badge" class="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">दशा</span>
+                </div>
+
+                <div id="falcon-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50 max-h-[55vh] sm:max-h-[58vh]"></div>
+
+                <div id="falcon-suggestions" class="px-3 py-2 flex items-center gap-2 overflow-x-auto border-t border-slate-200 bg-white" style="scrollbar-width:none;"></div>
+
+                <form onsubmit="handleFalconSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                    <input id="falcon-input" type="text" autocomplete="off" placeholder="कुछ भी पूछें: जैसे 'मुझे पहली बार मेरा पार्टनर कब मिलेगा?' या 'सरकारी नौकरी कब लगेगी?'"
+                        class="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-amber-500">
+                    <button type="submit" class="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shrink-0 shadow-sm">
+                        पूछें
+                    </button>
+                </form>
+            </div>
+
+            <!-- ===== MODE 2: NAVAGRAHA 3D SAMVAD (CLEAN WHITE CARD GRID) ===== -->
+            <div id="aij-panel-navagraha" class="hidden flex-1 flex-col rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden min-h-[520px]">
+                <!-- 9 Individual Axis-Rotating 3D Planet Cards -->
+                <div id="aij-nava-universe" class="flex-1 flex flex-col p-3 sm:p-5 bg-slate-50/40">
+                    <div class="text-center mb-4">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">नवग्रह मंडल — अपना ग्रह चुनें</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">प्रत्येक ग्रह अपनी धुरी पर घूम रहा है • जिस ग्रह से बात करनी हो उस पर टैप करें</p>
+                    </div>
+                    <div id="aij-planet-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+                </div>
+
+                <!-- Planet 1-on-1 Chat Sub-view -->
+                <div id="aij-nava-chat" class="hidden flex-1 flex flex-col bg-white">
+                    <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <button type="button" onclick="backToAIJNavaUniverse()" class="px-3 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800 shadow-sm">
+                                ← सभी 9 ग्रह
+                            </button>
+                            <span id="aij-pchat-dasha" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-900">दशा</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <canvas id="aij-pchat-3d" width="96" height="96" class="w-20 h-20 shrink-0"></canvas>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 id="aij-pchat-title" class="text-base sm:text-lg font-extrabold text-slate-900">सूर्य</h3>
+                                    <span id="aij-pchat-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
+                                </div>
+                                <div id="aij-pchat-kundli" class="text-[11px] text-slate-600 mt-0.5"></div>
+                                <div id="aij-pchat-dept" class="text-[10px] text-amber-700 font-semibold mt-0.5 truncate"></div>
+                            </div>
+                        </div>
+                        <div id="aij-pchat-switcher" class="flex items-center gap-1.5 overflow-x-auto mt-2.5 pt-2 border-t border-slate-200" style="scrollbar-width:none;"></div>
+                    </div>
+
+                    <div id="aij-pchat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50/50 max-h-[45vh]"></div>
+                    <div id="aij-pchat-suggestions" class="px-3 py-2 flex items-center gap-2 overflow-x-auto border-t border-slate-200 bg-white" style="scrollbar-width:none;"></div>
+
+                    <form onsubmit="handleAIJPlanetSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                        <input id="aij-pchat-input" type="text" autocomplete="off" placeholder="इस ग्रह से सीधा प्रश्न पूछें..."
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-amber-500">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shrink-0">
+                            पूछें
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== व्यू 4: चार्ट वर्कस्पेस ==================== -->
     <div id="view-workspace" class="hidden flex-1 flex-col">
         <!-- टॉप एक्शन बार -->
@@ -606,6 +766,7 @@
                     <div id="sub-menu-other" class="hidden pl-7 pr-2 py-1 space-y-1">
                         <button type="button" onclick="openOtherSubOption('nakshatra')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-800" data-lang-en="Nakshatra Report" data-lang-hi="नक्षत्र रिपोर्ट">नक्षत्र रिपोर्ट</button>
                         <button type="button" onclick="openOtherSubOption('lifestyle')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-800" data-lang-en="Lifestyle Reports" data-lang-hi="जीवन शैली">जीवन शैली</button>
+                        <button type="button" onclick="openOtherSubOption('ai-jyotishi')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-800" data-lang-en="AI Jyotishi" data-lang-hi="एआई ज्योतिषी">एआई ज्योतिषी</button>
                     </div>
                 </div>
             </nav>
@@ -1833,12 +1994,16 @@
             hideContextMenus();
             closeModals();
             toggleWorkspaceSidebar(false);
-            ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'workspace'].forEach(v => {
+            ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'ai-jyotishi', 'workspace'].forEach(v => {
                 const el = document.getElementById(`view-${v}`);
                 if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
             });
             const target = document.getElementById(`view-${viewName}`);
             if (target) { target.classList.remove('hidden'); target.classList.add('flex'); }
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+            requestAnimationFrame(() => window.scrollTo(0, 0));
             if (viewName === 'home') updateSavedBadge();
         }
 
@@ -3600,6 +3765,14 @@
         // ==================== साइडबार व पैनल नेविगेशन ====================
         let activeWsPanel = 'chart';
         function toggleSidebarGroup(group) {
+            ['adv', 'other'].forEach(g => {
+                if (g !== group) {
+                    const oSub = document.getElementById(`sub-menu-${g}`);
+                    const oChev = document.getElementById(`chev-${g}`);
+                    if (oSub) oSub.classList.add('hidden');
+                    if (oChev) oChev.classList.remove('rotate-180');
+                }
+            });
             const sub = document.getElementById(`sub-menu-${group}`);
             const chev = document.getElementById(`chev-${group}`);
             if (sub) sub.classList.toggle('hidden');
@@ -3613,6 +3786,10 @@
         }
 
         function openOtherSubOption(subTab) {
+            if (subTab === 'ai-jyotishi') {
+                openAIJyotishiFromWorkspace();
+                return;
+            }
             activeOtherSubTab = subTab;
             switchWorkspacePanel('other');
             setOtherSubTab(subTab);
@@ -3634,6 +3811,19 @@
         function switchWorkspacePanel(panel, skipSidebarClose) {
             activeWsPanel = panel;
             if (!skipSidebarClose) toggleWorkspaceSidebar(false);
+            if (panel !== 'mahakundli') {
+                const sAdv = document.getElementById('sub-menu-adv');
+                const cAdv = document.getElementById('chev-adv');
+                if (sAdv) sAdv.classList.add('hidden');
+                if (cAdv) cAdv.classList.remove('rotate-180');
+            }
+            if (panel !== 'other') {
+                const sOth = document.getElementById('sub-menu-other');
+                const cOth = document.getElementById('chev-other');
+                if (sOth) sOth.classList.add('hidden');
+                if (cOth) cOth.classList.remove('rotate-180');
+            }
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
 
             ['chart', 'dasha', 'shadbala', 'varga', 'person', 'mahakundli', 'other', 'analysis', 'faladesh', 'kp'].forEach(p => {
                 const el = document.getElementById(`ws-panel-${p}`);
@@ -10211,6 +10401,1080 @@
             if (m<=2){y-=1;m+=12;}
             const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
             return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+(utH/24)+B-1524.5;
+        }
+
+        // ==================== एआई ज्योतिषी (FALCON + 3D नवग्रह संवाद) ====================
+        let aijOrigin = 'home'; // 'home' | 'workspace'
+        let aijMode = 'falcon'; // 'falcon' | 'navagraha'
+        let aijPickerCoords = { lat: 26.5645, lon: 78.7873 };
+        let aijProfiles = {};
+        let aijFalconHistory = [];
+        let aijPlanetHistories = {};
+        let aijActivePlanet = 'Sun';
+
+        const AIJ_MONTHS_HI = ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+        function fmtDateHi(ms) {
+            const d = new Date(ms);
+            return `${AIJ_MONTHS_HI[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function openAIJyotishiFromHome() {
+            aijOrigin = 'home';
+            showView('ai-jyotishi');
+            document.getElementById('aij-back-btn').textContent = '← होम';
+            document.getElementById('aij-toggle-selector-btn').classList.remove('hidden');
+            setAIJPickerTab('new');
+            renderAIJSavedList();
+            document.getElementById('aij-kundli-picker').classList.remove('hidden');
+            // If currentChart already has valid data, keep main stage ready or let user pick
+            if (currentChart && currentChart.dob && currentChart.rashis && currentChart.rashis[1]) {
+                bindAIJToCurrentChart();
+            } else {
+                document.getElementById('aij-main-stage').classList.add('hidden');
+            }
+        }
+
+        function openAIJyotishiFromWorkspace() {
+            aijOrigin = 'workspace';
+            toggleWorkspaceSidebar(false);
+            showView('ai-jyotishi');
+            document.getElementById('aij-back-btn').textContent = '← कुंडली पर लौटें';
+            document.getElementById('aij-toggle-selector-btn').classList.add('hidden');
+            document.getElementById('aij-kundli-picker').classList.add('hidden');
+            bindAIJToCurrentChart();
+        }
+
+        function exitAIJyotishi() {
+            if (aijUniAnimId) cancelAnimationFrame(aijUniAnimId);
+            if (aijChatAnimId) cancelAnimationFrame(aijChatAnimId);
+            if (aijOrigin === 'workspace') {
+                showView('workspace');
+            } else {
+                showView('home');
+            }
+        }
+
+        function toggleAIJKundliPicker() {
+            const el = document.getElementById('aij-kundli-picker');
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) renderAIJSavedList();
+        }
+
+        function setAIJPickerTab(tab) {
+            const sBtn = document.getElementById('aij-src-saved-btn');
+            const nBtn = document.getElementById('aij-src-new-btn');
+            const sDiv = document.getElementById('aij-picker-saved');
+            const nDiv = document.getElementById('aij-picker-new');
+            if (tab === 'saved') {
+                sDiv.classList.remove('hidden'); nDiv.classList.add('hidden');
+                sBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white';
+                nBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300';
+                renderAIJSavedList();
+            } else {
+                sDiv.classList.add('hidden'); nDiv.classList.remove('hidden');
+                nBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white';
+                sBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300';
+            }
+        }
+
+        function renderAIJSavedList() {
+            const box = document.getElementById('aij-saved-list');
+            if (!box) return;
+            const saved = (typeof getSavedCharts === 'function' ? getSavedCharts() : []) || [];
+            const hist = (typeof getHistoryCharts === 'function' ? getHistoryCharts() : []) || [];
+            const combined = [...saved, ...hist.filter(h => !saved.some(s => s.id === h.id))];
+            if (!combined.length) {
+                box.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-3 rounded-xl bg-slate-950/60 border border-slate-800">कोई सेव कुंडली नहीं मिली। ऊपर "नई डिटेल भरें" पर क्लिक करके तुरंत कुंडली बनाएं।</div>`;
+                return;
+            }
+            box.innerHTML = combined.map(c => `
+                <button type="button" onclick="selectAIJSavedChart('${c.id}')" class="text-left p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-400 transition flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">${c.clientName || 'कुंडली'}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${c.dob || ''} • ${c.tob || ''} • ${c.pob || ''}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">चुनें →</span>
+                </button>
+            `).join('');
+        }
+
+        function selectAIJSavedChart(id) {
+            const saved = (typeof getSavedCharts === 'function' ? getSavedCharts() : []) || [];
+            const hist = (typeof getHistoryCharts === 'function' ? getHistoryCharts() : []) || [];
+            const found = saved.find(x => x.id === id) || hist.find(x => x.id === id);
+            if (!found) return;
+            currentChart = JSON.parse(JSON.stringify(found));
+            if (currentChart.dob && (!currentChart.longitudes || typeof currentChart.longitudes.Moon !== 'number')) {
+                computePreciseVedicEphemerisChart(currentChart.dob, currentChart.tob || '12:00', currentChart.lat || 26.5645, currentChart.lon || 78.7873);
+            } else {
+                recalculateAllAutoColors();
+            }
+            document.getElementById('aij-kundli-picker').classList.add('hidden');
+            bindAIJToCurrentChart();
+        }
+
+        function onAIJPlaceInput(q) {
+            const dd = document.getElementById('aij-place-dd');
+            const txt = (q || '').trim().toLowerCase();
+            if (txt.length < 1) { dd.classList.add('hidden'); return; }
+            const matches = Object.entries(INDIAN_CITIES_PRESET).filter(([k, v]) => k.includes(txt) || v.name.toLowerCase().includes(txt));
+            if (!matches.length) { dd.classList.add('hidden'); return; }
+            dd.innerHTML = matches.map(([k, v]) => `
+                <button type="button" onclick="pickAIJCity('${v.name}', ${v.lat}, ${v.lon})" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 border-b border-slate-800 last:border-0">
+                    ${v.name}
+                </button>
+            `).join('');
+            dd.classList.remove('hidden');
+        }
+
+        function pickAIJCity(name, lat, lon) {
+            document.getElementById('aij-in-pob').value = name;
+            aijPickerCoords = { lat, lon };
+            document.getElementById('aij-place-dd').classList.add('hidden');
+        }
+
+        function applyAIJNewChart(e) {
+            e.preventDefault();
+            const name = document.getElementById('aij-in-name').value.trim() || 'जातक';
+            const dob = document.getElementById('aij-in-dob').value;
+            const tob = document.getElementById('aij-in-tob').value || '12:00';
+            const pob = document.getElementById('aij-in-pob').value.trim() || 'Bhind, Madhya Pradesh';
+            const pobLower = pob.toLowerCase();
+            for (const [k, v] of Object.entries(INDIAN_CITIES_PRESET)) {
+                if (pobLower.includes(k)) { aijPickerCoords = { lat: v.lat, lon: v.lon }; break; }
+            }
+            currentChart.id = 'chart_' + Date.now();
+            currentChart.clientName = name;
+            currentChart.dob = dob;
+            currentChart.tob = tob;
+            currentChart.pob = pob;
+            currentChart.lat = aijPickerCoords.lat;
+            currentChart.lon = aijPickerCoords.lon;
+            computePreciseVedicEphemerisChart(dob, tob, aijPickerCoords.lat, aijPickerCoords.lon);
+            try { addToHistoryCharts(currentChart); } catch (err) {}
+            document.getElementById('aij-kundli-picker').classList.add('hidden');
+            bindAIJToCurrentChart();
+        }
+
+        // ==================== FULL KUNDLI PROFILE & TRANSIT ENGINE ====================
+        function getBPHSAspectsAIJ(pid, fromH) {
+            const set = new Set([((fromH - 1 + 6) % 12) + 1]);
+            if (pid === 'Mars') { set.add(((fromH - 1 + 3) % 12) + 1); set.add(((fromH - 1 + 7) % 12) + 1); }
+            if (pid === 'Jupiter' || pid === 'Rahu' || pid === 'Ketu') { set.add(((fromH - 1 + 4) % 12) + 1); set.add(((fromH - 1 + 8) % 12) + 1); }
+            if (pid === 'Saturn') { set.add(((fromH - 1 + 2) % 12) + 1); set.add(((fromH - 1 + 9) % 12) + 1); }
+            return [...set];
+        }
+
+        // Approximate sidereal Jupiter & Saturn Rashi at any timestamp ms (for past+future double transit verification!)
+        function getApproxTransitRashiAtMs(pid, ms) {
+            const daysSinceJ2000 = (ms - Date.UTC(2000, 0, 1, 12, 0)) / 86400000;
+            const ayan = 23.85 + (daysSinceJ2000 / 36525) * 1.397;
+            // Mean sidereal longitude anchored to J2000 Lahiri
+            let lon = 0;
+            if (pid === 'Jupiter') lon = (34.4 + 0.083091 * daysSinceJ2000 - ayan + 3600) % 360;
+            else if (pid === 'Saturn') lon = (49.9 + 0.033459 * daysSinceJ2000 - ayan + 3600) % 360;
+            else if (pid === 'Rahu') lon = (125.04 - 0.052953 * daysSinceJ2000 - ayan + 36000) % 360;
+            return Math.floor(lon / 30) + 1;
+        }
+
+        function bindAIJToCurrentChart() {
+            const stage = document.getElementById('aij-main-stage');
+            stage.classList.remove('hidden');
+            stage.classList.add('flex');
+
+            const lons = getChartLongitudes();
+            const d1StateMap = {};
+            const pHouse = {};
+            const pRashi = {};
+            const hLords = {};
+            for (let h = 1; h <= 12; h++) {
+                const r = currentChart.rashis[h] || (((currentChart.rashis[1] - 1 + h - 1) % 12) + 1);
+                hLords[h] = RASHIS[r - 1].lord;
+                (currentChart.planets[h] || []).forEach(p => {
+                    d1StateMap[p.id] = p;
+                    pHouse[p.id] = h;
+                    pRashi[p.id] = r;
+                });
+            }
+            const deepPowers = computeDeepGrahaBalaPowers(lons, d1StateMap);
+            const avData = typeof computeFullAshtakavargaForLife === 'function' ? computeFullAshtakavargaForLife(lons) : null;
+
+            const [yy, mm, dd] = (currentChart.dob || '2000-01-01').split('-').map(Number);
+            const [hh, min] = (currentChart.tob || '12:00').split(':').map(Number);
+            const birthMs = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, min || 0).getTime();
+            const dashaNow = get5LevelVimshottariAtMs(Date.now(), birthMs, lons.Moon || 0);
+            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
+
+            const lagR = currentChart.rashis[1] || 1;
+            const moonR = pRashi.Moon || 1;
+            document.getElementById('aij-header-title').textContent = `${currentChart.clientName || 'जातक'} — एआई ज्योतिषी`;
+            document.getElementById('aij-header-meta').textContent = `${RASHIS[lagR-1].hindi} लग्न • ${RASHIS[moonR-1].hindi} चंद्र • ${currentChart.dob} • दशा: ${pName(dashaNow.md)}/${pName(dashaNow.ad)}`;
+            document.getElementById('falcon-dasha-badge').textContent = `वर्तमान दशा: ${pName(dashaNow.md)} - ${pName(dashaNow.ad)} - ${pName(dashaNow.pd)}`;
+
+            const EXALT = { Sun:1, Moon:2, Mars:10, Mercury:6, Jupiter:4, Venus:12, Saturn:7, Rahu:2, Ketu:8 };
+            const DEBIL = { Sun:7, Moon:8, Mars:4, Mercury:12, Jupiter:10, Venus:6, Saturn:1, Rahu:8, Ketu:2 };
+            const OWN   = { Sun:[5], Moon:[4], Mars:[1,8], Mercury:[3,6], Jupiter:[9,12], Venus:[2,7], Saturn:[10,11], Rahu:[11], Ketu:[8] };
+            const FR    = { Sun:['Moon','Mars','Jupiter'], Moon:['Sun','Mercury'], Mars:['Sun','Moon','Jupiter'], Mercury:['Sun','Venus'], Jupiter:['Sun','Moon','Mars'], Venus:['Mercury','Saturn'], Saturn:['Mercury','Venus'], Rahu:['Venus','Saturn','Mercury'], Ketu:['Mars','Jupiter','Venus'] };
+            const EN    = { Sun:['Venus','Saturn'], Moon:[], Mars:['Mercury'], Mercury:['Moon'], Jupiter:['Mercury','Venus'], Venus:['Sun','Moon'], Saturn:['Sun','Moon','Mars'], Rahu:['Sun','Moon','Mars'], Ketu:['Sun','Moon'] };
+
+            aijProfiles = {};
+            PLANETS.forEach(pm => {
+                const pid = pm.id;
+                const obj = d1StateMap[pid] || { id: pid, autoColor: 'pureYellow', isRetrograde: false, isCombust: false };
+                const h = pHouse[pid] || 1;
+                const r = pRashi[pid] || 1;
+                const lon = lons[pid] || 0;
+                const deg = ((lon % 30) + 30) % 30;
+                const d9R = getD9SignFromLon(lon);
+                const kp = getKPSubLordInfo(lon);
+                const aw = getPlanetAwastha(pid, lon);
+                const power = Math.round(deepPowers[pid] !== undefined ? deepPowers[pid] : 60);
+                const rLord = RASHIS[r - 1].lord;
+
+                let dignity = 'सम राशि';
+                if (EXALT[pid] === r) dignity = 'उच्च राशि';
+                else if (DEBIL[pid] === r) dignity = 'नीच राशि';
+                else if ((OWN[pid] || []).includes(r)) dignity = 'स्वराशि';
+                else if ((FR[pid] || []).includes(rLord)) dignity = 'मित्र राशि';
+                else if ((EN[pid] || []).includes(rLord)) dignity = 'शत्रु राशि';
+
+                let neechBhang = false;
+                if (dignity === 'नीच राशि') {
+                    const dispH = pHouse[rLord];
+                    const moonH = pHouse.Moon || 1;
+                    if ([1,4,7,10].includes(dispH) || Math.abs(dispH - moonH) % 3 === 0 || dispH === h) {
+                        neechBhang = true;
+                        dignity = 'नीच भंग (केंद्र/राजयोग बल)';
+                    }
+                }
+
+                const ownedHouses = [];
+                for (let hh = 1; hh <= 12; hh++) if (hLords[hh] === pid) ownedHouses.push(hh);
+                const conjuncts = (currentChart.planets[h] || []).filter(x => x.id !== pid).map(x => x.id);
+                const aspectsFrom = [];
+                PLANETS.forEach(o => { if (o.id !== pid && getBPHSAspectsAIJ(o.id, pHouse[o.id]).includes(h)) aspectsFrom.push(o.id); });
+                const aspectsToHouses = getBPHSAspectsAIJ(pid, h);
+
+                const color = obj.autoColor || 'pureYellow';
+                const isGood = (['golden', 'green', 'pureYellow'].includes(color) && power >= 52 && !obj.isCombust && dignity !== 'नीच राशि');
+                const isBad = (['red', 'orange'].includes(color) || power < 46 || dignity === 'नीच राशि' || obj.isCombust);
+                let mood = 'balanced';
+                if (isGood && !isBad) mood = 'benefic';
+                else if (isBad) mood = 'malefic';
+
+                aijProfiles[pid] = {
+                    id: pid, hindi: pm.hindi, en: pm.en, house: h, rashi: r, rashiName: RASHIS[r - 1].hindi,
+                    deg: deg.toFixed(1), nakName: NAKSHATRAS_HI[kp.nakIdx], d9Rashi: d9R, d9Name: RASHIS[d9R - 1].hindi,
+                    kpStar: kp.starLord, kpSub: kp.subLord, awastha: aw.hi, dignity, neechBhang, power, color, mood,
+                    isRetro: !!obj.isRetrograde, isCombust: !!obj.isCombust, ownedHouses, conjuncts, aspectsFrom,
+                    aspectsToHouses, dashaNow, hLords, birthMs, lons, pHouse, pRashi, avData
+                };
+            });
+
+            // Reset chats for this Kundli
+            aijPlanetHistories = {};
+            const ageYears = Math.max(0, Math.floor((Date.now() - birthMs) / (365.2425 * 86400000)));
+            aijFalconHistory = [];
+            renderFalconMessages();
+            renderFalconSuggestions();
+            setAIJMode(aijMode);
+        }
+
+        function setAIJMode(mode) {
+            aijMode = mode;
+            const fBtn = document.getElementById('aij-mode-falcon-btn');
+            const nBtn = document.getElementById('aij-mode-navagraha-btn');
+            const fPanel = document.getElementById('aij-panel-falcon');
+            const nPanel = document.getElementById('aij-panel-navagraha');
+            if (mode === 'falcon') {
+                fPanel.classList.remove('hidden'); fPanel.classList.add('flex');
+                nPanel.classList.add('hidden'); nPanel.classList.remove('flex');
+                fBtn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-amber-600 text-white shadow-sm transition';
+                nBtn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition';
+            } else {
+                fPanel.classList.add('hidden'); fPanel.classList.remove('flex');
+                nPanel.classList.remove('hidden'); nPanel.classList.add('flex');
+                nBtn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition';
+                fBtn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition';
+                openAIJNavaUniverse();
+            }
+        }
+
+        // ==================== ALL-SYSTEM KUNDLI ENGINE (16 VARGAS, CHALIT, VIMSHOTTARI 5-LVL, YOGINI, CHARA) ====================
+        function collectAllSystemsContext() {
+            const base = aijProfiles.Sun;
+            if (!base) return {};
+            const lons = base.lons;
+            const birthMs = base.birthMs;
+            const moonLon = lons.Moon || 0;
+            const lagR = currentChart.rashis[1] || 1;
+            const moonR = base.pRashi.Moon || (Math.floor(moonLon / 30) + 1);
+
+            // 1. All 16 Shodashvargas for every planet & Ascendant
+            const VDIVS = [1,2,3,4,7,9,10,12,16,20,24,27,30,40,45,60];
+            const vargas = {};
+            VDIVS.forEach(div => {
+                vargas['D' + div] = { Asc: computeVargaRashi(lons.Asc || 0, div) };
+                PLANETS.forEach(p => { vargas['D' + div][p.id] = computeVargaRashi(lons[p.id] || 0, div); });
+            });
+
+            // 2. Chalit House Map (Mid-cusp Sripati style +/- 15 deg around each house midpoint)
+            const ascDeg = ((lons.Asc || 0) % 360 + 360) % 360;
+            const chalitHouses = {};
+            PLANETS.forEach(p => {
+                const pLon = ((lons[p.id] || 0) % 360 + 360) % 360;
+                const diff = ((pLon - ascDeg + 15 + 360) % 360);
+                chalitHouses[p.id] = Math.floor(diff / 30) + 1;
+            });
+
+            // 3. 5-Level Vimshottari (MD, AD, PD, Sookshma, Prana)
+            const vim5 = get5LevelVimshottariAtMs(Date.now(), birthMs, moonLon);
+
+            // 4. Yogini Dasha (36-year cycle: Mangala 1, Pingala 2, Dhanya 3, Bhramari 4, Bhadrika 5, Ulka 6, Siddha 7, Sankata 8)
+            const YOGINIS = [
+                { name:'मंगला', years:1, lord:'Moon' }, { name:'पिंगला', years:2, lord:'Sun' },
+                { name:'धान्या', years:3, lord:'Jupiter' }, { name:'भ्रामरी', years:4, lord:'Mars' },
+                { name:'भद्रिका', years:5, lord:'Mercury' }, { name:'उल्का', years:6, lord:'Saturn' },
+                { name:'सिद्धा', years:7, lord:'Venus' }, { name:'संकटा', years:8, lord:'Rahu' }
+            ];
+            const nakSpan = 360 / 27;
+            const nakIdx = Math.floor((((moonLon % 360) + 360) % 360) / nakSpan) % 27;
+            const fracRem = 1 - ((((moonLon % 360) + 360) % 360) % nakSpan) / nakSpan;
+            const yStartIdx = (nakIdx + 3) % 8;
+            const YEAR_MS = 365.2425 * 86400000;
+            const elapsed = Math.max(0, Date.now() - birthMs);
+            let yCur = 0, yMd = YOGINIS[yStartIdx], yAd = YOGINIS[yStartIdx];
+            for (let i = 0; i < 24; i++) {
+                const yo = YOGINIS[(yStartIdx + i) % 8];
+                const d = (i === 0 ? yo.years * fracRem : yo.years) * YEAR_MS;
+                if (elapsed <= yCur + d) {
+                    yMd = yo;
+                    const posInFull = (i === 0 ? (yo.years * YEAR_MS - d + (elapsed - yCur)) : (elapsed - yCur));
+                    const fullSpan = yo.years * YEAR_MS;
+                    const mdI = (yStartIdx + i) % 8;
+                    let subC = 0;
+                    for (let j = 0; j < 8; j++) {
+                        const subO = YOGINIS[(mdI + j) % 8];
+                        const subD = fullSpan * (subO.years / 36);
+                        if (posInFull <= subC + subD || j === 7) { yAd = subO; break; }
+                        subC += subD;
+                    }
+                    break;
+                }
+                yCur += d;
+            }
+
+            // 5. Jaimini Karakas (AK, AmK, DK) & Chara Dasha
+            const charaPlanets = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'].map(id => ({
+                id, deg: ((lons[id] || 0) % 30 + 30) % 30
+            })).sort((a, b) => b.deg - a.deg);
+            const ak = charaPlanets[0]?.id || 'Sun';
+            const amk = charaPlanets[1]?.id || 'Moon';
+            const dk = charaPlanets[charaPlanets.length - 1]?.id || 'Venus';
+
+            // Jaimini Chara Dasha current sign
+            const dualOdd = [1,5,9,2,6,10]; // simplified parity
+            const charaAge = elapsed / YEAR_MS;
+            let cCur = 0, charaMdR = lagR, charaAdR = lagR;
+            for (let i = 0; i < 12; i++) {
+                const r = ((lagR - 1 + i) % 12) + 1;
+                const rLord = RASHIS[r - 1].lord;
+                const lordR = base.pRashi[rLord] || r;
+                let yrs = ((lordR - r + 12) % 12);
+                if (yrs === 0) yrs = 12;
+                if (charaAge <= cCur + yrs || i === 11) {
+                    charaMdR = r;
+                    const remY = Math.max(0, charaAge - cCur);
+                    const subIdx = Math.min(11, Math.floor((remY / yrs) * 12));
+                    charaAdR = ((r - 1 + subIdx) % 12) + 1;
+                    break;
+                }
+                cCur += yrs;
+            }
+
+            // 6. Moon Chart (Chandra Kundli) House Map
+            const chandraHouses = {};
+            PLANETS.forEach(p => {
+                const pr = base.pRashi[p.id] || 1;
+                chandraHouses[p.id] = ((pr - moonR + 12) % 12) + 1;
+            });
+
+            return {
+                vargas, chalitHouses, vim5,
+                yogini: { md: yMd.name, mdLord: yMd.lord, ad: yAd.name, adLord: yAd.lord },
+                jaimini: { ak, amk, dk, charaMd: RASHIS[charaMdR - 1].hindi, charaAd: RASHIS[charaAdR - 1].hindi },
+                chandraHouses, moonR
+            };
+        }
+
+        // ==================== FULL-LIFE TIMELINE SCANNER (PAST + FUTURE EXACT DATES) ====================
+        function scanFullLifeWindows(targetHouses, targetKarakas, minAge = 14, maxAge = 68) {
+            const base = aijProfiles.Sun;
+            if (!base) return { past: [], future: [], ageNow: 20 };
+            const birthMs = base.birthMs;
+            const moonLon = base.lons.Moon || 0;
+            const lagR = currentChart.rashis[1] || 1;
+            const YEAR_MS = 365.2425 * 86400000;
+            const nowMs = Date.now();
+            const ageNow = Math.max(0, Math.floor((nowMs - birthMs) / YEAR_MS));
+
+            const nakSpan = 360 / 27;
+            const normMoon = ((moonLon % 360) + 360) % 360;
+            const nakIdx = Math.floor(normMoon / nakSpan) % 27;
+            const fracRem = 1 - ((normMoon % nakSpan) / nakSpan);
+            const startIdx = nakIdx % 9;
+
+            const scorePlanet = (pid) => {
+                const pr = aijProfiles[pid];
+                if (!pr) return 0;
+                let sc = 0;
+                if (targetHouses.includes(pr.house)) sc += 32;
+                if (pr.ownedHouses.some(h => targetHouses.includes(h))) sc += 30;
+                if (pr.aspectsToHouses.some(h => targetHouses.includes(h))) sc += 16;
+                if (targetKarakas.includes(pid)) sc += 22;
+                if (targetHouses.includes(pr.pHouse?.[pr.kpSub] || 0)) sc += 12;
+                sc += (pr.power - 50) * 0.35;
+                return sc;
+            };
+
+            const targetRashis = targetHouses.map(h => ((lagR - 1 + h - 1) % 12) + 1);
+            const allWindows = [];
+            let cursorMs = birthMs;
+
+            for (let i = 0; i < 12; i++) {
+                const mdOrd = VIM_ORDER[(startIdx + i) % 9];
+                const mdFullYears = mdOrd.years;
+                const mdActualYears = (i === 0 ? mdFullYears * fracRem : mdFullYears);
+                const mdStartMs = cursorMs;
+                const mdEndMs = cursorMs + mdActualYears * YEAR_MS;
+                const mdFullStartMs = (i === 0) ? (mdEndMs - mdFullYears * YEAR_MS) : mdStartMs;
+                const mdIdx = (startIdx + i) % 9;
+
+                // Walk 9 Antardashas inside this Mahadasha
+                let adCursor = mdFullStartMs;
+                for (let j = 0; j < 9; j++) {
+                    const adOrd = VIM_ORDER[(mdIdx + j) % 9];
+                    const adSpanMs = (mdFullYears * (adOrd.years / 120)) * YEAR_MS;
+                    const adStart = Math.max(adCursor, mdStartMs);
+                    const adEnd = Math.min(adCursor + adSpanMs, mdEndMs);
+                    adCursor += adSpanMs;
+                    if (adEnd <= adStart) continue;
+
+                    const midMs = (adStart + adEnd) / 2;
+                    const ageAtMid = (midMs - birthMs) / YEAR_MS;
+                    if (ageAtMid < minAge || ageAtMid > maxAge) continue;
+
+                    let winScore = scorePlanet(mdOrd.id) * 0.48 + scorePlanet(adOrd.id) * 0.65;
+
+                    // Transit Double-Check at midMs (Jupiter & Saturn over target houses)
+                    const jupTr = getApproxTransitRashiAtMs('Jupiter', midMs);
+                    const satTr = getApproxTransitRashiAtMs('Saturn', midMs);
+                    const jupTrH = ((jupTr - lagR + 12) % 12) + 1;
+                    const satTrH = ((satTr - lagR + 12) % 12) + 1;
+                    const jupHits = targetRashis.includes(jupTr) || getBPHSAspectsAIJ('Jupiter', jupTrH).some(h => targetHouses.includes(h));
+                    const satHits = targetRashis.includes(satTr) || getBPHSAspectsAIJ('Saturn', satTrH).some(h => targetHouses.includes(h));
+                    if (jupHits) winScore += 18;
+                    if (satHits) winScore += 12;
+                    if (jupHits && satHits) winScore += 15; // Double transit!
+
+                    if (winScore >= 42) {
+                        // Drill into 9 Pratyantardashas (PD) to pinpoint exact 1-4 month sub-window
+                        const adIdx = (mdIdx + j) % 9;
+                        let pdCursor = adCursor - adSpanMs;
+                        let bestPd = null;
+                        for (let k = 0; k < 9; k++) {
+                            const pdOrd = VIM_ORDER[(adIdx + k) % 9];
+                            const pdSpanMs = adSpanMs * (pdOrd.years / 120);
+                            const pdS = Math.max(pdCursor, adStart);
+                            const pdE = Math.min(pdCursor + pdSpanMs, adEnd);
+                            pdCursor += pdSpanMs;
+                            if (pdE <= pdS) continue;
+                            const pdScore = scorePlanet(pdOrd.id);
+                            if (!bestPd || pdScore > bestPd.pdScore) {
+                                bestPd = { pd: pdOrd.id, pdStart: pdS, pdEnd: pdE, pdScore };
+                            }
+                        }
+                        allWindows.push({
+                            md: mdOrd.id,
+                            ad: adOrd.id,
+                            pd: bestPd ? bestPd.pd : adOrd.id,
+                            pdStartMs: bestPd ? bestPd.pdStart : adStart,
+                            pdEndMs: bestPd ? bestPd.pdEnd : adEnd,
+                            startMs: adStart,
+                            endMs: adEnd,
+                            age: Math.round(ageAtMid * 10) / 10,
+                            score: Math.round(winScore + (bestPd ? bestPd.pdScore * 0.2 : 0)),
+                            doubleTransit: (jupHits && satHits),
+                            jupTrRashi: RASHIS[jupTr - 1].hindi,
+                            satTrRashi: RASHIS[satTr - 1].hindi
+                        });
+                    }
+                }
+                cursorMs = mdEndMs;
+            }
+
+            const past = allWindows.filter(w => w.startMs < nowMs).sort((a, b) => b.score - a.score);
+            const future = allWindows.filter(w => w.endMs >= nowMs).sort((a, b) => b.score - a.score);
+            return { past: past.slice(0, 3), future: future.slice(0, 3), ageNow };
+        }
+
+        // ==================== FALCON CHAT UI & DEEP EXPLANATION ENGINE ====================
+        const FALCON_SUGGESTIONS = [
+            'मुझे पहली बार मेरा पार्टनर कब मिलेगा?',
+            'मेरी शादी कब और कैसे जीवनसाथी से होगी?',
+            'मेरी सरकारी नौकरी या करियर का सबसे बड़ा योग कब है?',
+            'मेरा धन, व्यापार और आर्थिक भविष्य विस्तार से बताओ',
+            'विदेश यात्रा या सेटलमेंट का योग कब बनेगा?',
+            'मेरी कुंडली की सबसे बड़ी ताकत और कमज़ोरी क्या है?'
+        ];
+
+        function renderFalconSuggestions() {
+            const box = document.getElementById('falcon-suggestions');
+            box.innerHTML = FALCON_SUGGESTIONS.map(q =>
+                `<button type="button" onclick="askFalconSuggested('${q.replace(/'/g, "\'")}')" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] text-amber-900 font-medium">${q}</button>`
+            ).join('');
+        }
+
+        function askFalconSuggested(q) {
+            document.getElementById('falcon-input').value = q;
+            handleFalconSubmit(new Event('submit'));
+        }
+
+        function renderFalconMessages() {
+            const box = document.getElementById('falcon-messages');
+            box.innerHTML = aijFalconHistory.map(m => {
+                if (m.role === 'user') {
+                    return `<div class="flex justify-end"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-amber-600 text-white font-bold text-xs sm:text-sm shadow">${m.text}</div></div>`;
+                }
+                return `<div class="flex justify-start"><div class="max-w-[94%] px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed shadow-sm">${m.html}</div></div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function handleFalconSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById('falcon-input');
+            const q = inp.value.trim();
+            if (!q) return;
+            inp.value = '';
+            aijFalconHistory.push({ role: 'user', text: q });
+            aijFalconHistory.push({ role: 'falcon', html: generateFalconReply(q) });
+            renderFalconMessages();
+        }
+
+        function generateFalconReply(rawQ) {
+            const q = rawQ.toLowerCase();
+            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
+            const profs = aijProfiles;
+            const lagR = currentChart.rashis[1] || 1;
+            const hLords = profs.Sun.hLords;
+            const avSav = profs.Sun.avData?.sav || Array(12).fill(28);
+
+            // Detect Topic
+            let topic = 'general';
+            if (['पहली बार', 'पार्टनर', 'लव', 'प्यार', 'बॉयफ्रेंड', 'गर्लफ्रेंड', 'डेट', 'क्रश', 'partner', 'first time', 'love'].some(w => q.includes(w))) {
+                topic = q.includes('शादी') || q.includes('विवाह') ? 'marriage' : 'first_partner';
+            } else if (['शादी', 'विवाह', 'जीवनसाथी', 'पति', 'पत्नी', 'marriage', 'spouse'].some(w => q.includes(w))) {
+                topic = 'marriage';
+            } else if (['सरकारी', 'नौकरी', 'जॉब', 'करियर', 'पदोन्नति', 'job', 'career', 'govt'].some(w => q.includes(w))) {
+                topic = 'career';
+            } else if (['धन', 'पैसा', 'व्यापार', 'बिजनेस', 'बिज़नेस', 'इनकम', 'अमीर', 'money', 'wealth', 'business'].some(w => q.includes(w))) {
+                topic = 'wealth';
+            } else if (['विदेश', 'फॉरेन', 'वीजा', 'वीज़ा', 'foreign', 'visa'].some(w => q.includes(w))) {
+                topic = 'foreign';
+            } else if (['स्वास्थ्य', 'बीमारी', 'रोग', 'सेहत', 'health'].some(w => q.includes(w))) {
+                topic = 'health';
+            } else if (['संतान', 'बच्चा', 'बच्चे', 'बेटा', 'बेटी', 'child'].some(w => q.includes(w))) {
+                topic = 'children';
+            } else if (['पढ़ाई', 'शिक्षा', 'परीक्षा', 'study', 'exam'].some(w => q.includes(w))) {
+                topic = 'education';
+            }
+
+            // Build Topic-Specific Deep Analysis
+            const topicCfg = {
+                first_partner: { title: 'प्रथम पार्टनर / प्रेम-मिलन का संपूर्ण विश्लेषण', houses: [5, 7, 11], karakas: ['Venus', 'Moon', 'Rahu', 'Jupiter'], minAge: 14, maxAge: 45 },
+                marriage:      { title: 'विवाह एवं जीवनसाथी का संपूर्ण विश्लेषण', houses: [7, 2, 11], karakas: ['Venus', 'Jupiter'], minAge: 19, maxAge: 48 },
+                career:        { title: 'करियर, सरकारी नौकरी व कर्म क्षेत्र का विश्लेषण', houses: [10, 6, 11, 9], karakas: ['Sun', 'Saturn', 'Jupiter'], minAge: 18, maxAge: 60 },
+                wealth:        { title: 'धन, व्यापार व आर्थिक समृद्धि का विश्लेषण', houses: [2, 11, 5, 9], karakas: ['Jupiter', 'Mercury', 'Venus'], minAge: 18, maxAge: 65 },
+                foreign:       { title: 'विदेश यात्रा व स्थायी निवास का विश्लेषण', houses: [12, 9, 3], karakas: ['Rahu', 'Moon', 'Saturn'], minAge: 16, maxAge: 60 },
+                health:        { title: 'स्वास्थ्य, रोग व शारीरिक बल का विश्लेषण', houses: [1, 6, 8], karakas: ['Sun', 'Moon', 'Saturn'], minAge: 1, maxAge: 75 },
+                children:      { title: 'संतान सुख व पंचम भाव का विश्लेषण', houses: [5, 9, 11], karakas: ['Jupiter'], minAge: 20, maxAge: 50 },
+                education:     { title: 'शिक्षा, बुद्धि व प्रतियोगी परीक्षा का विश्लेषण', houses: [4, 5, 9], karakas: ['Mercury', 'Jupiter'], minAge: 12, maxAge: 38 },
+                general:       { title: 'संपूर्ण कुंडली सार व जीवन दिशा', houses: [1, 9, 10], karakas: ['Jupiter', 'Sun', 'Moon'], minAge: 15, maxAge: 65 }
+            }[topic];
+
+            const mainH = topicCfg.houses[0];
+            const mainLordId = hLords[mainH];
+            const mainLord = profs[mainLordId];
+            const secH = topicCfg.houses[1] || 7;
+            const secLordId = hLords[secH];
+            const secLord = profs[secLordId];
+            const mainSav = avSav[mainH - 1] || 28;
+            const timeline = scanFullLifeWindows(topicCfg.houses, topicCfg.karakas, topicCfg.minAge, topicCfg.maxAge);
+
+            // Paragraph 1: Structural & Bhava Analysis
+            const p1 = `<b>1. भाव, भावेश व ग्रह स्थिति (सूक्ष्म आधार):</b> आपकी <b>${RASHIS[lagR-1].hindi} लग्न</b> की कुंडली में <b>${mainH}वें भाव</b> का स्वामी <b>${pName(mainLordId)}</b> है, जो कुंडली के <b>${mainLord.house}वें भाव</b> में <b>${mainLord.rashiName} (${mainLord.deg}°)</b> में <b>${mainLord.dignity}</b> होकर <b>${mainLord.power}% बल</b> के साथ स्थित है। इसके साथ ही <b>${secH}वें भाव</b> के स्वामी <b>${pName(secLordId)}</b> की स्थिति <b>${secLord.house}वें भाव</b> (${secLord.dignity}, बल ${secLord.power}%) में है। अष्टकवर्ग (SAV) में आपके ${mainH}वें भाव को <b>${mainSav} बिंदु</b> प्राप्त हैं (${mainSav >= 30 ? 'जो अत्यंत श्रेष्ठ और फलदायी संख्या है' : mainSav >= 25 ? 'जो संतुलित व संतोषजनक है' : 'जो अतिरिक्त प्रयास की माँग करता है'})।`;
+
+            const sys = collectAllSystemsContext();
+            const relVargaMap = {
+                first_partner: 'D9', marriage: 'D9', career: 'D10', wealth: 'D2',
+                foreign: 'D12', health: 'D30', children: 'D7', education: 'D24', general: 'D60'
+            };
+            const relDiv = relVargaMap[topic] || 'D9';
+            const chalitShift = sys.chalitHouses[mainLordId] !== mainLord.house
+                ? `चलित कुंडली में ${pName(mainLordId)} <b>${sys.chalitHouses[mainLordId]}वें भाव</b> का फल दे रहे हैं`
+                : `चलित कुंडली में भी ${pName(mainLordId)} <b>${mainLord.house}वें भाव</b> में स्थिर हैं`;
+
+            const primaryKarakaId = topicCfg.karakas[0];
+            const pk = profs[primaryKarakaId];
+            const kpInfo = `KP पद्धति में ${pName(mainLordId)} का नक्षत्र स्वामी <b>${pName(mainLord.kpStar)}</b> और उप-स्वामी (Sub-Lord) <b>${pName(mainLord.kpSub)}</b> है`;
+            const vargaRashiOfLord = sys.vargas[relDiv]?.[mainLordId] || mainLord.d9Rashi;
+            const d60RashiOfLord = sys.vargas.D60?.[mainLordId] || mainLord.d9Rashi;
+            const moonHouseOfLord = sys.chandraHouses[mainLordId] || mainLord.house;
+
+            const p2 = `<b>2. षोडश वर्ग (${relDiv}, D9, D60), चलित, चंद्र कुंडली व दशा-समन्वय:</b> ${chalitShift} तथा चंद्र कुंडली से यह <b>${moonHouseOfLord}वें भाव</b> में स्थित हैं। इस विषय की विशेष वर्ग कुंडली <b>${relDiv}</b> में भावेश <b>${RASHIS[vargaRashiOfLord - 1].hindi}</b> में, <b>D9 नवांश</b> में <b>${mainLord.d9Name}</b> में और सूक्ष्म <b>D60 षष्ट्यांश</b> में <b>${RASHIS[d60RashiOfLord - 1].hindi}</b> राशि में है। मुख्य कारक <b>${pName(primaryKarakaId)}</b> (${pk.house}वाँ भाव, बल ${pk.power}%) हैं व ${kpInfo}।<br><span class="text-slate-600"><b>त्रै-दशा व जैमिनी स्थिति:</b> विंशोत्तरी 5-स्तरीय दशा <b>${pName(sys.vim5.md)}-${pName(sys.vim5.ad)}-${pName(sys.vim5.pd)}-${pName(sys.vim5.sk)}-${pName(sys.vim5.pr)}</b>, योगिनी दशा <b>${sys.yogini.md} / ${sys.yogini.ad}</b>, तथा जैमिनी चर दशा <b>${sys.jaimini.charaMd} / ${sys.jaimini.charaAd}</b> (आत्मकारक: ${pName(sys.jaimini.ak)}, अमात्यकारक: ${pName(sys.jaimini.amk)}, दारकारक: ${pName(sys.jaimini.dk)}) सक्रिय है।</span>`;
+
+            // Paragraph 3: Past + Future Exact Date Windows
+            let pastText = '';
+            if (timeline.past.length > 0) {
+                const topPast = timeline.past[0];
+                const pastAlt = timeline.past[1] ? ` तथा उससे पहले या बाद में <b>${fmtDateHi(timeline.past[1].startMs)} से ${fmtDateHi(timeline.past[1].endMs)}</b> (${pName(timeline.past[1].md)}-${pName(timeline.past[1].ad)})` : '';
+                pastText = `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-slate-800">
+                    <div class="font-extrabold text-indigo-900 mb-1">⏳ भूतकाल की जांच (क्या यह योग पहले बीत चुका है?):</div>
+                    <div>आपकी वर्तमान आयु लगभग <b>${timeline.ageNow} वर्ष</b> है। आपकी जन्म से लेकर आज तक की दशा-गोचर गणना के अनुसार, आपके जीवन में इस विषय का सबसे प्रबल पिछला योग <b>${fmtDateHi(topPast.startMs)} से ${fmtDateHi(topPast.endMs)}</b> के बीच (लगभग <b>${topPast.age} वर्ष</b> की आयु में, <b>${pName(topPast.md)} महादशा / ${pName(topPast.ad)} अंतर्दशा</b>, जब गोचर गुरु <b>${topPast.jupTrRashi}</b> व शनि <b>${topPast.satTrRashi}</b> में थे${topPast.doubleTransit ? ' — दोहरा गोचर सक्रिय था' : ''}) बन चुका है—और उसका सूक्ष्म प्रत्यंतर्दशा शिखर <b>${fmtDateHi(topPast.pdStartMs)} से ${fmtDateHi(topPast.pdEndMs)}</b> (${pName(topPast.md)}-${pName(topPast.ad)}-${pName(topPast.pd)}) में रहा${pastAlt}। ${topic === 'first_partner' ? 'अतः प्रबल संभावना है कि आपके जीवन में किसी खास व्यक्ति से पहली मुलाकात, आकर्षण या पहला जुड़ाव इसी अवधि के आसपास पहले ही हो चुका हो।' : 'उस अवधि में इस विषय से जुड़ा कोई प्रारंभिक अवसर या अनुभव अवश्य आया होगा।'}</div>
+                </div>`;
+            } else {
+                pastText = `<div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
+                    <div class="font-extrabold text-slate-900 mb-1">⏳ भूतकाल की जांच:</div>
+                    <div>आपकी वर्तमान आयु (~${timeline.ageNow} वर्ष) से पहले इस विषय का कोई पूर्ण-परिपक्व दशा-गोचर योग सक्रिय नहीं हुआ था, इसलिए मुख्य व वास्तविक घटना आगे ही घटित होना तय है।</div>
+                </div>`;
+            }
+
+            let futureText = '';
+            if (timeline.future.length > 0) {
+                const topFut = timeline.future[0];
+                const futAlt = timeline.future[1] ? ` इसके पश्चात् द्वितीय प्रबल खिड़की <b>${fmtDateHi(timeline.future[1].startMs)} से ${fmtDateHi(timeline.future[1].endMs)}</b> (${pName(timeline.future[1].md)}-${pName(timeline.future[1].ad)}) में बनेगी।` : '';
+                futureText = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800">
+                    <div class="font-extrabold text-emerald-900 mb-1">🚀 आगामी सबसे सटीक व प्रबल समय:</div>
+                    <div>आने वाले समय में सबसे प्रबल और सटीक खिड़की <b>${fmtDateHi(topFut.startMs)} से ${fmtDateHi(topFut.endMs)}</b> के मध्य (आयु ~<b>${topFut.age} वर्ष</b>, <b>${pName(topFut.md)} महादशा / ${pName(topFut.ad)} अंतर्दशा</b>) खुल रही है, जिसमें सबसे सटीक प्रत्यंतर्दशा समय <b>${fmtDateHi(topFut.pdStartMs)} से ${fmtDateHi(topFut.pdEndMs)}</b> (${pName(topFut.md)}-${pName(topFut.ad)}-${pName(topFut.pd)}) का रहेगा। इस समय गोचर बृहस्पति <b>${topFut.jupTrRashi}</b> और शनि <b>${topFut.satTrRashi}</b> में रहकर ${topFut.doubleTransit ? 'सीधा <b>दोहरा गोचर (Double Transit)</b> बना रहे हैं, जो घटना को निश्चित रूप प्रदान करता है' : 'संबंधित भाव को सक्रिय कर रहे हैं'}।${futAlt}</div>
+                </div>`;
+            }
+
+            // Paragraph 4: Practical Nature & Guidance
+            let natureNote = '';
+            if (topic === 'first_partner' || topic === 'marriage') {
+                const s7 = profs[hLords[7]];
+                const venue = [3, 9, 12].includes(s7.house) ? 'यात्रा, ऑनलाइन माध्यम या जन्मस्थान से दूर के परिवेश' : ([4, 5].includes(s7.house) ? 'शिक्षा, कॉलेज या पारिवारिक जान-पहचान' : ([6, 10, 11].includes(s7.house) ? 'कार्यस्थल, मित्र-मण्डली या प्रोफेशनल नेटवर्क' : 'स्वयं के सामाजिक दायरे'));
+                natureNote = `<b>4. पार्टनर का स्वरूप व मिलने का माध्यम:</b> आपके सप्तमेश <b>${pName(hLords[7])}</b> के ${s7.house}वें भाव में होने से जीवनसाथी/पार्टनर से जुड़ाव मुख्यतः <b>${venue}</b> के माध्यम से होने के प्रबल संकेत हैं। ${pk.mood === 'benefic' ? 'रिश्ते में समझदारी और सहयोग अच्छा रहेगा।' : 'शुरुआती संवाद में गलतफहमी से बचें और स्पष्ट बातचीत रखें।'}`;
+            } else {
+                natureNote = `<b>4. व्यावहारिक निष्कर्ष व मार्गदर्शन:</b> वर्तमान में आपकी <b>${pName(profs.Sun.dashaNow.md)}-${pName(profs.Sun.dashaNow.ad)}</b> दशा चल रही है। ${mainLord.mood === 'benefic' ? 'भावेश बलवान होने से आपके प्रयासों का सीधा व ठोस लाभ मिलेगा।' : `${pName(mainLordId)} पर दबाव होने के कारण शॉर्टकट न लें; धैर्य और अनुशासन के साथ आगे बढ़ें।`}`;
+            }
+
+            return `
+                <div class="space-y-3">
+                    <div class="text-sm font-extrabold text-amber-800 border-b border-slate-200 pb-1.5">🦅 ${topicCfg.title}</div>
+                    <div>${p1}</div>
+                    <div>${p2}</div>
+                    ${pastText}
+                    ${futureText}
+                    <div>${natureNote}</div>
+                </div>`;
+        }
+
+        // ==================== HIGH-CRAFT 3D AXIS-ROTATING PLANET CARDS ====================
+        const AIJ_PLANET_SUBS = {
+            Sun: 'आत्मा व तेज', Moon: 'मन व शांति', Mars: 'साहस व ऊर्जा',
+            Mercury: 'बुद्धि व वाणी', Jupiter: 'ज्ञान व भाग्य', Venus: 'प्रेम व वैभव',
+            Saturn: 'कर्म व न्याय', Rahu: 'रहस्य व माया', Ketu: 'मोक्ष व वैराग्य'
+        };
+
+        function drawAIJ3DSphere(ctx, x, y, r, pid, spinAngle, mood) {
+            ctx.save();
+            const phase = (spinAngle % (Math.PI * 2));
+
+            // Rahu & Ketu: Realistic Solar/Lunar Eclipse Black Hole with Glowing Corona Ring
+            if (pid === 'Rahu' || pid === 'Ketu') {
+                const ringCol = pid === 'Rahu' ? '239, 68, 68' : '250, 204, 21';
+                const glowCol = pid === 'Rahu' ? 'rgba(239, 68, 68, 0.55)' : 'rgba(250, 204, 21, 0.55)';
+                // Outer corona flare
+                const corona = ctx.createRadialGradient(x, y, r * 0.85, x, y, r * 1.48);
+                corona.addColorStop(0, `rgba(${ringCol}, 0.95)`);
+                corona.addColorStop(0.22, glowCol);
+                corona.addColorStop(0.55, `rgba(${ringCol}, 0.16)`);
+                corona.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = corona;
+                ctx.beginPath(); ctx.arc(x, y, r * 1.48, 0, Math.PI * 2); ctx.fill();
+
+                // Rotating subtle plasma flares on the ring
+                for (let f = 0; f < 6; f++) {
+                    const ang = phase + f * (Math.PI / 3);
+                    const fx = x + Math.cos(ang) * r * 1.02;
+                    const fy = y + Math.sin(ang) * r * 1.02;
+                    ctx.fillStyle = `rgba(${ringCol}, 0.45)`;
+                    ctx.beginPath(); ctx.arc(fx, fy, r * 0.12, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Bright eclipse ring
+                ctx.beginPath(); ctx.arc(x, y, r * 0.98, 0, Math.PI * 2);
+                ctx.strokeStyle = pid === 'Rahu' ? '#f87171' : '#fde047';
+                ctx.lineWidth = Math.max(2.5, r * 0.11);
+                ctx.stroke();
+
+                // Pitch black eclipse core
+                const coreGrad = ctx.createRadialGradient(x, y, r * 0.1, x, y, r * 0.92);
+                coreGrad.addColorStop(0, '#020205');
+                coreGrad.addColorStop(0.85, '#09090b');
+                coreGrad.addColorStop(1, '#18181b');
+                ctx.fillStyle = coreGrad;
+                ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // Saturn back ring
+            if (pid === 'Saturn') {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(-0.42);
+                // Outer ring
+                ctx.beginPath(); ctx.ellipse(0, 0, r * 1.72, r * 0.36, 0, Math.PI, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(217, 179, 108, 0.78)'; ctx.lineWidth = Math.max(3, r * 0.18); ctx.stroke();
+                // Inner ring
+                ctx.beginPath(); ctx.ellipse(0, 0, r * 1.38, r * 0.28, 0, Math.PI, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(245, 222, 165, 0.65)'; ctx.lineWidth = Math.max(2, r * 0.1); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Soft ambient shadow/glow behind sphere
+            const amb = ctx.createRadialGradient(x, y, r * 0.75, x, y, r * 1.25);
+            amb.addColorStop(0, pid === 'Sun' ? 'rgba(249,115,22,0.45)' : 'rgba(15,23,42,0.14)');
+            amb.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = amb;
+            ctx.beginPath(); ctx.arc(x, y, r * 1.25, 0, Math.PI * 2); ctx.fill();
+
+            // Clip Sphere
+            ctx.save();
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+
+            const lx = x - r * 0.34, ly = y - r * 0.34;
+            const palettes = {
+                Sun:     ['#fef08a', '#f97316', '#9a3412'],
+                Moon:    ['#f8fafc', '#cbd5e1', '#475569'],
+                Mars:    ['#fde68a', '#f59e0b', '#b45309'],
+                Mercury: ['#e0f2fe', '#60a5fa', '#1e3a8a'],
+                Jupiter: ['#fef3c7', '#d6b28a', '#785130'],
+                Venus:   ['#fdba74', '#ea580c', '#7c2d12'],
+                Saturn:  ['#fef9c3', '#e6c57a', '#856422']
+            };
+            const pal = palettes[pid] || palettes.Sun;
+            const baseG = ctx.createRadialGradient(lx, ly, r * 0.08, x, y, r * 1.05);
+            baseG.addColorStop(0, pal[0]); baseG.addColorStop(0.5, pal[1]); baseG.addColorStop(1, pal[2]);
+            ctx.fillStyle = baseG;
+            ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+            // Procedural Rotating Surface Detail per Planet
+            if (pid === 'Sun') {
+                for (let i = 0; i < 16; i++) {
+                    const ang = phase + i * 0.42;
+                    const sx = x + Math.sin(ang) * r * (0.25 + (i % 3) * 0.22);
+                    const sy = y + ((i - 7.5) / 8) * r * 0.85;
+                    if (Math.cos(ang) > -0.1) {
+                        ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.35)' : 'rgba(154, 52, 18, 0.28)';
+                        ctx.beginPath(); ctx.arc(sx, sy, r * 0.14, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
+            } else if (pid === 'Moon') {
+                const maria = [[0.2, -0.2, 0.28], [-0.3, 0.15, 0.22], [0.1, 0.35, 0.18], [-0.15, -0.35, 0.16], [0.4, 0.1, 0.15]];
+                maria.forEach(([ox, oy, mr], idx) => {
+                    const ang = phase + idx * 1.1;
+                    const cx = x + Math.sin(ang) * r * 0.65;
+                    if (Math.cos(ang) > -0.15) {
+                        ctx.fillStyle = 'rgba(71, 85, 105, 0.34)';
+                        ctx.beginPath(); ctx.ellipse(cx, y + oy * r, r * mr * Math.max(0.25, Math.cos(ang)), r * mr * 0.85, 0.3, 0, Math.PI * 2); ctx.fill();
+                    }
+                });
+            } else if (pid === 'Jupiter' || pid === 'Saturn' || pid === 'Mars') {
+                const bands = pid === 'Jupiter' ? 7 : 5;
+                for (let b = -bands; b <= bands; b++) {
+                    const by = y + (b / (bands + 1)) * r;
+                    ctx.fillStyle = b % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(120,53,15,0.22)';
+                    ctx.beginPath(); ctx.ellipse(x, by, r * 1.1, r * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+                }
+                if (pid === 'Jupiter') {
+                    const gx = x + Math.sin(phase) * r * 0.65;
+                    if (Math.cos(phase) > 0) {
+                        ctx.fillStyle = 'rgba(194, 65, 12, 0.58)';
+                        ctx.beginPath(); ctx.ellipse(gx, y + r * 0.24, r * 0.2 * Math.cos(phase), r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
+            } else if (pid === 'Mercury' || pid === 'Venus') {
+                for (let c = 0; c < 10; c++) {
+                    const ang = phase + c * 0.72;
+                    const cx = x + Math.sin(ang) * r * 0.68;
+                    const cy = y + Math.cos(c * 1.3) * r * 0.55;
+                    if (Math.cos(ang) > -0.1) {
+                        ctx.fillStyle = pid === 'Mercury'
+                            ? (c % 2 === 0 ? 'rgba(255,255,255,0.38)' : 'rgba(30,58,138,0.28)')
+                            : (c % 2 === 0 ? 'rgba(254,215,170,0.34)' : 'rgba(124,45,18,0.34)');
+                        ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.22, r * 0.14, 0.4, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
+            }
+
+            // Crisp 3D Terminator Limb Shading
+            const limb = ctx.createRadialGradient(lx, ly, r * 0.25, x, y, r);
+            limb.addColorStop(0, 'rgba(255,255,255,0.16)');
+            limb.addColorStop(0.62, 'rgba(0,0,0,0)');
+            limb.addColorStop(1, 'rgba(0,0,0,0.45)');
+            ctx.fillStyle = limb;
+            ctx.fillRect(x - r, y - r, r * 2, r * 2);
+            ctx.restore();
+
+            // Saturn front ring
+            if (pid === 'Saturn') {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(-0.42);
+                ctx.beginPath(); ctx.ellipse(0, 0, r * 1.72, r * 0.36, 0, 0, Math.PI);
+                ctx.strokeStyle = 'rgba(234, 200, 130, 0.92)'; ctx.lineWidth = Math.max(3, r * 0.18); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(0, 0, r * 1.38, r * 0.28, 0, 0, Math.PI);
+                ctx.strokeStyle = 'rgba(254, 243, 199, 0.85)'; ctx.lineWidth = Math.max(2, r * 0.1); ctx.stroke();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        let aijUniAnimId = null, aijChatAnimId = null;
+
+        function openAIJNavaUniverse() {
+            document.getElementById('aij-nava-chat').classList.add('hidden');
+            document.getElementById('aij-nava-universe').classList.remove('hidden');
+
+            const grid = document.getElementById('aij-planet-grid');
+            grid.innerHTML = PLANETS.map(p => {
+                const prof = aijProfiles[p.id];
+                const badgeCls = prof.mood === 'benefic'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : (prof.mood === 'malefic' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200');
+                return `
+                    <button type="button" onclick="openAIJPlanetChat('${p.id}')"
+                        class="group flex flex-col items-center p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition-all text-center">
+                        <canvas id="aij-grid-canvas-${p.id}" width="136" height="136" class="w-24 h-24 sm:w-28 sm:h-28 mb-2 group-hover:scale-105 transition-transform"></canvas>
+                        <div class="text-sm font-extrabold text-slate-900">${p.en} (${p.hindi})</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${AIJ_PLANET_SUBS[p.id] || ''}</div>
+                        <span class="mt-2 px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeCls}">
+                            भाव ${prof.house} • ${prof.power}%
+                        </span>
+                    </button>`;
+            }).join('');
+
+            if (aijUniAnimId) cancelAnimationFrame(aijUniAnimId);
+            let spin = 0;
+            function tickGrid() {
+                if (document.getElementById('aij-panel-navagraha').classList.contains('hidden') ||
+                    document.getElementById('aij-nava-universe').classList.contains('hidden')) return;
+                spin += 0.016;
+                PLANETS.forEach((p, idx) => {
+                    const c = document.getElementById(`aij-grid-canvas-${p.id}`);
+                    if (!c) return;
+                    const ctx = c.getContext('2d');
+                    ctx.clearRect(0, 0, c.width, c.height);
+                    const r = p.id === 'Saturn' ? 36 : 44;
+                    drawAIJ3DSphere(ctx, c.width / 2, c.height / 2, r, p.id, spin + idx * 0.7, aijProfiles[p.id]?.mood || 'balanced');
+                });
+                aijUniAnimId = requestAnimationFrame(tickGrid);
+            }
+            tickGrid();
+        }
+
+        function backToAIJNavaUniverse() {
+            if (aijChatAnimId) cancelAnimationFrame(aijChatAnimId);
+            openAIJNavaUniverse();
+        }
+
+        const AIJ_PLANET_DEPTS = {
+            Sun: 'पिता, आत्मा, सरकारी नौकरी, प्रशासन, मान-सम्मान, हड्डी-नेत्र स्वास्थ्य',
+            Moon: 'मन, माता, मानसिक शांति, घर-वाहन सुख, नींद, भावनात्मक स्थिरता',
+            Mars: 'साहस, भूमि-प्रॉपर्टी, भाई-बहन, पुलिस/सेना/इंजीनियरिंग/सर्जरी, क्रोध',
+            Mercury: 'बुद्धि, वाणी, व्यापार, धन-लेनदेन, शिक्षा, कोडिंग/लेखन, संचार',
+            Jupiter: 'ज्ञान, उच्च शिक्षा, संतान, भाग्य, विवाह शुभता, धर्म व धन-कोष',
+            Venus: 'प्रेम, विवाह/जीवनसाथी, वैभव, कला-सौंदर्य, वाहन व भौतिक सुख',
+            Saturn: 'कर्म, नौकरी-मेहनत, न्याय, विलंब/संघर्ष, कर्ज़-शत्रु-रोग व दीर्घायु',
+            Rahu: 'विदेश, टेक्नोलॉजी/मीडिया, राजनीति, अचानक लाभ-हानि व भ्रम',
+            Ketu: 'अध्यात्म, मोक्ष, शोध/गूढ़ विद्या, अलगाव/त्याग व अंतर्ज्ञान'
+        };
+
+        const AIJ_PLANET_SUGGESTIONS = {
+            Sun: ['मेरी सरकारी नौकरी या पद-प्रतिष्ठा कैसी रहेगी?', 'पिता और आत्मविश्वास की स्थिति विस्तार से बताओ', 'मुझे पहली बार मेरा पार्टनर कब मिलेगा?', 'तुम्हारा सीधा उपाय बताओ'],
+            Moon: ['मेरा मन शांत क्यों नहीं रहता? विस्तार से समझाओ', 'माँ और घर-वाहन सुख कैसा है?', 'मेरी शादी कब होगी?', 'तुम मेरी कुंडली में कैसे फल दे रहे हो?'],
+            Mars: ['प्रॉपर्टी, ज़मीन और साहस का पूरा हाल बताओ', 'मेरा क्रोध और ऊर्जा किस दिशा में जाएगी?', 'विदेश यात्रा का योग है क्या?', 'तुम्हारा सटीक उपाय क्या है?'],
+            Mercury: ['मेरा व्यापार और पैसों का हिसाब कैसा रहेगा?', 'पढ़ाई, कोडिंग या करियर में सफलता कब मिलेगी?', 'मेरी संतान का सुख कैसा होगा?', 'अपनी स्थिति व दशा बताओ'],
+            Jupiter: ['मेरी शिक्षा, ज्ञान और भाग्य विस्तार से बताओ', 'संतान और विवाह में तुम्हारा कितना सहयोग है?', 'सरकारी नौकरी मिलेगी या नहीं?', 'तुम्हारा सबसे असरदार उपाय बताओ'],
+            Venus: ['मुझे पहली बार मेरा पार्टनर कब मिलेगा?', 'मेरा प्रेम और विवाह जीवन कैसा रहेगा?', 'मेरी नौकरी और शत्रु पक्ष का क्या हाल है?', 'अपनी स्थिति साफ-साफ बताओ'],
+            Saturn: ['मेरी नौकरी और करियर में देरी क्यों है?', 'कर्ज़, शत्रु और संघर्ष से कब राहत मिलेगी?', 'मेरी लव लाइफ कैसी रहेगी?', 'तुम्हें शांत करने का सीधा उपाय क्या है?'],
+            Rahu: ['विदेश जाने या टेक/ऑनलाइन से लाभ कब होगा?', 'जीवन में अचानक उतार-चढ़ाव क्यों आते हैं?', 'माता का स्वास्थ्य कैसा रहेगा?', 'तुम्हारे भ्रम से बचने का उपाय बताओ'],
+            Ketu: ['अध्यात्म, रिसर्च या गूढ़ विद्या में क्या योग है?', 'बार-बार डिटैचमेंट या अचानक बदलाव क्यों होता है?', 'मेरा बैंक बैलेंस और व्यापार कैसा रहेगा?', 'अपना सीधा प्रभाव और उपाय बताओ']
+        };
+
+        const AIJ_DEPARTMENTS = [
+            { id: 'first_partner', label: 'प्रथम पार्टनर व प्रेम-मिलन', keywords: ['पहली बार', 'पार्टनर', 'लव', 'प्यार', 'बॉयफ्रेंड', 'गर्लफ्रेंड', 'love', 'partner'], karakas: ['Venus', 'Moon', 'Rahu'], houses: [5, 7, 11] },
+            { id: 'marriage_love', label: 'विवाह व जीवनसाथी', keywords: ['शादी', 'विवाह', 'जीवनसाथी', 'पत्नी', 'पति', 'रिश्ता', 'सगाई', 'marriage', 'spouse'], karakas: ['Venus', 'Jupiter'], houses: [7, 2] },
+            { id: 'career_govt', label: 'सरकारी नौकरी, प्रशासन व करियर', keywords: ['सरकारी', 'नौकरी', 'जॉब', 'करियर', 'पदोन्नति', 'प्रशासन', 'ias', 'ips', 'career', 'job', 'govt'], karakas: ['Sun', 'Saturn'], houses: [10, 6] },
+            { id: 'business_finance', label: 'व्यापार, धन-संचय व आय', keywords: ['व्यापार', 'बिजनेस', 'बिज़नेस', 'पैसा', 'धन', 'इनकम', 'कमाई', 'बैंक', 'निवेश', 'business', 'money', 'wealth'], karakas: ['Mercury', 'Jupiter', 'Venus'], houses: [2, 11] },
+            { id: 'education_intellect', label: 'शिक्षा, पढ़ाई व परीक्षा', keywords: ['पढ़ाई', 'शिक्षा', 'परीक्षा', 'एग्जाम', 'डिग्री', 'कॉलेज', 'कोडिंग', 'study', 'education'], karakas: ['Mercury', 'Jupiter'], houses: [4, 5, 9] },
+            { id: 'health_disease', label: 'स्वास्थ्य, रोग व मानसिक तनाव', keywords: ['स्वास्थ्य', 'सेहत', 'बीमारी', 'रोग', 'तनाव', 'नींद', 'health', 'disease'], karakas: ['Sun', 'Moon', 'Saturn', 'Mars'], houses: [1, 6, 8] },
+            { id: 'mother_home_peace', label: 'माता, मन की शांति व घर-वाहन सुख', keywords: ['माँ', 'माता', 'मम्मी', 'मन', 'शांति', 'घर', 'मकान', 'गाड़ी', 'वाहन', 'mother', 'home'], karakas: ['Moon', 'Venus'], houses: [4] },
+            { id: 'father_authority', label: 'पिता, आत्मविश्वास व मान-सम्मान', keywords: ['पिता', 'पापा', 'सम्मान', 'प्रतिष्ठा', 'आत्मविश्वास', 'father', 'respect'], karakas: ['Sun'], houses: [9, 10, 1] },
+            { id: 'children', label: 'संतान सुख व बच्चे', keywords: ['संतान', 'बच्चा', 'बच्चे', 'बेटा', 'बेटी', 'child', 'children'], karakas: ['Jupiter'], houses: [5] },
+            { id: 'property_siblings', label: 'भूमि-प्रॉपर्टी, साहस व भाई-बहन', keywords: ['ज़मीन', 'जमीन', 'प्रॉपर्टी', 'प्लॉट', 'भाई', 'बहन', 'साहस', 'क्रोध', 'गुस्सा', 'property', 'land'], karakas: ['Mars', 'Saturn'], houses: [3, 4] },
+            { id: 'foreign_tech', label: 'विदेश यात्रा, टेक व राजनीति', keywords: ['विदेश', 'फॉरेन', 'वीजा', 'वीज़ा', 'टेक', 'ऑनलाइन', 'राजनीति', 'foreign', 'visa'], karakas: ['Rahu', 'Moon'], houses: [12, 9] },
+            { id: 'spirituality_occult', label: 'अध्यात्म, मोक्ष व शोध', keywords: ['अध्यात्म', 'मोक्ष', 'पूजा', 'ध्यान', 'रिसर्च', 'शोध', 'डिटैचमेंट', 'वैराग्य', 'spirituality'], karakas: ['Ketu', 'Jupiter'], houses: [8, 9, 12] },
+            { id: 'enemies_litigation', label: 'शत्रु, कर्ज़, कोर्ट व संघर्ष', keywords: ['शत्रु', 'दुश्मन', 'कर्ज़', 'कर्ज', 'कोर्ट', 'केस', 'संघर्ष', 'देरी', 'enemy', 'debt'], karakas: ['Saturn', 'Mars', 'Rahu'], houses: [6] }
+        ];
+
+        const AIJ_REMEDIES = {
+            Sun: 'प्रतिदिन सूर्योदय के समय तांबे के लोटे से सूर्य को जल अर्घ्य दें, आदित्य हृदय स्तोत्र का पाठ करें और पिता का सम्मान रखें।',
+            Moon: 'सोमवार को शिवलिंग पर जल व कच्चा दूध चढ़ाएं, माता की सेवा करें और रात्रि में देर तक अनावश्यक चिंता न करें।',
+            Mars: 'मंगलवार को हनुमान चालीसा का पाठ करें, मसूर दाल या गुड़-चना दान करें और क्रोध में तुरंत प्रतिक्रिया देने से बचें।',
+            Mercury: 'बुधवार को भगवान गणेश को दूर्वा अर्पित करें, हरी मूंग दान करें और बोलने से पहले तौलकर बात करें।',
+            Jupiter: 'गुरुवार को हल्दी/चने की दाल का दान करें, माथे पर केसर या हल्दी का तिलक लगाएं और गुरुजनों का अनादर न करें।',
+            Venus: 'शुक्रवार को सफेद मिठाई या खीर का दान करें, स्वच्छ वस्त्र धारण करें और रिश्तों में ईमानदारी रखें।',
+            Saturn: 'शनिवार को पीपल के नीचे सरसों के तेल का दीपक जलाएं, मेहनतकश लोगों की सहायता करें और शॉर्टकट से बचें।',
+            Rahu: 'किसी भी बड़े फैसले में भ्रम या जल्दबाज़ी न करें, शनिवार को काले तिल या कंबल दान करें और शिव उपासना करें।',
+            Ketu: 'मंगलवार/गुरुवार को कुत्ते या पक्षियों को भोजन दें, गणेश जी की आराधना करें और अनावश्यक संदेह छोड़ें।'
+        };
+
+        function openAIJPlanetChat(pid) {
+            aijActivePlanet = pid;
+            document.getElementById('aij-nava-universe').classList.add('hidden');
+            document.getElementById('aij-nava-chat').classList.remove('hidden');
+            document.getElementById('aij-nava-chat').classList.add('flex');
+
+            const prof = aijProfiles[pid];
+            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
+            document.getElementById('aij-pchat-title').textContent = `${prof.hindi} (${prof.en})`;
+            const badge = document.getElementById('aij-pchat-badge');
+            if (prof.mood === 'benefic') {
+                badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+                badge.textContent = `शुभ व बली • ${prof.power}%`;
+            } else if (prof.mood === 'malefic') {
+                badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200';
+                badge.textContent = `पीड़ित / कठोर • ${prof.power}%`;
+            } else {
+                badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-400/40';
+                badge.textContent = `मिश्रित • ${prof.power}%`;
+            }
+
+            document.getElementById('aij-pchat-kundli').textContent = `${prof.house}वाँ भाव • ${prof.rashiName} (${prof.deg}°) • ${prof.dignity} • D9: ${prof.d9Name}`;
+            document.getElementById('aij-pchat-dept').textContent = `विभाग: ${AIJ_PLANET_DEPTS[pid]}`;
+            document.getElementById('aij-pchat-dasha').textContent = `दशा: ${pName(prof.dashaNow.md)} / ${pName(prof.dashaNow.ad)}`;
+
+            document.getElementById('aij-pchat-switcher').innerHTML = PLANETS.map(p =>
+                `<button type="button" onclick="openAIJPlanetChat('${p.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold ${p.id === pid ? 'bg-amber-600 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">${p.hindi}</button>`
+            ).join('');
+
+            if (!aijPlanetHistories[pid]) {
+                aijPlanetHistories[pid] = [];
+            }
+            renderAIJPlanetMessages();
+            const sugBox = document.getElementById('aij-pchat-suggestions');
+            sugBox.innerHTML = (AIJ_PLANET_SUGGESTIONS[pid] || AIJ_PLANET_SUGGESTIONS.Sun).map(q =>
+                `<button type="button" onclick="askAIJPlanetSug('${q.replace(/'/g, "\'")}')" class="shrink-0 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] text-amber-900">${q}</button>`
+            ).join('');
+
+            if (aijChatAnimId) cancelAnimationFrame(aijChatAnimId);
+            const canvas = document.getElementById('aij-pchat-3d');
+            const ctx = canvas.getContext('2d');
+            let spin = 0;
+            function tick() {
+                if (document.getElementById('aij-nava-chat').classList.contains('hidden')) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                spin += 0.024;
+                drawAIJ3DSphere(ctx, canvas.width / 2, canvas.height / 2, 27, pid, spin, prof.mood);
+                aijChatAnimId = requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        function askAIJPlanetSug(q) {
+            document.getElementById('aij-pchat-input').value = q;
+            handleAIJPlanetSubmit(new Event('submit'));
+        }
+
+        function renderAIJPlanetMessages() {
+            const box = document.getElementById('aij-pchat-messages');
+            const msgs = aijPlanetHistories[aijActivePlanet] || [];
+            box.innerHTML = msgs.map(m => m.role === 'user'
+                ? `<div class="flex justify-end"><div class="max-w-[85%] px-4 py-2 rounded-2xl rounded-tr-sm bg-amber-600 text-white font-bold text-xs sm:text-sm">${m.text}</div></div>`
+                : `<div class="flex justify-start"><div class="max-w-[92%] px-4 py-3 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed shadow-sm">${m.html}</div></div>`
+            ).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function handleAIJPlanetSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById('aij-pchat-input');
+            const q = inp.value.trim();
+            if (!q) return;
+            inp.value = '';
+            aijPlanetHistories[aijActivePlanet].push({ role: 'user', text: q });
+            aijPlanetHistories[aijActivePlanet].push({ role: 'planet', html: generateAIJPlanetReply(aijActivePlanet, q) });
+            renderAIJPlanetMessages();
+        }
+
+        function generateAIJPlanetReply(pid, rawQ) {
+            const prof = aijProfiles[pid];
+            const q = rawQ.toLowerCase();
+            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
+            const isSelfOrRemedy = ['उपाय', 'रत्न', 'मंत्र', 'दान', 'कैसे हो', 'स्थिति', 'दशा', 'प्रभाव', 'फल', 'remedy', 'status'].some(w => q.includes(w));
+
+            let matchedDept = null;
+            for (const d of AIJ_DEPARTMENTS) {
+                if (d.keywords.some(kw => q.includes(kw))) { matchedDept = d; break; }
+            }
+
+            if (matchedDept && !isSelfOrRemedy) {
+                const isKaraka = matchedDept.karakas.includes(pid);
+                const ownsHouse = matchedDept.houses.some(h => prof.ownedHouses.includes(h));
+                const sitsInHouse = matchedDept.houses.includes(prof.house);
+                if (!isKaraka && !ownsHouse && !sitsInHouse) {
+                    const targetPid = matchedDept.karakas[0];
+                    const houseLordId = prof.hLords[matchedDept.houses[0]];
+                    const altTxt = (houseLordId && houseLordId !== targetPid) ? `और आपकी कुंडली के ${matchedDept.houses[0]}वें भाव के स्वामी <b>${pName(houseLordId)}</b>` : '';
+                    return `<div class="space-y-2.5">
+                        <div>सीधी बात सुन लो—<b>${matchedDept.label}</b> मेरा डिपार्टमेंट नहीं है। तुम्हारी कुंडली में न मैं इस विषय का कारक हूँ, न इसके भाव में बैठा हूँ और न ही इसका स्वामी हूँ।</div>
+                        <div>इस विषय का सीधा अधिकार <b>${pName(targetPid)}</b> के पास है ${altTxt}—जाकर <b>${pName(targetPid)}</b> से बात करो, वही तुम्हें सही और विस्तार से उत्तर देंगे।</div>
+                        <div class="pt-1 flex flex-wrap gap-2">
+                            <button type="button" onclick="openAIJPlanetChat('${targetPid}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">${pName(targetPid)} से बात करें →</button>
+                            ${(houseLordId && houseLordId !== targetPid && houseLordId !== pid) ? `<button type="button" onclick="openAIJPlanetChat('${houseLordId}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs">${pName(houseLordId)} (भावेश) से पूछें →</button>` : ''}
+                        </div>
+                    </div>`;
+                }
+            }
+
+            // Full-life timeline for in-department timing questions!
+            const housesToScan = matchedDept ? matchedDept.houses : (prof.ownedHouses.length ? prof.ownedHouses : [prof.house]);
+            const timeline = scanFullLifeWindows(housesToScan, [pid], 14, 65);
+            const conjTxt = prof.conjuncts.length ? `मेरे साथ <b>${prof.conjuncts.map(pName).join(', ')}</b> युति में हैं` : 'मैं इस भाव में अकेला स्थित हूँ';
+            const aspTxt = prof.aspectsFrom.length ? `और मुझ पर <b>${prof.aspectsFrom.map(pName).join(', ')}</b> की दृष्टि पड़ रही है` : '';
+
+            let timingBlock = '';
+            if (timeline.past.length || timeline.future.length) {
+                const pWin = timeline.past[0];
+                const fWin = timeline.future[0];
+                timingBlock = `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs space-y-1">
+                    ${pWin ? `<div><b>पिछला प्रबल योग:</b> ${fmtDateHi(pWin.startMs)} – ${fmtDateHi(pWin.endMs)} (आयु ~${pWin.age} वर्ष, ${pName(pWin.md)}-${pName(pWin.ad)})</div>` : ''}
+                    ${fWin ? `<div><b>अगला प्रबल योग:</b> ${fmtDateHi(fWin.startMs)} – ${fmtDateHi(fWin.endMs)} (आयु ~${fWin.age} वर्ष, ${pName(fWin.md)}-${pName(fWin.ad)})</div>` : ''}
+                </div>`;
+            }
+
+            const intro = prof.mood === 'benefic'
+                ? `<b>सीधा व स्पष्ट उत्तर:</b> तुम्हारी कुंडली के <b>${prof.house}वें भाव</b> में <b>${prof.rashiName} (${prof.deg}°)</b> में मैं <b>${prof.dignity}</b> होकर <b>${prof.power}% बल</b> के साथ प्रबल हूँ (${conjTxt} ${aspTxt})। नवांश (D9) में <b>${prof.d9Name}</b> और KP उप-स्वामी <b>${pName(prof.kpSub)}</b> मेरे परिणाम को मज़बूती व स्थायित्व दे रहे हैं।`
+                : (prof.mood === 'malefic'
+                    ? `<b>सीधा व कठोर सत्य:</b> तुम्हारी कुंडली के <b>${prof.house}वें भाव</b> में <b>${prof.rashiName} (${prof.deg}°)</b> में मैं <b>${prof.dignity}${prof.isCombust ? ', अस्त' : ''}</b> होकर केवल <b>${prof.power}% बल</b> के साथ पीड़ित हूँ (${conjTxt} ${aspTxt})। इसी कारण इस विषय में अड़चन, देरी या मानसिक दबाव आ रहा है।`
+                    : `<b>सीधा उत्तर:</b> मैं <b>${prof.house}वें भाव</b> में <b>${prof.rashiName} (${prof.deg}°)</b> में <b>${prof.dignity}</b> होकर <b>${prof.power}% मध्यम बल</b> में हूँ (${conjTxt} ${aspTxt})। जितना सही दिशा में प्रयास करोगे, उतना परिणाम मेरे द्वारा अवश्य मिलेगा।`);
+
+            const remedyHtml = (q.includes('उपाय') || q.includes('remedy') || prof.mood === 'malefic')
+                ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs"><b>मेरा सीधा उपाय:</b> ${AIJ_REMEDIES[pid]}</div>`
+                : '';
+
+            return `<div class="space-y-2.5"><div>${intro}</div>${timingBlock}${remedyHtml}</div>`;
         }
     </script>
 
