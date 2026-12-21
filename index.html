@@ -218,7 +218,7 @@
         </div>
     
         <div class="w-full flex justify-start mt-8 pt-2">
-            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.2.0" data-lang-hi="वर्जन 1.2.0">वर्जन 1.2.0</span>
+            <span class="text-[11px] font-semibold text-slate-400 tracking-wide select-none" data-lang-en="Version 1.2.1" data-lang-hi="वर्जन 1.2.1">वर्जन 1.2.1</span>
         </div>
     </div>
 
@@ -535,30 +535,42 @@
                 <button type="button" onclick="closeARSkyView()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white shrink-0">← होम</button>
                 <div class="min-w-0">
                     <div class="text-sm sm:text-base font-extrabold text-sky-400 truncate">AR स्काई व्यू • लाइव ग्रह खोजक</div>
-                    <div class="text-[11px] text-slate-400 truncate" id="ar-loc-label">स्थान: डिफ़ॉल्ट भारत (22.0°N, 78.0°E)</div>
+                    <div class="text-[11px] text-slate-400 truncate" id="ar-loc-label">स्थान: ग्वालियर (26.22°N, 78.18°E)</div>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="requestARLocation()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">📍 GPS</button>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="setARViewMode('dome')" id="ar-mode-dome" class="px-2.5 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-bold">पूरा आकाश (360°)</button>
+                <button type="button" onclick="setARViewMode('ar')" id="ar-mode-ar" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-[11px] font-bold">AR फोकस</button>
                 <button type="button" onclick="toggleARCamera()" id="ar-cam-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold">📷 कैमरा</button>
                 <button type="button" onclick="enableARSensors()" id="ar-sensor-btn" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">🧭 सेंसर</button>
             </div>
         </header>
 
         <main class="p-3 sm:p-4 max-w-4xl mx-auto w-full space-y-3.5">
+            <!-- स्थान खोज (असीमित शहर / GPS / मैनुअल Lat-Lon) -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-[180px]">
+                    <input type="text" id="ar-city-search" oninput="onARCitySearchInput()" placeholder="कोई भी शहर लिखें (जैसे: इंदौर, नागपुर, लंदन, न्यूयॉर्क)..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-500">
+                    <div id="ar-city-results" class="hidden absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto rounded-xl bg-slate-800 border border-slate-600 shadow-xl z-40"></div>
+                </div>
+                <button type="button" onclick="requestARLocation()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">📍 लाइव GPS</button>
+                <button type="button" onclick="openCustomARCoords()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 shrink-0">अक्षांश/देशांतर</button>
+            </div>
+
             <!-- करवा चौथ / चंद्र दर्शन विशेष कार्ड -->
             <div id="ar-moon-banner" class="rounded-2xl bg-slate-900 border border-sky-500/40 p-3.5 flex flex-wrap items-center justify-between gap-3"></div>
 
             <!-- लाइव स्काई व्यूपोर्ट -->
-            <div class="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-slate-700 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 select-none" id="ar-viewport">
+            <div class="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-700 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 select-none" id="ar-viewport">
                 <video id="ar-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover opacity-80"></video>
                 <canvas id="ar-canvas" class="absolute inset-0 w-full h-full"></canvas>
-                <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-700 text-[11px] font-bold text-sky-300" id="ar-aim-readout">दिशा: पूर्व (90°) • ऊँचाई: +20°</div>
-                <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-700 text-[11px] font-bold text-amber-300" id="ar-target-badge">लक्ष्य: चंद्रमा</div>
+                <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] font-bold text-sky-300" id="ar-aim-readout">360° आकाश दर्शन</div>
+                <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] font-bold text-amber-300" id="ar-target-badge">लक्ष्य: चंद्रमा</div>
+                <a href="https://theskylive.com/planetarium" target="_blank" rel="noopener noreferrer" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-slate-800 border border-slate-600 text-[10px] font-bold text-sky-300">TheSkyLive लाइव टेलीस्कोप चार्ट ↗</a>
             </div>
 
-            <!-- बिना सेंसर / परीक्षण के लिए मैनुअल स्लाइडर + शहर -->
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <!-- बिना सेंसर / परीक्षण के लिए मैनुअल स्लाइडर (AR फोकस मोड में) -->
+            <div id="ar-manual-controls" class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                     <label class="flex justify-between text-slate-300 font-semibold mb-1"><span>दिशा (Azimuth)</span><span id="ar-az-val">90°</span></label>
                     <input type="range" id="ar-az-slider" min="0" max="359" value="90" oninput="onARSliderInput()" class="w-full accent-sky-500">
@@ -567,25 +579,14 @@
                     <label class="flex justify-between text-slate-300 font-semibold mb-1"><span>झुकाव (Altitude)</span><span id="ar-alt-val">20°</span></label>
                     <input type="range" id="ar-alt-slider" min="-20" max="90" value="20" oninput="onARSliderInput()" class="w-full accent-sky-500">
                 </div>
-                <div>
-                    <label class="block text-slate-300 font-semibold mb-1">शहर चुनें</label>
-                    <select id="ar-city-select" onchange="onARCitySelect()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white">
-                        <option value="26.2183,78.1828,ग्वालियर">ग्वालियर</option>
-                        <option value="28.6139,77.2090,दिल्ली">दिल्ली</option>
-                        <option value="19.0760,72.8777,मुंबई">मुंबई</option>
-                        <option value="23.2599,77.4126,भोपाल">भोपाल</option>
-                        <option value="22.7196,75.8577,इंदौर">इंदौर</option>
-                        <option value="26.9124,75.7873,जयपुर">जयपुर</option>
-                        <option value="25.3176,82.9739,वाराणसी">वाराणसी</option>
-                        <option value="22.5726,88.3639,कोलकाता">कोलकाता</option>
-                        <option value="12.9716,77.5946,बेंगलुरु">बेंगलुरु</option>
-                    </select>
-                </div>
             </div>
 
-            <!-- सभी 9 ग्रहों की लाइव क्षितिज सूची -->
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5">
-                <div class="text-xs font-bold text-slate-300 mb-2.5">आकाश में सभी ग्रहों की लाइव स्थिति (किसी भी ग्रह पर टैप करके खोजें)</div>
+            <!-- सभी 9 ग्रहों की लाइव स्थिति -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-bold text-slate-300">आकाश में सभी ग्रहों की लाइव स्थिति (किसी भी ग्रह पर टैप करके तुरंत फोकस करें)</div>
+                    <div class="text-[10px] text-slate-400">नोट: यह वास्तविक खगोलीय गणना है; लाइव टेलीस्कोप वीडियो फ़ीड के लिए ऊपर TheSkyLive लिंक खोलें।</div>
+                </div>
                 <div id="ar-planet-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
         </main>
@@ -601,7 +602,10 @@
                     <div class="text-[11px] text-slate-500">सटीक दिशा व डिग्री संकेतक</div>
                 </div>
             </div>
-            <button type="button" onclick="enableCompassSensor()" id="cmp-sensor-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🧭 सेंसर चालू करें</button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleCompassInvert()" id="cmp-invert-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold">⇄ उलटें</button>
+                <button type="button" onclick="enableCompassSensor()" id="cmp-sensor-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🧭 सेंसर</button>
+            </div>
         </header>
 
         <main class="flex-1 flex flex-col items-center justify-center p-5 max-w-md mx-auto w-full space-y-5">
@@ -11935,8 +11939,42 @@
             return { rise: fmt(rise), set: fmt(set) };
         }
 
-        // ==================== राशिफल व ग्रहफल (IN GENERAL) ====================
+        // ==================== राशिफल व ग्रहफल (IN GENERAL — गहरा गोचर, वेध, नक्षत्र, साढ़े साती) ====================
         let activeRashifalTab = 'rashifal';
+        const NAK_NAMES_HI_27 = ['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वाफाल्गुनी','उत्तराफाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
+        const TARA_NAMES_HI = ['जन्म (सावधान)','संपत् (शुभ)','विपत् (कठिन)','क्षेम (उत्तम)','प्रत्यरि (टकराव)','साधक (सफलता)','वध (अति सावधान)','मित्र (शुभ)','परम मित्र (सर्वोत्तम)'];
+        const GOCHAR_VEDHA = {
+            Sun:     { 3:9, 6:12, 10:4, 11:5 },
+            Moon:    { 1:5, 3:9, 6:12, 7:2, 10:4, 11:8 },
+            Mars:    { 3:12, 6:9, 11:5 },
+            Mercury: { 2:5, 4:3, 6:9, 8:1, 10:7, 11:12 },
+            Jupiter: { 2:12, 5:4, 7:3, 9:10, 11:8 },
+            Venus:   { 1:8, 2:7, 3:1, 4:10, 5:9, 8:5, 9:11, 11:6, 12:3 },
+            Saturn:  { 3:12, 6:9, 11:5 }
+        };
+
+        function checkVedha(sky, pid, targetR) {
+            const pH = ((sky[pid].rashi - targetR + 12) % 12) + 1;
+            const vedhaH = GOCHAR_VEDHA[pid]?.[pH];
+            if (!vedhaH) return false;
+            return Object.keys(sky).some(other => {
+                if (other === pid) return false;
+                if ((pid === 'Sun' && other === 'Saturn') || (pid === 'Saturn' && other === 'Sun')) return false;
+                if ((pid === 'Moon' && other === 'Mercury') || (pid === 'Mercury' && other === 'Moon')) return false;
+                return (((sky[other].rashi - targetR + 12) % 12) + 1) === vedhaH;
+            });
+        }
+
+        function getSadeSatiStatus(satR, moonR) {
+            const diff = ((satR - moonR + 12) % 12) + 1;
+            if (diff === 12) return 'साढ़े साती (प्रथम चरण)';
+            if (diff === 1)  return 'साढ़े साती (मध्य चरण)';
+            if (diff === 2)  return 'साढ़े साती (अंतिम चरण)';
+            if (diff === 4)  return 'शनि ढैय्या (4था भाव)';
+            if (diff === 8)  return 'शनि ढैय्या (8वाँ भाव)';
+            return '';
+        }
+
         function openRashifalView() {
             const inp = document.getElementById('rf-date-input');
             if (inp && !inp.value) inp.value = new Date().toISOString().slice(0, 10);
@@ -11969,14 +12007,21 @@
                 Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], Saturn: [3, 6, 11],
                 Rahu: [3, 6, 11], Ketu: [3, 6, 11]
             };
-            let sc = 58;
+            let sc = 56;
             Object.keys(good).forEach(pid => {
                 const h = ((trPlanets[pid].rashi - moonR + 12) % 12) + 1;
-                if (good[pid].includes(h)) sc += (pid === 'Moon' || pid === 'Jupiter' ? 7 : 4);
-                else if ([8, 12].includes(h) && ['Moon','Saturn','Mars','Rahu'].includes(pid)) sc -= 6;
-                else sc -= 2;
+                const isGood = good[pid].includes(h);
+                if (isGood) {
+                    const hasVedha = checkVedha(trPlanets, pid, moonR);
+                    const wt = (pid === 'Moon' || pid === 'Jupiter' ? 7 : 4);
+                    sc += hasVedha ? Math.round(wt * 0.35) : wt;
+                } else if ([8, 12].includes(h) && ['Moon','Saturn','Mars','Rahu'].includes(pid)) {
+                    sc -= 6;
+                } else {
+                    sc -= 2;
+                }
             });
-            return Math.max(25, Math.min(96, sc));
+            return Math.max(22, Math.min(96, sc));
         }
 
         function getBPHSAspectHouses(pid, fromH) {
@@ -11991,47 +12036,64 @@
             const dateStr = document.getElementById('rf-date-input')?.value || new Date().toISOString().slice(0, 10);
             const dt = new Date(dateStr + 'T12:00:00+05:30');
             const sky = computeLiveAstronomy(dt, 22.0, 78.0).planets;
-            const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
             const rName = r => RASHIS[(r - 1 + 12) % 12].hindi;
+            const moonNak = NAK_NAMES_HI_27[sky.Moon.nakIdx] || '';
 
-            document.getElementById('rf-header-meta').textContent = `तिथि: ${dateStr} • सूर्य: ${rName(sky.Sun.rashi)} • चंद्र: ${rName(sky.Moon.rashi)} • गुरु: ${rName(sky.Jupiter.rashi)} • शनि: ${rName(sky.Saturn.rashi)}`;
-            document.getElementById('rf-sky-brief').textContent = `चंद्र गोचर: ${rName(sky.Moon.rashi)} (${sky.Moon.deg}°)`;
+            document.getElementById('rf-header-meta').textContent = `${dateStr} • चंद्र: ${rName(sky.Moon.rashi)} (${moonNak}) • सूर्य: ${rName(sky.Sun.rashi)} • गुरु: ${rName(sky.Jupiter.rashi)} • शनि: ${rName(sky.Saturn.rashi)}`;
+            document.getElementById('rf-sky-brief').textContent = `चंद्र नक्षत्र: ${moonNak} (${sky.Moon.deg}°)`;
 
             const colors = ['लाल','क्रीम','हरा','सफ़ेद','सुनहरा','हल्का नीला','गुलाबी','गहरा लाल','पीला','नीला','आसमानी','केसरिया'];
-            const houseThemes = [
-                'व्यक्तित्व, आत्मविश्वास व नई शुरुआत', 'धन संचय, वाणी व परिवार', 'साहस, यात्रा व संवाद',
-                'घर-परिवार, वाहन व मानसिक शांति', 'शिक्षा, संतान व प्रेम संबंध', 'कामकाज, प्रतिस्पर्धा व स्वास्थ्य',
-                'दांपत्य, साझेदारी व जनसंपर्क', 'सावधानी, शोध व अचानक बदलाव', 'भाग्य, गुरुजन व लंबी यात्रा',
-                'करियर, पद-प्रतिष्ठा व वरिष्ठों का सहयोग', 'आय, मित्रता व इच्छा-पूर्ति', 'खर्च, विदेश कार्य व विश्राम'
+            const houseAreas = [
+                { w: 'आत्मविश्वास से नए काम की शुरुआत करें', m: 'व्यक्तिगत ज़रूरतों पर संतुलित खर्च', h: 'ऊर्जा अच्छी रहेगी' },
+                { w: 'वाणी व संपर्क से कार्य बनेंगे', m: 'रुका हुआ धन मिल सकता है', h: 'खानपान व गले का ध्यान रखें' },
+                { w: 'यात्रा व संवाद से लाभ', m: 'छोटे निवेश सोच-समझकर करें', h: 'कंधे/थकान से बचें' },
+                { w: 'घर से जुड़े काम पूर्ण होंगे', m: 'वाहन/संपत्ति खर्च संभव', h: 'मानसिक शांति बनाए रखें' },
+                { w: 'रचनात्मक व शिक्षा कार्यों में सफलता', m: 'बड़े जोखिम वाले निवेश टालें', h: 'पेट व नींद का ध्यान' },
+                { w: 'प्रतियोगिता व नौकरी में बढ़त', m: 'उधार लेन-देन में स्पष्टता रखें', h: 'दिनचर्या नियमित रखें' },
+                { w: 'साझेदारी व जनसंपर्क अनुकूल', m: 'संयुक्त निर्णय से लाभ', h: 'सामान्य व स्थिर' },
+                { w: 'काम में धैर्य व दोहरी जाँच रखें', m: 'अचानक खर्च की संभावना', h: 'थकान व तनाव से बचें' },
+                { w: 'वरिष्ठों व भाग्य का सहयोग', m: 'दीर्घकालीन निवेश शुभ', h: 'ताज़गी व उत्साह' },
+                { w: 'पद-प्रतिष्ठा व करियर में प्रगति', m: 'आय के नए अवसर बनेंगे', h: 'घुटने/थकान पर ध्यान' },
+                { w: 'लक्ष्य पूर्ति व मित्रों से सहायता', m: 'आर्थिक लाभ के प्रबल योग', h: 'अच्छा व सक्रिय' },
+                { w: 'बाहरी/ऑनलाइन कार्यों में गति', m: 'अनियंत्रित खर्च पर लगाम लगाएं', h: 'नींद पूरी लें' }
             ];
 
-            // 1. 12 Rashifal cards
             const rfHtml = RASHIS.map((r, idx) => {
                 const rNum = idx + 1;
                 const sc = computeTransitScoreFromMoon(sky, rNum);
                 const moonH = ((sky.Moon.rashi - rNum + 12) % 12) + 1;
                 const jupH = ((sky.Jupiter.rashi - rNum + 12) % 12) + 1;
                 const satH = ((sky.Saturn.rashi - rNum + 12) % 12) + 1;
+                const sade = getSadeSatiStatus(sky.Saturn.rashi, rNum);
+                const vedhaMoon = checkVedha(sky, 'Moon', rNum);
+                const ha = houseAreas[moonH - 1];
                 const badgeCls = sc >= 72 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : sc >= 52 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200';
                 const badgeTxt = sc >= 72 ? `शुभ • ${sc}%` : sc >= 52 ? `सामान्य • ${sc}%` : `सावधानी • ${sc}%`;
                 const luckyNum = ((rNum + dt.getDate() + sky.Moon.rashi) % 9) + 1;
-                const note = moonH === 8 ? 'आज जल्दबाज़ी और बड़े जोखिम से बचें; शांतिपूर्वक दिनचर्या निभाएं।' : moonH === 12 ? 'अनावश्यक खर्च पर नियंत्रण रखें और नींद/विश्राम पर ध्यान दें।' : `आज चंद्रमा आपके ${moonH}वें भाव में होने से <b>${houseThemes[moonH-1]}</b> पर विशेष ध्यान रहेगा। गुरु (${jupH}वाँ भाव) व शनि (${satH}वाँ भाव) ${sc >= 65 ? 'सकारात्मक गति दे रहे हैं।' : 'धैर्य व योजनाबद्ध प्रयास की माँग कर रहे हैं।'}`;
-                return `<div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2">
-                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                return `<div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                         <div class="font-extrabold text-sm sm:text-base text-slate-900">${r.hindi} <span class="text-xs font-medium text-slate-400">(${r.enName})</span></div>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeTxt}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${sade ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">${sade}</span>` : ''}
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeTxt}</span>
+                        </div>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${note}</p>
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] sm:text-xs text-slate-700">
+                        <div><b>करियर:</b> ${ha.w}</div>
+                        <div><b>धन:</b> ${ha.m}</div>
+                        <div><b>स्वास्थ्य:</b> ${ha.h}</div>
+                    </div>
+                    <div class="text-[11px] text-slate-600">
+                        गोचर चंद्र <b>${moonH}वाँ</b> (${vedhaMoon ? 'वेध प्रभाव सक्रिय' : 'स्पष्ट'}), गुरु <b>${jupH}वाँ</b>, शनि <b>${satH}वाँ</b>।
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
                         <span>शुभ रंग: <b class="text-slate-800">${colors[idx]}</b></span>
                         <span>शुभ अंक: <b class="text-slate-800">${luckyNum}</b></span>
-                        <span>प्रमुख भाव: <b class="text-slate-800">${moonH}वाँ</b></span>
                     </div>
                 </div>`;
             }).join('');
             document.getElementById('rf-panel-rashifal').innerHTML = rfHtml;
 
-            // 2. Grahaphal (In General — planet-on-planet impact across the sky)
             const gpThemes = {
                 Sun: 'नेतृत्व, सरकार, आत्मबल व पिता', Moon: 'मन, भावनाएं, जनता व जल', Mars: 'ऊर्जा, भूमि, साहस व क्रोध',
                 Mercury: 'व्यापार, संचार, शेयर बाज़ार व बुद्धि', Jupiter: 'ज्ञान, धर्म, कानून व अर्थव्यवस्था',
@@ -12060,23 +12122,23 @@
                 const statusBadge = info.combust ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">अस्त</span>' : info.retro ? '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">वक्री</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">मार्गी</span>';
                 const affectedSigns = [info.rashi, ((info.rashi + 5) % 12) + 1].map(rName).join(', ');
                 const summary = impacts.length === 0
-                    ? `आज <b>${p.hindi}</b> पर किसी अन्य ग्रह का सीधा युति या दृष्टि दबाव नहीं है; इसलिए यह ${gpThemes[p.id]} से जुड़े सामान्य फल देगा।`
+                    ? `आज <b>${p.hindi}</b> (${NAK_NAMES_HI_27[info.nakIdx]}) पर किसी अन्य ग्रह का सीधा युति या दृष्टि दबाव नहीं है; अतः ${gpThemes[p.id]} में संतुलित परिणाम रहेंगे।`
                     : totalStress > totalHelp
-                        ? `आज <b>${p.hindi}</b> पर क्रूर/कठोर ग्रहों का अधिक असर है—इससे <b>${gpThemes[p.id]}</b> के मामलों में सामान्य से अधिक सावधानी व संयम की ज़रूरत रहेगी।`
-                        : `आज <b>${p.hindi}</b> को शुभ ग्रहों का समर्थन अधिक है—इससे <b>${gpThemes[p.id]}</b> से जुड़े कार्यों में सकारात्मक गति मिल सकती है।`;
+                        ? `आज <b>${p.hindi}</b> (${NAK_NAMES_HI_27[info.nakIdx]}) पर क्रूर ग्रहों का प्रभाव अधिक है—<b>${gpThemes[p.id]}</b> के मामलों में सावधानी व संयम आवश्यक है।`
+                        : `आज <b>${p.hindi}</b> (${NAK_NAMES_HI_27[info.nakIdx]}) को शुभ ग्रहों का समर्थन है—<b>${gpThemes[p.id]}</b> से जुड़े कार्यों में सकारात्मक गति मिलेगी।`;
                 return `<div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                         <div class="font-extrabold text-sm sm:text-base text-slate-900">${p.hindi} <span class="text-xs font-semibold text-orange-700">• ${rName(info.rashi)} (${info.deg}°)</span> ${statusBadge}</div>
                         <div class="text-[11px] font-semibold text-slate-500">मुख्य प्रभावित राशियाँ: <b class="text-slate-800">${affectedSigns}</b></div>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${summary}</p>
-                    <div class="flex flex-wrap gap-1.5">${impacts.length ? impacts.join('') : '<span class="text-[11px] text-slate-400">कोई सीधा ग्रह-प्रभाव नहीं (स्वतंत्र गोचर)</span>'}</div>
+                    <div class="flex flex-wrap gap-1.5">${impacts.length ? impacts.join('') : '<span class="text-[11px] text-slate-400">कोई सीधा ग्रह-प्रभाव नहीं</span>'}</div>
                 </div>`;
             }).join('');
             document.getElementById('rf-panel-grahaphal').innerHTML = gpCards;
         }
 
-        // ==================== व्यक्तिगत वर्तमान फल (Sidebar -> अन्य -> वर्तमान फल) ====================
+        // ==================== व्यक्तिगत वर्तमान फल (गहरा: दशा + ताराबल + चलित + अष्टकवर्ग + वेध + गोचर) ====================
         function renderVartamanPhalView() {
             const box = document.getElementById('vartaman-phal-content');
             if (!box || !currentChart || !currentChart.rashis?.[1]) return;
@@ -12093,17 +12155,24 @@
                 (currentChart.planets[h] || []).forEach(p => { pHouse[p.id] = h; pRashi[p.id] = r; });
             }
             const moonR = pRashi.Moon || lagR;
+            const birthMoonNak = Math.floor((((lons.Moon || 0) % 360) + 360) % 360 / (360 / 27)) % 27;
             const [yy, mm, dd] = (currentChart.dob || '2000-01-01').split('-').map(Number);
             const [hh, min] = (currentChart.tob || '12:00').split(':').map(Number);
             const birthMs = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, min || 0).getTime();
 
             const vim5 = get5LevelVimshottariAtMs(targetDt.getTime(), birthMs, lons.Moon || 0);
             const sys = typeof collectAllSystemsContext === 'function' ? collectAllSystemsContext() : null;
+            const avSav = (typeof computeFullAshtakavargaForLife === 'function' ? computeFullAshtakavargaForLife(lons)?.sav : null) || Array(12).fill(28);
             const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
             const rName = r => RASHIS[(r - 1 + 12) % 12].hindi;
             const sky = computeLiveAstronomy(targetDt, currentChart.lat || 22, currentChart.lon || 78).planets;
 
-            // Combine Natal Dignity + Today Transit from Lagna & Moon + Current Dasha
+            // Tarabala
+            const taraIdx = ((sky.Moon.nakIdx - birthMoonNak + 27) % 27) % 9;
+            const taraName = TARA_NAMES_HI[taraIdx];
+            const taraGood = [1, 3, 5, 7, 8].includes(taraIdx);
+            const sade = getSadeSatiStatus(sky.Saturn.rashi, moonR);
+
             const EXALT = { Sun:1, Moon:2, Mars:10, Mercury:6, Jupiter:4, Venus:12, Saturn:7, Rahu:2, Ketu:8 };
             const DEBIL = { Sun:7, Moon:8, Mars:4, Mercury:12, Jupiter:10, Venus:6, Saturn:1, Rahu:8, Ketu:2 };
             const OWN   = { Sun:[5], Moon:[4], Mars:[1,8], Mercury:[3,6], Jupiter:[9,12], Venus:[2,7], Saturn:[10,11], Rahu:[11], Ketu:[8] };
@@ -12112,7 +12181,10 @@
             let baseScore = computeTransitScoreFromMoon(sky, moonR);
             if ([1, 4, 5, 7, 9, 10, 11].includes(pHouse[vim5.md])) baseScore += 5;
             if ([6, 8, 12].includes(pHouse[vim5.ad])) baseScore -= 5;
+            if (taraGood) baseScore += 5; else baseScore -= 4;
             const mdTrH = ((sky[vim5.md].rashi - lagR + 12) % 12) + 1;
+            const mdSav = avSav[mdTrH - 1] || 28;
+            if (mdSav >= 30) baseScore += 4; else if (mdSav <= 23) baseScore -= 4;
             const finalScore = Math.max(20, Math.min(98, baseScore));
             const verdictTitle = finalScore >= 72 ? 'आज का दिन प्रबल और अनुकूल है' : finalScore >= 52 ? 'आज का दिन संतुलित व मिश्रित फलदायी है' : 'आज संयम और धैर्य रखने का दिन है';
             const verdictCls = finalScore >= 72 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : finalScore >= 52 ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-900';
@@ -12122,13 +12194,17 @@
                 const trR = sky[p.id].rashi;
                 const trLagH = ((trR - lagR + 12) % 12) + 1;
                 const trMoonH = ((trR - moonR + 12) % 12) + 1;
+                const savPts = avSav[trLagH - 1] || 28;
                 const nD = natalDig(p.id, nR);
-                const trGood = [1, 2, 3, 5, 6, 7, 9, 10, 11].includes(trMoonH) && ![8, 12].includes(trLagH);
+                const vedha = checkVedha(sky, p.id, moonR);
+                const chalitH = sys?.chalitHouses?.[p.id] || nH;
+                const trGood = [1, 2, 3, 5, 6, 7, 9, 10, 11].includes(trMoonH) && ![8, 12].includes(trLagH) && !vedha;
                 return `<tr class="border-b border-slate-100">
                     <td class="py-2 px-2 font-bold text-slate-900">${p.hindi}</td>
-                    <td class="py-2 px-2 text-slate-700">${nH}वाँ • ${rName(nR)} (${nD})</td>
+                    <td class="py-2 px-2 text-slate-700">${nH}वाँ${chalitH !== nH ? ` (चलित ${chalitH})` : ''} • ${rName(nR)} (${nD})</td>
                     <td class="py-2 px-2 text-slate-700">${rName(trR)} (${sky[p.id].deg}°)</td>
-                    <td class="py-2 px-2 text-slate-700">लग्न से ${trLagH}वाँ / चंद्र से ${trMoonH}वाँ</td>
+                    <td class="py-2 px-2 text-slate-700">लग्न ${trLagH} / चंद्र ${trMoonH} ${vedha ? '<span class="text-rose-600 font-bold">(वेध)</span>' : ''}</td>
+                    <td class="py-2 px-2 text-center font-bold ${savPts >= 30 ? 'text-emerald-700' : savPts <= 23 ? 'text-rose-700' : 'text-slate-700'}">${savPts}</td>
                     <td class="py-2 px-2 font-bold ${trGood ? 'text-emerald-700' : 'text-rose-700'}">${trGood ? 'सहायक' : 'सावधानी'}</td>
                 </tr>`;
             }).join('');
@@ -12142,6 +12218,7 @@
                     <div>
                         <div class="text-xs font-bold opacity-80">${currentChart.clientName || 'जातक'} • ${rName(lagR)} लग्न • ${rName(moonR)} चंद्र • ${dateStr}</div>
                         <div class="text-base sm:text-lg font-extrabold mt-0.5">${verdictTitle}</div>
+                        <div class="text-[11px] font-bold mt-1">ताराबल: ${taraName}${sade ? ` • ${sade}` : ''}</div>
                     </div>
                     <div class="text-3xl font-black tabular-nums">${finalScore}%</div>
                 </div>
@@ -12160,14 +12237,14 @@
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
                         <div class="text-[11px] font-bold text-slate-500 mb-1">जैमिनी चर दशा</div>
                         <div class="font-extrabold text-slate-900">${charaTxt}</div>
-                        <div class="text-slate-600 mt-0.5">महादशानाथ गोचर: लग्न से ${mdTrH}वाँ भाव</div>
+                        <div class="text-slate-600 mt-0.5">महादशानाथ गोचर: लग्न से ${mdTrH}वाँ (SAV: ${mdSav})</div>
                     </div>
                 </div>
 
                 <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <div class="font-extrabold text-sm text-slate-900">समग्र व्यक्तिगत निष्कर्ष</div>
                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        आपकी <b>${rName(lagR)} लग्न</b> कुंडली में वर्तमान महादशा स्वामी <b>${pName(vim5.md)}</b> जन्म के समय <b>${pHouse[vim5.md]}वें भाव (${rName(pRashi[vim5.md])}, ${natalDig(vim5.md, pRashi[vim5.md])})</b> में है और आज गोचर में लग्न से <b>${mdTrH}वें भाव</b> में चल रहा है। चंद्र राशि (${rName(moonR)}) से आज चंद्रमा का गोचर <b>${moonTrH}वें भाव</b> में है। ${finalScore >= 70 ? 'महत्वपूर्ण निर्णय, संवाद व नए कार्य आगे बढ़ाने के लिए समय अनुकूल है।' : finalScore >= 52 ? 'नियमित कार्यों में स्थिर प्रगति मिलेगी; बड़े आर्थिक या भावनात्मक निर्णय सोच-समझकर लें।' : 'आज जल्दबाज़ी, विवाद और अनावश्यक खर्च से बचें; धैर्यपूर्वक दिन बिताएं।'}
+                        आपकी <b>${rName(lagR)} लग्न</b> कुंडली में वर्तमान महादशा स्वामी <b>${pName(vim5.md)}</b> जन्म के समय <b>${pHouse[vim5.md]}वें भाव (${rName(pRashi[vim5.md])}, ${natalDig(vim5.md, pRashi[vim5.md])})</b> में है और आज गोचर में लग्न से <b>${mdTrH}वें भाव</b> में चल रहा है (अष्टकवर्ग SAV: <b>${mdSav} बिंदु</b>)। चंद्र राशि से आज चंद्रमा <b>${moonTrH}वें भाव</b> में <b>${NAK_NAMES_HI_27[sky.Moon.nakIdx]}</b> नक्षत्र पर है (ताराबल: <b>${taraName}</b>)। ${finalScore >= 70 ? 'महत्वपूर्ण निर्णय, संवाद व नए कार्य आगे बढ़ाने के लिए दिन अत्यंत अनुकूल है।' : finalScore >= 52 ? 'नियमित कार्यों में स्थिर प्रगति मिलेगी; बड़े आर्थिक या भावनात्मक निर्णय सोच-समझकर लें।' : 'आज जल्दबाज़ी, विवाद और अनावश्यक खर्च से बचें; धैर्यपूर्वक दिन बिताएं।'}
                     </p>
                 </div>
 
@@ -12176,9 +12253,10 @@
                         <thead class="bg-slate-100 text-slate-700">
                             <tr>
                                 <th class="py-2 px-2">ग्रह</th>
-                                <th class="py-2 px-2">जन्म कुंडली में</th>
+                                <th class="py-2 px-2">जन्म कुंडली</th>
                                 <th class="py-2 px-2">आज का गोचर</th>
-                                <th class="py-2 px-2">लग्न / चंद्र से भाव</th>
+                                <th class="py-2 px-2">लग्न / चंद्र भाव</th>
+                                <th class="py-2 px-2 text-center">SAV</th>
                                 <th class="py-2 px-2">असर</th>
                             </tr>
                         </thead>
@@ -12188,14 +12266,40 @@
             `;
         }
 
-        // ==================== AR SKY VIEW (लाइव ग्रह खोजक व करवा चौथ चंद्र दर्शन) ====================
-        let arState = { lat: 26.2183, lon: 78.1828, city: 'ग्वालियर', az: 90, alt: 20, target: 'Moon', sensorOn: false, stream: null, timer: null };
+        // ==================== AR SKY VIEW (360° स्काई डोम + AR फोकस + असीमित शहर खोज + वास्तविक चंद्र कला) ====================
+        let arState = { lat: 26.2183, lon: 78.1828, city: 'ग्वालियर', az: 90, alt: 45, target: 'Moon', mode: 'dome', sensorOn: false, stream: null, timer: null };
+
         function openARSkyView() {
             showView('ar-sky');
-            updateARSkyFrame();
+            // Auto-aim straight at Moon so it is IMMEDIATELY visible on open!
+            const sky = computeLiveAstronomy(new Date(), arState.lat, arState.lon).planets;
+            arState.az = Math.round(sky.Moon.az);
+            arState.alt = Math.max(-20, Math.min(90, Math.round(sky.Moon.alt)));
+            const sAz = document.getElementById('ar-az-slider'), sAlt = document.getElementById('ar-alt-slider');
+            if (sAz) sAz.value = arState.az;
+            if (sAlt) sAlt.value = arState.alt;
+            setARViewMode('dome');
             if (arState.timer) clearInterval(arState.timer);
             arState.timer = setInterval(updateARSkyFrame, 15000);
         }
+
+        function setARViewMode(mode) {
+            arState.mode = mode;
+            const bDome = document.getElementById('ar-mode-dome');
+            const bAR = document.getElementById('ar-mode-ar');
+            const mCtrl = document.getElementById('ar-manual-controls');
+            if (mode === 'dome') {
+                if (bDome) bDome.className = 'px-2.5 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-bold';
+                if (bAR) bAR.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-[11px] font-bold';
+                if (mCtrl) mCtrl.classList.add('hidden');
+            } else {
+                if (bAR) bAR.className = 'px-2.5 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-bold';
+                if (bDome) bDome.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-[11px] font-bold';
+                if (mCtrl) mCtrl.classList.remove('hidden');
+            }
+            updateARSkyFrame();
+        }
+
         function closeARSkyView() {
             if (arState.timer) { clearInterval(arState.timer); arState.timer = null; }
             if (arState.stream) { arState.stream.getTracks().forEach(t => t.stop()); arState.stream = null; }
@@ -12203,20 +12307,48 @@
             if (v) v.classList.add('hidden');
             showView('home');
         }
-        function onARCitySelect() {
-            const val = document.getElementById('ar-city-select').value.split(',');
-            arState.lat = parseFloat(val[0]); arState.lon = parseFloat(val[1]); arState.city = val[2] || '';
-            document.getElementById('ar-loc-label').textContent = `स्थान: ${arState.city} (${arState.lat.toFixed(2)}°N, ${arState.lon.toFixed(2)}°E)`;
+
+        function onARCitySearchInput() {
+            const q = (document.getElementById('ar-city-search')?.value || '').trim().toLowerCase();
+            const resBox = document.getElementById('ar-city-results');
+            if (!resBox) return;
+            if (!q) { resBox.classList.add('hidden'); return; }
+            const allCities = Object.entries(typeof INDIAN_CITIES_PRESET !== 'undefined' ? INDIAN_CITIES_PRESET : {});
+            const matches = allCities.filter(([k, v]) => k.includes(q) || (v.name || '').toLowerCase().includes(q)).slice(0, 12);
+            if (!matches.length) {
+                resBox.innerHTML = `<div class="p-2.5 text-[11px] text-slate-400">शहर सूची में नहीं मिला — '📍 लाइव GPS' या 'अक्षांश/देशांतर' का उपयोग करें।</div>`;
+            } else {
+                resBox.innerHTML = matches.map(([k, v]) =>
+                    `<button type="button" onclick="pickARCity('${v.name.replace(/'/g,"\'")}', ${v.lat}, ${v.lon})" class="w-full text-left px-3 py-2 text-xs text-white hover:bg-sky-700 border-b border-slate-700 last:border-0">${v.name} <span class="text-[10px] text-slate-300">(${v.lat.toFixed(2)}°, ${v.lon.toFixed(2)}°)</span></button>`
+                ).join('');
+            }
+            resBox.classList.remove('hidden');
+        }
+
+        function pickARCity(name, lat, lon) {
+            arState.lat = Number(lat); arState.lon = Number(lon); arState.city = name;
+            document.getElementById('ar-city-search').value = name;
+            document.getElementById('ar-city-results').classList.add('hidden');
+            document.getElementById('ar-loc-label').textContent = `स्थान: ${name} (${arState.lat.toFixed(2)}°N, ${arState.lon.toFixed(2)}°E)`;
             updateARSkyFrame();
         }
+
+        function openCustomARCoords() {
+            const raw = prompt('अक्षांश और देशांतर दर्ज करें (कॉमा से अलग), जैसे: 26.21, 78.18', `${arState.lat.toFixed(2)}, ${arState.lon.toFixed(2)}`);
+            if (!raw) return;
+            const parts = raw.split(',').map(s => parseFloat(s.trim()));
+            if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                pickARCity('कस्टम स्थान', parts[0], parts[1]);
+            }
+        }
+
         function requestARLocation() {
             if (!navigator.geolocation) return alert('आपके ब्राउज़र में GPS उपलब्ध नहीं है।');
             navigator.geolocation.getCurrentPosition(pos => {
-                arState.lat = pos.coords.latitude; arState.lon = pos.coords.longitude; arState.city = 'लाइव GPS';
-                document.getElementById('ar-loc-label').textContent = `स्थान: लाइव GPS (${arState.lat.toFixed(2)}°N, ${arState.lon.toFixed(2)}°E)`;
-                updateARSkyFrame();
-            }, () => alert('लोकेशन अनुमति नहीं मिली—कृपया नीचे से शहर चुनें।'));
+                pickARCity('लाइव GPS', pos.coords.latitude, pos.coords.longitude);
+            }, () => alert('लोकेशन अनुमति नहीं मिली—कृपया शहर लिखकर खोजें या अक्षांश/देशांतर डालें।'));
         }
+
         async function toggleARCamera() {
             const v = document.getElementById('ar-video');
             const btn = document.getElementById('ar-cam-btn');
@@ -12230,137 +12362,182 @@
                 v.srcObject = arState.stream;
                 v.classList.remove('hidden');
                 btn.textContent = 'कैमरा बंद';
+                setARViewMode('ar');
             } catch (e) {
                 alert('कैमरा एक्सेस नहीं मिला—स्काई-डोम व्यू सक्रिय रहेगा।');
             }
         }
+
         function enableARSensors() {
+            const handler = ev => {
+                let h = null;
+                if (typeof ev.webkitCompassHeading === 'number') h = ev.webkitCompassHeading;
+                else if (typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+                if (h !== null) arState.az = Math.round((h + 360) % 360);
+                if (typeof ev.beta === 'number') arState.alt = Math.max(-20, Math.min(90, Math.round(ev.beta - 90)));
+                const sAz = document.getElementById('ar-az-slider'), sAlt = document.getElementById('ar-alt-slider');
+                if (sAz) sAz.value = arState.az;
+                if (sAlt) sAlt.value = arState.alt;
+                updateARSkyFrame();
+            };
             const start = () => {
                 if (arState.sensorOn) return;
                 arState.sensorOn = true;
                 document.getElementById('ar-sensor-btn').textContent = '🧭 सेंसर लाइव ✓';
-                window.addEventListener('deviceorientation', ev => {
-                    if (typeof ev.alpha === 'number') {
-                        arState.az = Math.round(((ev.webkitCompassHeading !== undefined ? ev.webkitCompassHeading : (360 - ev.alpha)) + 360) % 360);
-                    }
-                    if (typeof ev.beta === 'number') {
-                        arState.alt = Math.max(-20, Math.min(90, Math.round(ev.beta - 90)));
-                    }
-                    const sAz = document.getElementById('ar-az-slider'), sAlt = document.getElementById('ar-alt-slider');
-                    if (sAz) sAz.value = arState.az;
-                    if (sAlt) sAlt.value = arState.alt;
-                    updateARSkyFrame();
-                }, true);
+                setARViewMode('ar');
+                if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', handler, true);
+                else window.addEventListener('deviceorientation', handler, true);
             };
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
                 DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') start(); }).catch(() => {});
             } else { start(); }
         }
+
         function onARSliderInput() {
             arState.az = Number(document.getElementById('ar-az-slider').value);
             arState.alt = Number(document.getElementById('ar-alt-slider').value);
             updateARSkyFrame();
         }
+
         function selectARTarget(pid) {
             arState.target = pid;
+            const sky = computeLiveAstronomy(new Date(), arState.lat, arState.lon).planets;
+            if (sky[pid]) {
+                arState.az = Math.round(sky[pid].az);
+                arState.alt = Math.max(-20, Math.min(90, Math.round(sky[pid].alt)));
+                const sAz = document.getElementById('ar-az-slider'), sAlt = document.getElementById('ar-alt-slider');
+                if (sAz) sAz.value = arState.az;
+                if (sAlt) sAlt.value = arState.alt;
+            }
             updateARSkyFrame();
         }
+
         function updateARSkyFrame() {
             const viewEl = document.getElementById('view-ar-sky');
             if (!viewEl || viewEl.classList.contains('hidden')) return;
             const now = new Date();
             const sky = computeLiveAstronomy(now, arState.lat, arState.lon).planets;
             const moon = sky.Moon;
+            const sun = sky.Sun;
             const rs = findNextRiseSet('Moon', now, arState.lat, arState.lon);
             const isUp = moon.alt >= 0;
 
+            // Exact Moon illumination from Sun-Moon elongation
+            const elongDeg = ((moon.tropLon - sun.tropLon) + 360) % 360;
+            const illumPct = Math.round((1 - Math.cos(elongDeg * Math.PI / 180)) * 50);
+
             document.getElementById('ar-az-val').textContent = `${arState.az}°`;
             document.getElementById('ar-alt-val').textContent = `${arState.alt}°`;
-            document.getElementById('ar-aim-readout').textContent = `दिशा: ${degToDirHi(arState.az)} (${arState.az}°) • ऊँचाई: ${arState.alt >= 0 ? '+' : ''}${arState.alt}°`;
+            document.getElementById('ar-aim-readout').textContent = arState.mode === 'dome' ? 'पूरा आकाश (360° डोम — ऊपर/नीचे सभी ग्रह)' : `दिशा: ${degToDirHi(arState.az)} (${arState.az}°) • ऊँचाई: ${arState.alt >= 0 ? '+' : ''}${arState.alt}°`;
             const targetHi = PLANETS.find(p => p.id === arState.target)?.hindi || arState.target;
             document.getElementById('ar-target-badge').textContent = `लक्ष्य: ${targetHi}`;
 
             document.getElementById('ar-moon-banner').innerHTML = `
                 <div>
-                    <div class="text-xs font-bold ${isUp ? 'text-emerald-400' : 'text-amber-300'}">${isUp ? '● चंद्रमा अभी क्षितिज के ऊपर (उगा हुआ) है' : '○ चंद्रमा अभी क्षितिज के नीचे (अभी नहीं उगा) है'}</div>
+                    <div class="text-xs font-bold ${isUp ? 'text-emerald-400' : 'text-amber-300'}">${isUp ? '● चंद्रमा अभी क्षितिज के ऊपर (उगा हुआ) है' : '○ चंद्रमा अभी क्षितिज के नीचे (अभी नहीं उगा) है'} • चमक: ${illumPct}%</div>
                     <div class="text-sm font-extrabold text-white mt-0.5">दिशा: ${degToDirHi(moon.az)} (${moon.az}°) • ऊँचाई: ${moon.alt >= 0 ? '+' : ''}${moon.alt}°</div>
                     <div class="text-[11px] text-slate-400 mt-0.5">अगला चंद्रोदय: <b class="text-slate-200">${rs.rise}</b> • अगला चंद्रास्त: <b class="text-slate-200">${rs.set}</b></div>
                 </div>
                 <button type="button" onclick="selectARTarget('Moon')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">चंद्रमा पर फोकस</button>
             `;
 
-            // Draw sky canvas
             const cv = document.getElementById('ar-canvas');
             const vp = document.getElementById('ar-viewport');
             cv.width = vp.clientWidth || 360;
-            cv.height = vp.clientHeight || 360;
+            cv.height = vp.clientHeight || 380;
             const ctx = cv.getContext('2d');
             ctx.clearRect(0, 0, cv.width, cv.height);
+            const pColors = { Sun:'#fbbf24', Moon:'#f1f5f9', Mars:'#f87171', Mercury:'#34d399', Jupiter:'#fcd34d', Venus:'#f472b6', Saturn:'#cbd5e1', Rahu:'#a78bfa', Ketu:'#fb923c' };
 
-            const fovAz = 110, fovAlt = 80;
-            // Horizon line
-            const hy = cv.height / 2 + (arState.alt / (fovAlt / 2)) * (cv.height / 2);
-            ctx.strokeStyle = 'rgba(56,189,248,0.45)';
-            ctx.setLineDash([6, 6]);
-            ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(cv.width, hy); ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.fillStyle = 'rgba(186,230,253,0.7)';
-            ctx.font = 'bold 11px sans-serif';
-            ctx.fillText('क्षितिज (0°)', 10, Math.min(cv.height - 8, Math.max(18, hy - 6)));
+            if (arState.mode === 'dome') {
+                // Full 360° Polar Sky Dome — EVERY planet above horizon is ALWAYS clearly visible!
+                const cx = cv.width / 2, cy = cv.height / 2;
+                const R = Math.min(cv.width, cv.height) * 0.42;
+                [1, 0.66, 0.33].forEach((f, idx) => {
+                    ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
+                    ctx.strokeStyle = idx === 0 ? 'rgba(56,189,248,0.65)' : 'rgba(148,163,184,0.22)';
+                    ctx.lineWidth = idx === 0 ? 2 : 1; ctx.stroke();
+                });
+                ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('उत्तर (N)', cx, cy - R - 8);
+                ctx.fillText('दक्षिण (S)', cx, cy + R + 16);
+                ctx.fillText('पूर्व (E)', cx + R + 24, cy + 4);
+                ctx.fillText('पश्चिम (W)', cx - R - 28, cy + 4);
+                ctx.fillText('शीर्ष (90°)', cx, cy + 4);
+                ctx.textAlign = 'left';
 
-            // Center crosshair
-            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-            ctx.beginPath();
-            ctx.arc(cv.width / 2, cv.height / 2, 18, 0, Math.PI * 2);
-            ctx.stroke();
-
-            const pColors = { Sun:'#fbbf24', Moon:'#e2e8f0', Mars:'#f87171', Mercury:'#34d399', Jupiter:'#fcd34d', Venus:'#f472b6', Saturn:'#cbd5e1', Rahu:'#a78bfa', Ketu:'#fb923c' };
-            PLANETS.forEach(p => {
-                const pl = sky[p.id];
-                let dAz = pl.az - arState.az;
-                if (dAz > 180) dAz -= 360;
-                if (dAz < -180) dAz += 360;
-                const dAlt = pl.alt - arState.alt;
-                const x = cv.width / 2 + (dAz / (fovAz / 2)) * (cv.width / 2);
-                const y = cv.height / 2 - (dAlt / (fovAlt / 2)) * (cv.height / 2);
-                const isTgt = p.id === arState.target;
-                if (x >= -20 && x <= cv.width + 20 && y >= -20 && y <= cv.height + 20) {
-                    ctx.beginPath();
-                    ctx.arc(x, y, isTgt ? 14 : (p.id === 'Moon' || p.id === 'Sun' ? 11 : 7), 0, Math.PI * 2);
-                    ctx.fillStyle = pColors[p.id] || '#fff';
-                    ctx.fill();
+                PLANETS.forEach(p => {
+                    if (p.id === 'Rahu' || p.id === 'Ketu') return;
+                    const pl = sky[p.id];
+                    const isAbove = pl.alt >= 0;
+                    const rad = isAbove ? R * ((90 - pl.alt) / 90) : R * 1.07;
+                    const th = (pl.az - 90) * Math.PI / 180;
+                    const x = cx + Math.cos(th) * rad;
+                    const y = cy + Math.sin(th) * rad;
+                    const isTgt = p.id === arState.target;
+                    ctx.globalAlpha = isAbove ? 1 : 0.45;
+                    ctx.beginPath(); ctx.arc(x, y, isTgt ? 12 : (p.id === 'Moon' || p.id === 'Sun' ? 10 : 7), 0, Math.PI * 2);
+                    ctx.fillStyle = pColors[p.id]; ctx.fill();
                     if (isTgt) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke(); }
-                    ctx.fillStyle = '#fff';
-                    ctx.font = isTgt ? 'bold 13px sans-serif' : 'bold 11px sans-serif';
-                    ctx.fillText(`${p.hindi} (${pl.alt >= 0 ? '+' : ''}${pl.alt}°)`, x + 14, y + 4);
-                } else if (isTgt) {
-                    // Direction arrow hint on viewport edge
-                    const ang = Math.atan2(-dAlt, dAz);
-                    const ax = cv.width / 2 + Math.cos(ang) * (cv.width * 0.38);
-                    const ay = cv.height / 2 + Math.sin(ang) * (cv.height * 0.38);
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.font = 'bold 13px sans-serif';
-                    ctx.fillText(`➤ ${p.hindi}: ${degToDirHi(pl.az)}`, Math.max(10, Math.min(cv.width - 130, ax - 40)), Math.max(24, Math.min(cv.height - 14, ay)));
-                }
-            });
+                    ctx.fillStyle = '#fff'; ctx.font = isTgt ? 'bold 12px sans-serif' : 'bold 10px sans-serif';
+                    ctx.fillText(`${p.hindi} ${pl.alt >= 0 ? '+' : ''}${pl.alt}°`, x + 13, y + 4);
+                    ctx.globalAlpha = 1;
+                });
+            } else {
+                // AR Horizon Focus Mode
+                const fovAz = 120, fovAlt = 90;
+                const hy = cv.height / 2 + (arState.alt / (fovAlt / 2)) * (cv.height / 2);
+                ctx.strokeStyle = 'rgba(56,189,248,0.55)';
+                ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(cv.width, hy); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(186,230,253,0.85)'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('क्षितिज (0°)', 10, Math.min(cv.height - 8, Math.max(18, hy - 6)));
+                ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(cv.width / 2, cv.height / 2, 20, 0, Math.PI * 2); ctx.stroke();
 
-            // Planet list
-            document.getElementById('ar-planet-list').innerHTML = PLANETS.map(p => {
+                PLANETS.forEach(p => {
+                    if (p.id === 'Rahu' || p.id === 'Ketu') return;
+                    const pl = sky[p.id];
+                    let dAz = pl.az - arState.az;
+                    if (dAz > 180) dAz -= 360;
+                    if (dAz < -180) dAz += 360;
+                    const dAlt = pl.alt - arState.alt;
+                    const x = cv.width / 2 + (dAz / (fovAz / 2)) * (cv.width / 2);
+                    const y = cv.height / 2 - (dAlt / (fovAlt / 2)) * (cv.height / 2);
+                    const isTgt = p.id === arState.target;
+                    if (x >= -20 && x <= cv.width + 20 && y >= -20 && y <= cv.height + 20) {
+                        ctx.beginPath(); ctx.arc(x, y, isTgt ? 16 : (p.id === 'Moon' || p.id === 'Sun' ? 12 : 8), 0, Math.PI * 2);
+                        ctx.fillStyle = pColors[p.id]; ctx.fill();
+                        if (isTgt) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke(); }
+                        ctx.fillStyle = '#fff'; ctx.font = isTgt ? 'bold 13px sans-serif' : 'bold 11px sans-serif';
+                        ctx.fillText(`${p.hindi} (${pl.alt >= 0 ? '+' : ''}${pl.alt}°)`, x + 16, y + 4);
+                    } else if (isTgt) {
+                        const ang = Math.atan2(-dAlt, dAz);
+                        const ax = cv.width / 2 + Math.cos(ang) * (cv.width * 0.36);
+                        const ay = cv.height / 2 + Math.sin(ang) * (cv.height * 0.36);
+                        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif';
+                        ctx.fillText(`➤ ${p.hindi}: ${degToDirHi(pl.az)}`, Math.max(10, Math.min(cv.width - 135, ax - 40)), Math.max(24, Math.min(cv.height - 14, ay)));
+                    }
+                });
+            }
+
+            document.getElementById('ar-planet-list').innerHTML = PLANETS.filter(p => p.id !== 'Rahu' && p.id !== 'Ketu').map(p => {
                 const pl = sky[p.id];
                 const up = pl.alt >= 0;
                 const sel = p.id === arState.target;
-                return `<button type="button" onclick="selectARTarget('${p.id}')" class="p-2 rounded-xl border text-left transition-all ${sel ? 'bg-sky-900/60 border-sky-400' : 'bg-slate-800/70 border-slate-700 hover:border-slate-500'}">
+                return `<button type="button" onclick="selectARTarget('${p.id}')" class="p-2.5 rounded-xl border text-left transition-all ${sel ? 'bg-sky-900/60 border-sky-400' : 'bg-slate-800/70 border-slate-700 hover:border-slate-500'}">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-xs text-white">${p.hindi}</span>
-                        <span class="text-[10px] font-bold ${up ? 'text-emerald-400' : 'text-slate-400'}">${up ? 'ऊपर' : 'नीचे'}</span>
+                        <span class="text-[10px] font-bold ${up ? 'text-emerald-400' : 'text-slate-400'}">${up ? 'क्षितिज के ऊपर' : 'क्षितिज के नीचे'}</span>
                     </div>
-                    <div class="text-[10px] text-slate-300 mt-0.5">${degToDirHi(pl.az)} • ${pl.alt >= 0 ? '+' : ''}${pl.alt}°</div>
+                    <div class="text-[10px] text-slate-300 mt-0.5">${degToDirHi(pl.az)} (${pl.az}°) • ${pl.alt >= 0 ? '+' : ''}${pl.alt}°</div>
                 </button>`;
             }).join('');
         }
 
-        // ==================== LIVE COMPASS ====================
+        // ==================== LIVE COMPASS (Fixed Android True North + Invert Toggle) ====================
         let cmpSensorOn = false;
+        let cmpInverted = false;
+        let cmpLastRaw = 0;
+
         function openCompassView() {
             showView('compass');
             setCompassHeading(Number(document.getElementById('cmp-manual-slider')?.value || 0));
@@ -12368,8 +12545,18 @@
         function closeCompassView() {
             showView('home');
         }
+        function toggleCompassInvert() {
+            cmpInverted = !cmpInverted;
+            const btn = document.getElementById('cmp-invert-btn');
+            if (btn) btn.className = cmpInverted
+                ? 'px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-bold'
+                : 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold';
+            setCompassHeading(cmpLastRaw);
+        }
         function setCompassHeading(deg) {
-            const d = ((Math.round(deg) % 360) + 360) % 360;
+            cmpLastRaw = deg;
+            const adj = cmpInverted ? (360 - deg) : deg;
+            const d = ((Math.round(adj) % 360) + 360) % 360;
             const dial = document.getElementById('compass-dial-svg');
             if (dial) dial.style.transform = `rotate(${-d}deg)`;
             const dd = document.getElementById('cmp-deg-display');
@@ -12384,18 +12571,32 @@
             if (sl) sl.value = d;
         }
         function enableCompassSensor() {
+            const onOrient = ev => {
+                let h = null;
+                if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
+                    // iOS Safari true clockwise compass heading
+                    h = ev.webkitCompassHeading;
+                } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
+                    // Android Chrome: deviceorientationabsolute gives counter-clockwise alpha from magnetic North
+                    h = (360 - ev.alpha) % 360;
+                }
+                if (h !== null) setCompassHeading(h);
+            };
             const start = () => {
                 if (cmpSensorOn) return;
                 cmpSensorOn = true;
                 document.getElementById('cmp-sensor-btn').textContent = '🧭 सेंसर लाइव ✓';
-                window.addEventListener('deviceorientation', ev => {
-                    const h = ev.webkitCompassHeading !== undefined ? ev.webkitCompassHeading : (typeof ev.alpha === 'number' ? (360 - ev.alpha) : null);
-                    if (h !== null) setCompassHeading(h);
-                }, true);
+                if ('ondeviceorientationabsolute' in window) {
+                    window.addEventListener('deviceorientationabsolute', onOrient, true);
+                } else {
+                    window.addEventListener('deviceorientation', onOrient, true);
+                }
             };
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
                 DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') start(); }).catch(() => {});
-            } else { start(); }
+            } else {
+                start();
+            }
         }
 
     </script>
