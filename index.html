@@ -83,15 +83,29 @@
                 font-size: 9.5px;
             }
         }
+
+        /* ==================== SYSTEM / LIGHT / DARK THEME SUPPORT ==================== */
+        html.theme-dark body { background-color: #020617 !important; color: #f1f5f9 !important; }
+        html.theme-dark .bg-white { background-color: #0f172a !important; color: #f1f5f9 !important; }
+        html.theme-dark .bg-slate-50 { background-color: #020617 !important; color: #e2e8f0 !important; }
+        html.theme-dark .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+        html.theme-dark .border-slate-200, html.theme-dark .border-slate-100, html.theme-dark .border-slate-300 { border-color: #334155 !important; }
+        html.theme-dark .text-slate-900, html.theme-dark .text-slate-800 { color: #f8fafc !important; }
+        html.theme-dark .text-slate-700, html.theme-dark .text-slate-600 { color: #cbd5e1 !important; }
+        html.theme-dark .text-slate-500, html.theme-dark .text-slate-400 { color: #94a3b8 !important; }
+        html.theme-dark input, html.theme-dark select, html.theme-dark textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+        html.theme-dark #kundli-svg rect { fill: #0f172a !important; }
+        html.theme-dark header { background-color: #0f172a !important; border-color: #334155 !important; }
+        html.theme-dark aside { background-color: #0f172a !important; border-color: #334155 !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-    <!-- ==================== ग्लोबल टॉप-राइट लैंग्वेज स्विच (हर पेज पर) ==================== -->
-    <div class="fixed top-3 right-3 z-50">
-        <button type="button" onclick="toggleLanguage()" id="lang-switch-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 text-slate-700 text-xs font-semibold shadow-md hover:bg-slate-50 transition-colors">
-            <i data-lucide="languages" class="w-4 h-4 text-amber-600"></i>
-            <span id="lang-switch-text">English / हिंदी</span>
+    <!-- ==================== होम टॉप-लेफ्ट सेटिंग्स बटन ==================== -->
+    <div id="home-settings-top-wrap" class="fixed top-3 left-3 z-50">
+        <button type="button" onclick="openSettingsView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 text-slate-700 text-xs font-bold shadow-md hover:bg-slate-50 transition-colors">
+            <span>⚙️</span>
+            <span data-lang-en="Settings" data-lang-hi="सेटिंग्स">सेटिंग्स</span>
         </button>
     </div>
 
@@ -214,6 +228,15 @@
                 </div>
                 <h2 class="text-xl font-bold text-slate-900 mb-1" data-lang-en="Compass" data-lang-hi="कंपास">कंपास</h2>
                 <p class="text-sm text-slate-500" data-lang-en="Live direction & Vastu compass." data-lang-hi="लाइव दिशा व वास्तु कंपास।">लाइव दिशा व वास्तु कंपास।</p>
+            </button>
+
+            <!-- सेटिंग्स कार्ड -->
+            <button type="button" onclick="openSettingsView()" class="group flex flex-col items-start p-7 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-400 transition-all text-left">
+                <div class="w-12 h-12 rounded-xl bg-slate-700 text-white flex items-center justify-center mb-5 group-hover:scale-105 transition-transform shadow-sm">
+                    <i data-lucide="settings" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 mb-1" data-lang-en="Settings" data-lang-hi="सेटिंग्स">सेटिंग्स</h2>
+                <p class="text-sm text-slate-500" data-lang-en="Theme, language & about." data-lang-hi="थीम, भाषा व अबाउट।">थीम, भाषा व अबाउट।</p>
             </button>
         </div>
     
@@ -499,6 +522,55 @@
         <div id="gc-legend-bar" class="w-full max-w-[660px] mx-auto mt-3 grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
     </div>
 
+    <!-- ==================== व्यू: सेटिंग्स (थीम, भाषा, अबाउट) ==================== -->
+    <div id="view-settings" class="hidden flex-1 flex-col min-h-screen bg-slate-50 text-slate-900">
+        <header class="px-4 py-3 flex items-center gap-3 bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <button type="button" onclick="showView('home')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800">← होम</button>
+            <div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-900" data-lang-en="Settings" data-lang-hi="सेटिंग्स">सेटिंग्स</div>
+            </div>
+        </header>
+
+        <main class="p-4 max-w-2xl mx-auto w-full space-y-4">
+            <!-- 1. थीम चयन -->
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="text-sm font-extrabold text-slate-900" data-lang-en="Theme" data-lang-hi="थीम">थीम</div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" id="theme-btn-system" onclick="setAppTheme('system')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all">सिस्टम</button>
+                    <button type="button" id="theme-btn-light" onclick="setAppTheme('light')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all">वाइट</button>
+                    <button type="button" id="theme-btn-dark" onclick="setAppTheme('dark')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all">ब्लैक</button>
+                </div>
+            </div>
+
+            <!-- 2. भाषा चयन -->
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="text-sm font-extrabold text-slate-900" data-lang-en="Language" data-lang-hi="भाषा">भाषा</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="lang-opt-hi" onclick="setAppLanguage('hi')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all">हिन्दी</button>
+                    <button type="button" id="lang-opt-en" onclick="setAppLanguage('en')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all">English</button>
+                </div>
+            </div>
+
+            <!-- 3. अबाउट (संक्षिप्त और स्पष्ट) -->
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div class="text-sm font-extrabold text-slate-900" data-lang-en="About" data-lang-hi="अबाउट">अबाउट</div>
+                    <span class="text-xs font-bold text-slate-500">v1.2.1</span>
+                </div>
+                <div class="text-xs text-slate-600">अंतिम अपडेट: <b class="text-slate-900">22 दिसंबर 2026</b></div>
+                <ul class="text-xs text-slate-700 list-disc pl-5 space-y-1">
+                    <li>राशिफल व ग्रहफल जोड़ा गया</li>
+                    <li>वर्तमान फल जोड़ा गया</li>
+                    <li>कंपास जोड़ा गया</li>
+                    <li>AR स्काई व्यू जोड़ा गया</li>
+                    <li>सेटिंग्स जोड़ी गई</li>
+                    <li>Bug Fixes</li>
+                    <li>Overall Stability Improved</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
     <!-- ==================== व्यू: राशिफल व ग्रहफल (इन जनरल) ==================== -->
     <div id="view-rashifal" class="hidden flex-1 flex-col min-h-screen bg-slate-50 text-slate-900">
         <header class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
@@ -566,7 +638,7 @@
                 <canvas id="ar-canvas" class="absolute inset-0 w-full h-full"></canvas>
                 <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] font-bold text-sky-300" id="ar-aim-readout">360° आकाश दर्शन</div>
                 <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] font-bold text-amber-300" id="ar-target-badge">लक्ष्य: चंद्रमा</div>
-                <a href="https://theskylive.com/planetarium" target="_blank" rel="noopener noreferrer" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-slate-800 border border-slate-600 text-[10px] font-bold text-sky-300">TheSkyLive लाइव टेलीस्कोप चार्ट ↗</a>
+                
             </div>
 
             <!-- बिना सेंसर / परीक्षण के लिए मैनुअल स्लाइडर (AR फोकस मोड में) -->
@@ -585,7 +657,7 @@
             <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="text-xs font-bold text-slate-300">आकाश में सभी ग्रहों की लाइव स्थिति (किसी भी ग्रह पर टैप करके तुरंत फोकस करें)</div>
-                    <div class="text-[10px] text-slate-400">नोट: यह वास्तविक खगोलीय गणना है; लाइव टेलीस्कोप वीडियो फ़ीड के लिए ऊपर TheSkyLive लिंक खोलें।</div>
+                    <div class="text-[10px] text-slate-400">वास्तविक समय की खगोलीय स्थिति व चंद्र कला गणना।</div>
                 </div>
                 <div id="ar-planet-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
@@ -2176,7 +2248,7 @@
             hideContextMenus();
             closeModals();
             toggleWorkspaceSidebar(false);
-            ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'ai-jyotishi', 'rashifal', 'ar-sky', 'compass', 'workspace'].forEach(v => {
+            ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'ai-jyotishi', 'rashifal', 'ar-sky', 'compass', 'settings', 'workspace'].forEach(v => {
                 const el = document.getElementById(`view-${v}`);
                 if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
             });
@@ -2186,6 +2258,8 @@
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
             requestAnimationFrame(() => window.scrollTo(0, 0));
+            const stWrap = document.getElementById('home-settings-top-wrap');
+            if (stWrap) stWrap.classList.toggle('hidden', viewName !== 'home');
             if (viewName === 'home') updateSavedBadge();
         }
 
@@ -12078,11 +12152,9 @@
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeTxt}</span>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] sm:text-xs text-slate-700">
-                        <div><b>करियर:</b> ${ha.w}</div>
-                        <div><b>धन:</b> ${ha.m}</div>
-                        <div><b>स्वास्थ्य:</b> ${ha.h}</div>
-                    </div>
+                    <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                        आज चंद्रमा आपकी राशि से <b>${moonH}वें भाव</b> में गोचर कर रहे हैं${vedhaMoon ? ' (हल्का वेध प्रभाव सक्रिय है)' : ''} और गुरु <b>${jupH}वें</b> व शनि <b>${satH}वें</b> भाव से अपना असर डाल रहे हैं। <b>कार्यक्षेत्र</b> में ${ha.w.toLowerCase()}। <b>आर्थिक दृष्टि</b> से ${ha.m.toLowerCase()}, इसलिए खर्च और लेन-देन में संतुलन बनाए रखें। <b>स्वास्थ्य</b> के मोर्चे पर ${ha.h.toLowerCase()}। ${sc >= 72 ? 'कुल मिलाकर दिन उत्साहजनक है—जरूरी कार्य व मुलाक़ातें आगे बढ़ाने के लिए अच्छा समय रहेगा।' : sc >= 52 ? 'कुल मिलाकर दिन सामान्य रहेगा; शांति और योजनाबद्ध प्रयास से काम आसानी से पूरे होंगे।' : 'कुल मिलाकर आज सावधानी ज़रूरी है—वाद-विवाद, जल्दबाज़ी और बड़े जोखिम वाले निर्णय आज टाल दें।'}
+                    </p>
                     <div class="text-[11px] text-slate-600">
                         गोचर चंद्र <b>${moonH}वाँ</b> (${vedhaMoon ? 'वेध प्रभाव सक्रिय' : 'स्पष्ट'}), गुरु <b>${jupH}वाँ</b>, शनि <b>${satH}वाँ</b>।
                     </div>
@@ -12243,8 +12315,8 @@
 
                 <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <div class="font-extrabold text-sm text-slate-900">समग्र व्यक्तिगत निष्कर्ष</div>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        आपकी <b>${rName(lagR)} लग्न</b> कुंडली में वर्तमान महादशा स्वामी <b>${pName(vim5.md)}</b> जन्म के समय <b>${pHouse[vim5.md]}वें भाव (${rName(pRashi[vim5.md])}, ${natalDig(vim5.md, pRashi[vim5.md])})</b> में है और आज गोचर में लग्न से <b>${mdTrH}वें भाव</b> में चल रहा है (अष्टकवर्ग SAV: <b>${mdSav} बिंदु</b>)। चंद्र राशि से आज चंद्रमा <b>${moonTrH}वें भाव</b> में <b>${NAK_NAMES_HI_27[sky.Moon.nakIdx]}</b> नक्षत्र पर है (ताराबल: <b>${taraName}</b>)। ${finalScore >= 70 ? 'महत्वपूर्ण निर्णय, संवाद व नए कार्य आगे बढ़ाने के लिए दिन अत्यंत अनुकूल है।' : finalScore >= 52 ? 'नियमित कार्यों में स्थिर प्रगति मिलेगी; बड़े आर्थिक या भावनात्मक निर्णय सोच-समझकर लें।' : 'आज जल्दबाज़ी, विवाद और अनावश्यक खर्च से बचें; धैर्यपूर्वक दिन बिताएं।'}
+                    <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                        आपकी <b>${rName(lagR)} लग्न</b> और <b>${rName(moonR)} चंद्र</b> कुंडली के अनुसार आज आप पर <b>${pName(vim5.md)}-${pName(vim5.ad)}-${pName(vim5.pd)}</b> का सीधा प्रभाव है। आपके महादशानाथ <b>${pName(vim5.md)}</b> जन्म कुंडली में <b>${pHouse[vim5.md]}वें भाव (${natalDig(vim5.md, pRashi[vim5.md])})</b> में हैं और आज गोचर में लग्न से <b>${mdTrH}वें भाव</b> (SAV: <b>${mdSav} बिंदु</b>) में चल रहे हैं। चंद्रमा आज आपसे <b>${moonTrH}वें भाव</b> में <b>${NAK_NAMES_HI_27[sky.Moon.nakIdx]}</b> नक्षत्र पर स्थित हैं, जिससे आपका ताराबल <b>${taraName}</b> बन रहा है${sade ? ` और साथ में <b>${sade}</b> का प्रभाव भी सक्रिय है` : ''}। ${finalScore >= 72 ? 'करियर, बातचीत और नए निर्णयों के लिए यह दिन आपके पक्ष में रहेगा; रुके हुए काम आगे बढ़ सकते हैं।' : finalScore >= 52 ? 'नियमित कार्यों में संतुलित प्रगति मिलेगी; कामकाज व संबंधों में जल्दबाज़ी के बजाय धैर्य रखें।' : 'आज जोखिम भरे आर्थिक निर्णय, बहस और थकान से दूर रहें; आवश्यक कार्य दो बार जाँचकर करें।'} ${taraGood ? 'मानसिक ऊर्जा और आत्मविश्वास अच्छा बना रहेगा।' : 'मन में हल्की उलझन या देरी संभव है, इसलिए दिनचर्या सरल व शांत रखें।'}
                     </p>
                 </div>
 
@@ -12476,9 +12548,9 @@
                     const y = cy + Math.sin(th) * rad;
                     const isTgt = p.id === arState.target;
                     ctx.globalAlpha = isAbove ? 1 : 0.45;
-                    ctx.beginPath(); ctx.arc(x, y, isTgt ? 12 : (p.id === 'Moon' || p.id === 'Sun' ? 10 : 7), 0, Math.PI * 2);
-                    ctx.fillStyle = pColors[p.id]; ctx.fill();
-                    if (isTgt) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke(); }
+                    const radSz = isTgt ? 13 : (p.id === 'Moon' || p.id === 'Sun' ? 11 : 7);
+                    drawSkyCelestialBody(ctx, x, y, radSz, p.id, elongDeg);
+                    if (isTgt) { ctx.beginPath(); ctx.arc(x, y, radSz + 4, 0, Math.PI * 2); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke(); }
                     ctx.fillStyle = '#fff'; ctx.font = isTgt ? 'bold 12px sans-serif' : 'bold 10px sans-serif';
                     ctx.fillText(`${p.hindi} ${pl.alt >= 0 ? '+' : ''}${pl.alt}°`, x + 13, y + 4);
                     ctx.globalAlpha = 1;
@@ -12504,9 +12576,9 @@
                     const y = cv.height / 2 - (dAlt / (fovAlt / 2)) * (cv.height / 2);
                     const isTgt = p.id === arState.target;
                     if (x >= -20 && x <= cv.width + 20 && y >= -20 && y <= cv.height + 20) {
-                        ctx.beginPath(); ctx.arc(x, y, isTgt ? 16 : (p.id === 'Moon' || p.id === 'Sun' ? 12 : 8), 0, Math.PI * 2);
-                        ctx.fillStyle = pColors[p.id]; ctx.fill();
-                        if (isTgt) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke(); }
+                        const radSz = isTgt ? 18 : (p.id === 'Moon' || p.id === 'Sun' ? 14 : 9);
+                        drawSkyCelestialBody(ctx, x, y, radSz, p.id, elongDeg);
+                        if (isTgt) { ctx.beginPath(); ctx.arc(x, y, radSz + 5, 0, Math.PI * 2); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke(); }
                         ctx.fillStyle = '#fff'; ctx.font = isTgt ? 'bold 13px sans-serif' : 'bold 11px sans-serif';
                         ctx.fillText(`${p.hindi} (${pl.alt >= 0 ? '+' : ''}${pl.alt}°)`, x + 16, y + 4);
                     } else if (isTgt) {
@@ -12597,6 +12669,104 @@
             } else {
                 start();
             }
+        }
+
+
+        // ==================== SETTINGS: THEME (SYSTEM / LIGHT / DARK) & LANGUAGE ====================
+        const THEME_STORAGE_KEY = 'astropro_theme_v1';
+        let currentThemeMode = 'light';
+
+        function openSettingsView() {
+            showView('settings');
+            refreshSettingsButtons();
+        }
+
+        function setAppTheme(mode) {
+            currentThemeMode = mode;
+            try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch(e) {}
+            applyAppTheme(mode);
+            refreshSettingsButtons();
+        }
+
+        function applyAppTheme(mode) {
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const useDark = (mode === 'dark') || (mode === 'system' && prefersDark);
+            document.documentElement.classList.toggle('theme-dark', useDark);
+        }
+
+        function setAppLanguage(lang) {
+            currentLang = lang;
+            updateLanguageUI();
+            refreshSettingsButtons();
+        }
+
+        function refreshSettingsButtons() {
+            ['system', 'light', 'dark'].forEach(m => {
+                const b = document.getElementById(`theme-btn-${m}`);
+                if (!b) return;
+                b.className = (currentThemeMode === m)
+                    ? 'py-2.5 px-3 rounded-xl border border-amber-500 bg-amber-600 text-white text-xs font-bold shadow-sm'
+                    : 'py-2.5 px-3 rounded-xl border border-slate-300 bg-slate-100 text-slate-700 text-xs font-bold';
+            });
+            ['hi', 'en'].forEach(l => {
+                const b = document.getElementById(`lang-opt-${l}`);
+                if (!b) return;
+                b.className = (currentLang === l)
+                    ? 'py-2.5 px-3 rounded-xl border border-amber-500 bg-amber-600 text-white text-xs font-bold shadow-sm'
+                    : 'py-2.5 px-3 rounded-xl border border-slate-300 bg-slate-100 text-slate-700 text-xs font-bold';
+            });
+        }
+
+        (function initThemeOnLoad() {
+            try { currentThemeMode = localStorage.getItem(THEME_STORAGE_KEY) || 'light'; } catch(e) {}
+            applyAppTheme(currentThemeMode);
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                if (mq.addEventListener) mq.addEventListener('change', () => { if (currentThemeMode === 'system') applyAppTheme('system'); });
+            }
+        })();
+
+        // Mathematical real-time celestial disk renderer (Moon phase from exact Sun-Moon elongation, Saturn ring, etc.)
+        function drawSkyCelestialBody(ctx, x, y, r, pid, elongDeg) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (pid === 'Sun') {
+                const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.5);
+                g.addColorStop(0, '#fef08a'); g.addColorStop(0.55, '#f59e0b'); g.addColorStop(1, 'rgba(245,158,11,0)');
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2); ctx.fill();
+            } else if (pid === 'Moon') {
+                // Dark side disc
+                ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+                // Lit side from real Sun-Moon elongation (0=New, 90=First Qtr, 180=Full, 270=Last Qtr)
+                const k = (1 - Math.cos(elongDeg * Math.PI / 180)) / 2;
+                const waxing = elongDeg <= 180;
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, !waxing);
+                const rx = r * (1 - 2 * k);
+                ctx.ellipse(0, 0, Math.abs(rx), r, 0, Math.PI / 2, -Math.PI / 2, (waxing ? rx < 0 : rx > 0));
+                ctx.closePath(); ctx.fill();
+            } else if (pid === 'Saturn') {
+                ctx.strokeStyle = 'rgba(226,232,240,0.8)'; ctx.lineWidth = Math.max(1.5, r * 0.28);
+                ctx.beginPath(); ctx.ellipse(0, 0, r * 1.85, r * 0.52, -0.32, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = '#e5c687'; ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2); ctx.fill();
+            } else if (pid === 'Jupiter') {
+                ctx.fillStyle = '#d9b38c'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#9a6b47'; ctx.lineWidth = Math.max(1.2, r * 0.2);
+                ctx.beginPath(); ctx.moveTo(-r * 0.85, -r * 0.25); ctx.lineTo(r * 0.85, -r * 0.25); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-r * 0.85, r * 0.25); ctx.lineTo(r * 0.85, r * 0.25); ctx.stroke();
+            } else if (pid === 'Mars') {
+                const g = ctx.createRadialGradient(-r*0.3, -r*0.3, r*0.1, 0, 0, r);
+                g.addColorStop(0, '#fca5a5'); g.addColorStop(1, '#dc2626');
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            } else if (pid === 'Venus') {
+                const g = ctx.createRadialGradient(-r*0.2, -r*0.2, r*0.1, 0, 0, r);
+                g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#fde68a');
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            } else {
+                ctx.fillStyle = '#6ee7b7'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
         }
 
     </script>
