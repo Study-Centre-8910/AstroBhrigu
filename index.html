@@ -230,6 +230,15 @@
                 <p class="text-[11px] sm:text-sm text-slate-500 leading-snug" data-lang-en="Live direction & Vastu compass." data-lang-hi="लाइव दिशा व वास्तु कंपास।">लाइव दिशा व वास्तु कंपास।</p>
             </button>
 
+            <!-- पूजन एवं हवन कार्ड -->
+            <button type="button" onclick="openPoojanView()" class="group flex flex-col items-start p-4 sm:p-7 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-orange-400 transition-all text-left">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-orange-500 text-white flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-105 transition-transform shadow-sm">
+                    <i data-lucide="flame" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-sm sm:text-xl font-bold text-slate-900 mb-1 leading-tight" data-lang-en="Poojan & Havan" data-lang-hi="पूजन एवं हवन">पूजन एवं हवन</h2>
+                <p class="text-[11px] sm:text-sm text-slate-500 leading-snug" data-lang-en="Step-by-step mantras & rituals." data-lang-hi="मंत्र, अर्थ व क्रमबद्ध पूजा विधि।">मंत्र, अर्थ व क्रमबद्ध पूजा विधि।</p>
+            </button>
+
             <!-- सेटिंग्स कार्ड -->
             <button type="button" onclick="openSettingsView()" class="group flex flex-col items-start p-4 sm:p-7 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-400 transition-all text-left">
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-700 text-white flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-105 transition-transform shadow-sm">
@@ -520,6 +529,92 @@
 
         <!-- ग्रह स्थिति व संकेत -->
         <div id="gc-legend-bar" class="w-full max-w-[660px] mx-auto mt-3 grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
+    </div>
+
+    <!-- ==================== व्यू: पूजन एवं हवन (शास्त्रोक्त क्रमबद्ध विधि व मंत्र उच्चारण) ==================== -->
+    <div id="view-poojan" class="hidden flex-1 flex-col min-h-screen bg-slate-50 text-slate-900">
+        <header class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="exitPoojanView()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 shrink-0" data-lang-en="← Home" data-lang-hi="← होम">← होम</button>
+                <div class="min-w-0">
+                    <div class="text-sm sm:text-base font-extrabold text-orange-700 truncate" data-lang-en="Poojan & Havan" data-lang-hi="पूजन एवं हवन">पूजन एवं हवन</div>
+                    <div class="text-[11px] text-slate-500 truncate" id="pj-header-sub">पूजा या हवन चुनें और क्रमबद्ध विधि से करें</div>
+                </div>
+            </div>
+            <button type="button" id="pj-change-btn" onclick="showPoojanPicker()" class="hidden px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-800 text-xs font-bold">पूजा बदलें</button>
+        </header>
+
+        <main class="p-4 max-w-3xl mx-auto w-full flex-1 flex flex-col gap-4">
+            <!-- सूची: किसकी पूजा/हवन करनी है -->
+            <div id="pj-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+            <!-- सक्रिय पूजन प्लेयर -->
+            <div id="pj-stage" class="hidden flex-col gap-4">
+                <!-- Progress & Samagri toggle -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-sm sm:text-base font-extrabold text-slate-900" id="pj-ritual-title"></div>
+                            <div class="text-[11px] text-slate-500" id="pj-step-counter"></div>
+                        </div>
+                        <button type="button" onclick="togglePoojanSamagri()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">सामग्री सूची</button>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div id="pj-progress-bar" class="h-full bg-orange-500 transition-all duration-300" style="width:10%"></div>
+                    </div>
+                    <div id="pj-samagri-box" class="hidden pt-2 border-t border-slate-100">
+                        <div class="text-xs font-bold text-slate-700 mb-2">आवश्यक सामग्री (टिक लगाकर तैयार करें):</div>
+                        <div id="pj-samagri-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Step Card -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                        <h3 class="text-base sm:text-lg font-extrabold text-orange-800" id="pj-step-title"></h3>
+                        <span id="pj-speak-badge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">बोल रहा है...</span>
+                    </div>
+
+                    <!-- संस्कृत मंत्र -->
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1">
+                        <div class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wide">संस्कृत मंत्र</div>
+                        <div id="pj-step-mantra" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed whitespace-pre-line"></div>
+                    </div>
+
+                    <!-- मंत्र का अर्थ -->
+                    <div class="space-y-1">
+                        <div class="text-[11px] font-extrabold text-slate-500">अर्थ</div>
+                        <p id="pj-step-meaning" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <!-- अब क्या करना है / क्या चढ़ाना है -->
+                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1">
+                        <div class="text-[11px] font-extrabold text-emerald-800">अब क्या करें / क्या चढ़ाएं</div>
+                        <p id="pj-step-action" class="text-xs sm:text-sm font-semibold text-emerald-950 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Voice + Navigation Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="speakCurrentPoojanStep()" id="pj-speak-btn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shadow-sm">🔊 मंत्र व निर्देश सुनाएं</button>
+                            <button type="button" onclick="stopPoojanSpeech()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold">⏹ रोकें</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="movePoojanStep(-1)" id="pj-prev-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">← पिछला</button>
+                            <button type="button" onclick="movePoojanStep(1)" id="pj-next-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">अगला चरण →</button>
+                        </div>
+                    </div>
+
+                    <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="pj-auto-next" class="accent-orange-600">
+                        बोलना समाप्त होने के बाद अगले चरण पर अपने आप चलें
+                    </label>
+                </div>
+
+                <!-- Step quick jump pills -->
+                <div id="pj-step-pills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+        </main>
     </div>
 
     <!-- ==================== व्यू: सेटिंग्स (थीम, भाषा, अबाउट) ==================== -->
@@ -2241,7 +2336,7 @@
             hideContextMenus();
             closeModals();
             toggleWorkspaceSidebar(false);
-            ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'ai-jyotishi', 'rashifal', 'ar-sky', 'compass', 'settings', 'workspace'].forEach(v => {
+            ['home', 'new-chart', 'saved-charts', 'milan', 'panchang', 'graha-chakra', 'ai-jyotishi', 'rashifal', 'ar-sky', 'compass', 'settings', 'poojan', 'workspace'].forEach(v => {
                 const el = document.getElementById(`view-${v}`);
                 if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
             });
@@ -12707,6 +12802,7 @@
                     'Current Forecast added',
                     'Compass added',
                     'Sky View added',
+                    'Poojan & Havan added',
                     'Settings added',
                     'Bug fixes',
                     'Overall stability improved'
@@ -12719,6 +12815,7 @@
                     'वर्तमान फल जोड़ा गया',
                     'कंपास जोड़ा गया',
                     'आकाश दर्शन जोड़ा गया',
+                    'पूजन एवं हवन जोड़ा गया',
                     'सेटिंग्स जोड़ी गईं',
                     'त्रुटियाँ सुधारी गईं',
                     'समग्र स्थिरता बेहतर की गई'
@@ -12794,6 +12891,227 @@
                 ctx.fillStyle = '#6ee7b7'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
+        }
+
+
+        // ==================== पूजन एवं हवन (शास्त्रोक्त क्रमबद्ध विधि + मंत्र व उच्चारण) ====================
+        const POOJAN_RITUALS = {
+            diwali: {
+                title: 'दीपावली महालक्ष्मी पूजन',
+                desc: 'पवित्रीकरण, संकल्प, गणेश-अंबिका, कलश, महालक्ष्मी षोडशोपचार व आरती।',
+                samagri: ['महालक्ष्मी-गणेश मूर्ति या चित्र', 'लाल वस्त्र व चौकी', 'ताँबे का कलश व आम के पत्ते', 'नारियल, रोली, हल्दी, अक्षत', 'पंचामृत (दूध, दही, घी, शहद, शक्कर)', 'कमल के पुष्प व माला', 'धूप, घी के दीपक, कपूर', 'खील-बताशे, मिठाई व पान-सुपारी', 'चाँदी का सिक्का व बही-खाता'],
+                steps: [
+                    { title: '1. पवित्रीकरण', mantra: 'ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा।\nयः स्मरेत्पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः॥', meaning: 'कोई पवित्र हो या अपवित्र, जिस अवस्था में भी हो—भगवान विष्णु का स्मरण करने से वह बाहर और भीतर दोनों से शुद्ध हो जाता है।', action: 'बाएँ हाथ में थोड़ा जल लें और दाएँ हाथ की अनामिका से अपने ऊपर, आसन पर तथा पूजा सामग्री पर जल छिड़कें।' },
+                    { title: '2. आचमन (3 बार)', mantra: 'ॐ केशवाय नमः। ॐ नारायणाय नमः। ॐ माधवाय नमः।\nॐ हृषीकेशाय नमः (हाथ धोएँ)।', meaning: 'भगवान के पवित्र नामों से मन, वाणी और शरीर को शुद्ध करना।', action: 'दाएँ हाथ की हथेली में थोड़ा जल लेकर तीन बार मंत्र बोलते हुए पिएँ। चौथी बार "हृषीकेशाय नमः" बोलकर हाथ धो लें।' },
+                    { title: '3. संकल्प', mantra: 'ॐ विष्णवे नमः... अद्य शुभतिथौ श्रीमहालक्ष्मी-प्रसन्नता-प्राप्त्यर्थं गृह-सुख-समृद्ध्यर्थं पूजनमहं करिष्ये।', meaning: 'आज के शुभ दिन में मैं अपने परिवार की सुख-शांति और माता महालक्ष्मी की कृपा के लिए यह पूजन कर रहा/रही हूँ।', action: 'दाएँ हाथ में थोड़ा जल, अक्षत, फूल और एक सिक्का लेकर मन में अपना नाम, गोत्र व कामना बोलें और जल धरती/थाली में छोड़ दें।' },
+                    { title: '4. दीप प्रज्वलन', mantra: 'शुभं करोति कल्याणमारोग्यं धनसंपदा।\nशत्रुबुद्धिविनाशाय दीपज्योतिर्नमोऽस्तुते॥', meaning: 'शुभ, कल्याण, आरोग्य और धन देने वाली तथा नकारात्मक विचारों का नाश करने वाली दीप-ज्योति को नमस्कार है।', action: 'भगवान के दाईं ओर घी का दीपक और बाईं ओर तेल का दीपक प्रज्वलित करें। हाथ जोड़कर दीपक को प्रणाम करें।' },
+                    { title: '5. श्री गणेश व अंबिका स्मरण', mantra: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥', meaning: 'हे विशाल शरीर और करोड़ों सूर्यों के समान तेज वाले गणेश जी, मेरे सभी कार्य सदैव बिना विघ्न के पूर्ण करें।', action: 'सर्वप्रथम श्री गणेश को रोली, अक्षत, दूर्वा, पुष्प और मोदक/मिठाई अर्पित करें।' },
+                    { title: '6. कलश व नवग्रह आवाहन', mantra: 'कलशस्य मुखे विष्णुः कण्ठे रुद्रः समाश्रितः।\nमूले त्वस्य स्थितो ब्रह्मा मध्ये मातृगणाः स्मृताः॥', meaning: 'कलश के मुख में विष्णु, कंठ में शिव, मूल में ब्रह्मा और मध्य में सभी मातृशक्तियाँ स्थित हैं।', action: 'कलश पर हल्दी-रोली से स्वस्तिक बनाएं, आम के पत्ते व नारियल रखें तथा जल, फूल और अक्षत चढ़ाएं।' },
+                    { title: '7. महालक्ष्मी आवाहन व आसन', mantra: 'ॐ श्रीं ह्रीं श्रीं कमले कमलालये प्रसीद प्रसीद।\nॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः, आवाहयामि, आसनं समर्पयामि॥', meaning: 'हे कमल पर विराजमान माता महालक्ष्मी, मुझ पर प्रसन्न हों; मैं आपका आवाहन करके आपको आसन अर्पित करता/करती हूँ।', action: 'हाथ जोड़कर माता का ध्यान करें और उनके चरणों में पुष्प व अक्षत अर्पित करें।' },
+                    { title: '8. स्नान व पंचामृत', mantra: 'ॐ महालक्ष्म्यै नमः, पाद्यं अर्घ्यं आचमनं स्नानं पंचामृतस्नानं शुद्धोदकस्नानं समर्पयामि।', meaning: 'माता को चरण धोने हेतु जल, अर्घ्य, आचमन और पंचामृत से पवित्र स्नान समर्पित है।', action: 'प्रतीकात्मक रूप से थोड़ा जल और पंचामृत फूल से माता के चरणों पर/सिक्के पर छिड़कें, फिर शुद्ध जल छिड़कें।' },
+                    { title: '9. वस्त्र, चंदन व सौभाग्य द्रव्य', mantra: 'ॐ महालक्ष्म्यै नमः, वस्त्रं, उपवस्त्रं, चन्दनं, कुङ्कुमं, अक्षतान् समर्पयामि।', meaning: 'हे माता, मैं आपको वस्त्र, चंदन, कुमकुम और अखंड अक्षत अर्पित करता/करती हूँ।', action: 'माता को मौली (कलावा), हल्दी, कुमकुम, रोली और अक्षत चढ़ाएं।' },
+                    { title: '10. पुष्प, धूप व दीप', mantra: 'ॐ महालक्ष्म्यै नमः, पुष्पं मालां धूपं दीपं च समर्पयामि।', meaning: 'हे माता, ये सुगंधित पुष्प, धूप और दीप आपको समर्पित हैं।', action: 'कमल या गुलाब का पुष्प/माला चढ़ाएं, धूप-अगरबत्ती और घी का दीपक घुमाकर दिखाएं।' },
+                    { title: '11. नैवेद्य (खील-बताशे व मिठाई)', mantra: 'ॐ महालक्ष्म्यै नमः, नैवेद्यं निवेदयामि। मध्ये पानीयं समर्पयामि।', meaning: 'हे माता, यह प्रसाद (नैवेद्य) और जल प्रेमपूर्वक स्वीकार करें।', action: 'खील-बताशे, मिठाई और फल अर्पित करें तथा पास में एक कटोरी/चम्मच में जल रखकर तीन बार हाथ घुमाएं।' },
+                    { title: '12. आरती व क्षमा-प्रार्थना', mantra: 'आवाहनं न जानामि न जानामि विसर्जनम्।\nपूजां चैव न जानामि क्षम्यतां परमेश्वर/महालक्ष्मी॥', meaning: 'मैं आवाहन, विसर्जन या पूर्ण पूजा विधि नहीं जानता/जानती—मुझसे जो भी भूल हुई हो, उसे क्षमा करें।', action: 'कपूर व घी के दीपक से आरती करें, घंटी बजाएं और अंत में हाथ जोड़कर अपनी भूल के लिए क्षमा माँगें।' }
+                ]
+            },
+            mahamrityunjay: {
+                title: 'महामृत्युंजय हवन व पूजन',
+                desc: 'रोग-निवारण, आयु व रक्षा हेतु शास्त्रोक्त हवन व स्वाहा आहुति क्रम।',
+                samagri: ['हवन कुंड व आम/गिलोय समिधा', 'शुद्ध गाय का घी', 'हवन सामग्री व काला तिल', 'जौ, चावल, गुड़ व कपूर', 'कलश, जल, रोली, अक्षत', 'बेलपत्र, पुष्प, धूप व दीप', 'रुद्राक्ष माला'],
+                steps: [
+                    { title: '1. पवित्रीकरण व आचमन', mantra: 'ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा।\nयः स्मरेत्पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः॥', meaning: 'भगवान के स्मरण से शरीर और मन की आंतरिक व बाहरी शुद्धि।', action: 'अपने ऊपर व सामग्री पर जल छिड़कें और तीन बार आचमन करें।' },
+                    { title: '2. संकल्प', mantra: 'ॐ अद्य शुभतिथौ आरोग्य-दीर्घायु-रक्षा-प्राप्त्यर्थं श्रीमहामृत्युंजय-हवनं अहं करिष्ये।', meaning: 'मैं उत्तम स्वास्थ्य, दीर्घायु और रक्षा की कामना से महामृत्युंजय हवन कर रहा/रही हूँ।', action: 'दाएँ हाथ में जल, अक्षत व पुष्प लेकर अपनी कामना बोलें और जल छोड़ दें।' },
+                    { title: '3. श्री गणेश स्मरण', mantra: 'ॐ गं गणपतये नमः स्वाहा। इदं गणपतये इदं न मम।', meaning: 'विघ्नहर्ता गणेश जी को आहुति समर्पित है।', action: 'अग्नि प्रज्वलित करने से पहले गणेश जी को पुष्प चढ़ाकर स्मरण करें; अग्नि जलने पर यह आहुति दें।' },
+                    { title: '4. अग्नि स्थापन', mantra: 'ॐ भूर्भुवः स्वः अग्नये नमः।', meaning: 'हम पवित्र हवन अग्नि देव का आवाहन और प्रणाम करते हैं।', action: 'हवन कुंड में आम की सूखी लकड़ी (समिधा) व कपूर रखकर दीपक से अग्नि प्रज्वलित करें।' },
+                    { title: '5. आज्यभाग (घी की आरंभिक आहुति)', mantra: 'ॐ प्रजापतये स्वाहा। ॐ इन्द्राय स्वाहा। ॐ अग्नये स्वाहा। ॐ सोमाय स्वाहा।', meaning: 'प्रजापति, इंद्र, अग्नि और सोम देवताओं को घी की आहुति समर्पित।', action: 'हर मंत्र पर "स्वाहा" बोलते ही स्रुवा/चम्मच से थोड़ा शुद्ध घी अग्नि में अर्पित करें।' },
+                    { title: '6. महामृत्युंजय मूल मंत्र आहुतियाँ', mantra: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् स्वाहा॥', meaning: 'हम त्रिनेत्र भगवान शिव की आराधना करते हैं जो जीवन में सुगंध और पुष्टि बढ़ाते हैं; वे हमें रोग और मृत्यु के भय से मुक्त करें।', action: 'इस मंत्र के साथ 11, 21 या 108 बार प्रत्येक "स्वाहा" पर घी और हवन सामग्री/गिलोय की आहुति दें।' },
+                    { title: '7. पूर्णाहुति', mantra: 'ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते।\nपूर्णस्य पूर्णमादाय पूर्णमेवावशिष्यते स्वाहा॥', meaning: 'ईश्वर पूर्ण है और यह यज्ञ भी पूर्ण हो।', action: 'नारियल (गोला) या पान के पत्ते पर लौंग-इलायची, मिठाई व घी रखकर खड़े होकर पूर्णाहुति दें।' },
+                    { title: '8. आरती, भस्म धारण व क्षमा-प्रार्थना', mantra: 'ॐ नमः शिवाय। आवाहनं न जानामि... क्षम्यतां परमेश्वर॥', meaning: 'भगवान शिव की आरती व किसी भी त्रुटि के लिए क्षमा-प्रार्थना।', action: 'कपूर से आरती करें। यज्ञ ठंडा होने पर थोड़ी भस्म अनामिका से माथे पर लगाएं।' }
+                ]
+            },
+            navagraha: {
+                title: 'नवग्रह शांति व हवन',
+                desc: 'सूर्य से केतु तक सभी 9 ग्रहों के मंत्र और ग्रह अनुसार समिधा आहुति।',
+                samagri: ['हवन कुंड व शुद्ध घी', 'हवन सामग्री व 9 अनाज', 'नवग्रह समिधा (आक, पलाश, खैर, अपामार्ग, पीपल, गूलर, शमी, दूर्वा, कुश)', 'रोली, हल्दी, अक्षत, पुष्प', 'धूप, दीप, कपूर व नैवेद्य'],
+                steps: [
+                    { title: '1. पवित्रीकरण, आचमन व संकल्प', mantra: 'ॐ नवग्रह-शान्त्यर्थं गृह-दोष-निवारणार्थं नवग्रह-हवनमहं करिष्ये।', meaning: 'सभी नौ ग्रहों की शांति व शुभ फल प्राप्ति के लिए यह हवन कर रहा/रही हूँ।', action: 'शुद्धि करके हाथ में जल-अक्षत लेकर संकल्प छोड़ें।' },
+                    { title: '2. अग्नि स्थापन व गणेश आहुति', mantra: 'ॐ गं गणपतये नमः स्वाहा।', meaning: 'निर्विघ्न पूर्णता हेतु श्री गणेश को आहुति।', action: 'हवन कुंड में अग्नि प्रज्वलित कर पहली आहुति घी से श्री गणेश को दें।' },
+                    { title: '3. सूर्य देव आहुति (समिधा: आक)', mantra: 'ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः स्वाहा।', meaning: 'आत्मबल, स्वास्थ्य और मान-सम्मान के लिए सूर्य देव को आहुति।', action: 'आक (मदार) की समिधा, गुड़ या घी से आहुति दें।' },
+                    { title: '4. चंद्र देव आहुति (समिधा: पलाश)', mantra: 'ॐ श्रां श्रीं श्रौं सः चन्द्राय नमः स्वाहा।', meaning: 'मन की शांति और भावनात्मक संतुलन के लिए चंद्र देव को आहुति।', action: 'पलाश की समिधा, खीर या चावल व घी से आहुति दें।' },
+                    { title: '5. मंगल देव आहुति (समिधा: खैर)', mantra: 'ॐ क्रां क्रीं क्रौं सः भौमाय नमः स्वाहा।', meaning: 'साहस, सुरक्षा व ऊर्जा के लिए मंगल देव को आहुति।', action: 'खैर की समिधा और घी-सामग्री से आहुति दें।' },
+                    { title: '6. बुध देव आहुति (समिधा: अपामार्ग)', mantra: 'ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः स्वाहा।', meaning: 'बुद्धि, वाणी और व्यापार में सफलता हेतु बुध देव को आहुति।', action: 'अपामार्ग (चिरचिटा) की समिधा व घी से आहुति दें।' },
+                    { title: '7. बृहस्पति देव आहुति (समिधा: पीपल)', mantra: 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः स्वाहा।', meaning: 'ज्ञान, भाग्य और समृद्धि हेतु देवगुरु बृहस्पति को आहुति।', action: 'पीपल की समिधा, चना दाल/हल्दी व घी से आहुति दें।' },
+                    { title: '8. शुक्र देव आहुति (समिधा: गूलर)', mantra: 'ॐ द्रां द्रीं द्रौं सः शुक्राय नमः स्वाहा।', meaning: 'सुख, प्रेम और वैभव हेतु शुक्र देव को आहुति।', action: 'गूलर की समिधा व शुद्ध घी से आहुति दें।' },
+                    { title: '9. शनि देव आहुति (समिधा: शमी)', mantra: 'ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः स्वाहा।', meaning: 'न्याय, स्थिरता व कर्मफल शांति हेतु शनि देव को आहुति।', action: 'शमी की समिधा व काला तिल मिलाकर आहुति दें।' },
+                    { title: '10. राहु व केतु आहुति (दूर्वा व कुश)', mantra: 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः स्वाहा।\nॐ स्रां स्रीं स्रौं सः केतवे नमः स्वाहा।', meaning: 'बाधा, भ्रम व कष्ट निवारण हेतु राहु व केतु देव को आहुति।', action: 'राहु हेतु दूर्वा और केतु हेतु कुश की समिधा व तिल से आहुति दें।' },
+                    { title: '11. पूर्णाहुति व आरती', mantra: 'ॐ पूर्णमदः पूर्णमिदं... स्वाहा।', meaning: 'नवग्रह यज्ञ की पूर्णता और आरती।', action: 'घी व पूर्णाहुति सामग्री समर्पित कर आरती करें व क्षमा-प्रार्थना बोलें।' }
+                ]
+            },
+            kalsarp: {
+                title: 'कालसर्प शांति पूजन',
+                desc: 'भगवान शिव व नाग देवता पूजन, राहु-केतु शांति आहुति व क्षमा।',
+                samagri: ['चाँदी या ताँबे का नाग-नागिन जोड़ा', 'शिवलिंग व पंचामृत', 'बिल्वपत्र, धतूरा, सफ़ेद पुष्प', 'काला तिल, जौ, नारियल', 'धूप, दीप, कपूर व हवन सामग्री'],
+                steps: [
+                    { title: '1. पवित्रीकरण व संकल्प', mantra: 'ॐ अपवित्रः पवित्रो वा... मम कुण्डल्यां कालसर्पदोष-शान्त्यर्थं पूजनमहं करिष्ये।', meaning: 'अपनी कुंडली में स्थित कालसर्प दोष की शांति हेतु यह पूजन कर रहा/रही हूँ।', action: 'जल छिड़ककर शुद्धि करें और दाएँ हाथ में जल-अक्षत लेकर संकल्प छोड़ें।' },
+                    { title: '2. श्री गणेश व कलश पूजन', mantra: 'ॐ गं गणपतये नमः।', meaning: 'पूजा में किसी भी विघ्न के निवारण हेतु।', action: 'श्री गणेश को रोली, अक्षत, दूर्वा व पुष्प अर्पित करें।' },
+                    { title: '3. शिव अभिषेक व नाग पूजन', mantra: 'ॐ नमः शिवाय। ॐ अनन्ताय वासुकये शेषाय पद्मनाभाय नमः।', meaning: 'भगवान शिव और प्रमुख नाग देवताओं को प्रणाम व शांति प्रार्थना।', action: 'शिवलिंग और नाग-नागिन पर पंचामृत व शुद्ध जल चढ़ाकर बिल्वपत्र व पुष्प अर्पित करें।' },
+                    { title: '4. राहु-केतु शांति आहुति', mantra: 'ॐ रां राहवे नमः स्वाहा। ॐ कें केतवे नमः स्वाहा।', meaning: 'राहु और केतु के दुष्प्रभाव की शांति के लिए आहुति।', action: 'अग्नि में काले तिल और घी की 11 या 21 बार आहुति दें।' },
+                    { title: '5. पूर्णाहुति व क्षमा-प्रार्थना', mantra: 'ॐ पूर्णमदः पूर्णमिदं... स्वाहा। क्षम्यतां परमेश्वर॥', meaning: 'पूजन की पूर्णता और अनजानी भूलों की क्षमा।', action: 'आरती करें और नारियल सहित जल प्रवाह/दान का संकल्प लें।' }
+                ]
+            },
+            vivah: {
+                title: 'विवाह हवन मुख्य क्रम',
+                desc: 'लाजा होम, सप्तपदी के सात वचन, सिंदूर दान व मंगल आशीर्वाद।',
+                samagri: ['हवन कुंड व शुद्ध घी', 'धान की खील (लाजा)', 'सुपारी, नारियल, हल्दी व अक्षत', 'वरमाला, मंगलसूत्र व सिंदूर', 'कपूर, दीपक व मिठाई'],
+                steps: [
+                    { title: '1. गणेश पूजन व अग्नि स्थापन', mantra: 'ॐ गं गणपतये नमः स्वाहा। ॐ अग्नये नमः।', meaning: 'नए दांपत्य जीवन की निर्विघ्न शुरुआत हेतु गणेश जी व अग्नि देव को साक्षी बनाना।', action: 'हवन कुंड में अग्नि प्रज्वलित करें और वर-वधू दोनों घी से आहुति दें।' },
+                    { title: '2. लाजा होम (खील आहुति)', mantra: 'अर्यमणं नु देवं कन्या अग्निमयक्षत। स्वाहा॥', meaning: 'माता-पिता के कुल से सम्मानपूर्वक जुड़कर नए परिवार के कल्याण की प्रार्थना।', action: 'वधू की अंजलि में खील (लाजा) रखें, वर ऊपर से हाथ थामे और दोनों मिलकर अग्नि में आहुति दें।' },
+                    { title: '3. सप्तपदी (सात पग व सात वचन)', mantra: 'ॐ एकमिषे विष्णुस्त्वान्वेतु... सप्त सखा भवाव।', meaning: 'भोजन-पोषण, बल, धन, सुख, संतान, स्वास्थ्य और आजीवन मित्रता के सात पवित्र वचन।', action: 'एक साथ सात छोटे-छोटे कदम (चावल की 7 ढेरियों पर) आगे बढ़ते हुए मन में एक-दूसरे के सम्मान व साथ का संकल्प लें।' },
+                    { title: '4. सिंदूर दान व मंगलसूत्र', mantra: 'ॐ सुमङ्गलीरियं वधूरिमां समेत पश्यत।', meaning: 'सौभाग्यवती वधू के लिए मंगलमय, सुखी और समृद्ध जीवन की कामना।', action: 'वर वधू के मस्तक पर सिंदूर लगाएं और मंगलसूत्र पहनाकर एक-दूसरे को प्रणाम करें।' },
+                    { title: '5. पूर्णाहुति व आशीर्वाद', mantra: 'ॐ स्वस्ति नो बृहस्पतिर्दधातु। ॐ पूर्णमदः पूर्णमिदं स्वाहा।', meaning: 'समस्त देवताओं और बड़ों का आशीर्वाद।', action: 'दोनों मिलकर अंतिम पूर्णाहुति दें और माता-पिता व बड़ों के चरण स्पर्श करें।' }
+                ]
+            },
+            satyanarayan: {
+                title: 'सत्यनारायण व सामान्य गृह पूजन',
+                desc: 'घर की सुख-शांति हेतु सरल विष्णु पूजन, तुलसी अर्पण व आरती।',
+                samagri: ['भगवान विष्णु / सत्यनारायण चित्र', 'पंचामृत व तुलसी दल', 'पीले पुष्प, हल्दी, रोली, अक्षत', 'धूप, घी का दीपक, कपूर', 'पंजीरी, केला व प्रसाद'],
+                steps: [
+                    { title: '1. पवित्रीकरण, आचमन व संकल्प', mantra: 'ॐ अपवित्रः पवित्रो वा... मम गृहे सुख-शान्ति-समृद्ध्यर्थं श्रीसत्यनारायण-पूजनं करिष्ये।', meaning: 'घर में सुख, शांति और सद्भाव के लिए पूजन संकल्प।', action: 'अपने ऊपर जल छिड़कें, तीन बार आचमन करें और संकल्प जल छोड़ें।' },
+                    { title: '2. श्री गणेश व कलश पूजन', mantra: 'ॐ गं गणपतये नमः।', meaning: 'निर्विघ्न पूजा हेतु प्रथम पूज्य श्री गणेश को नमन।', action: 'गणेश जी व कलश पर तिलक, अक्षत और पुष्प चढ़ाएं।' },
+                    { title: '3. भगवान विष्णु आवाहन व तुलसी अर्पण', mantra: 'ॐ नमो भगवते वासुदेवाय। तुलसीदल-समर्पणं करोमि।', meaning: 'सर्वव्यापी भगवान विष्णु को तुलसी दल और पीले पुष्प अर्पित हैं।', action: 'भगवान पर पीले पुष्प और पंचामृत सहित तुलसी का पत्ता अर्पित करें।' },
+                    { title: '4. नैवेद्य (पंजीरी व फल)', mantra: 'ॐ नमो भगवते वासुदेवाय, नैवेद्यं निवेदयामि।', meaning: 'भक्तिपूर्वक तैयार प्रसाद भगवान को अर्पित है।', action: 'पंजीरी व केला तुलसी दल रखकर भगवान को अर्पित करें।' },
+                    { title: '5. आरती व क्षमा-प्रार्थना', mantra: 'ॐ जय जगदीश हरे... आवाहनं न जानामि क्षम्यतां परमेश्वर॥', meaning: 'आरती व पूजा में हुई भूल की क्षमा।', action: 'कपूर/घी के दीपक से आरती करें और सभी सदस्यों को प्रसाद वितरण करें।' }
+                ]
+            }
+        };
+
+        let activePoojanKey = null;
+        let activePoojanStepIdx = 0;
+
+        function openPoojanView() {
+            stopPoojanSpeech();
+            showView('poojan');
+            showPoojanPicker();
+        }
+
+        function exitPoojanView() {
+            stopPoojanSpeech();
+            showView('home');
+        }
+
+        function showPoojanPicker() {
+            stopPoojanSpeech();
+            activePoojanKey = null;
+            document.getElementById('pj-picker').classList.remove('hidden');
+            document.getElementById('pj-stage').classList.add('hidden');
+            document.getElementById('pj-stage').classList.remove('flex');
+            document.getElementById('pj-change-btn').classList.add('hidden');
+            document.getElementById('pj-header-sub').textContent = 'पूजा या हवन चुनें और क्रमबद्ध विधि से करें';
+            document.getElementById('pj-picker').innerHTML = Object.entries(POOJAN_RITUALS).map(([k, r]) =>
+                `<button type="button" onclick="startPoojan('${k}')" class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 hover:border-orange-400 shadow-sm text-left space-y-1.5 transition-all">
+                    <div class="text-sm sm:text-base font-extrabold text-slate-900">${r.title}</div>
+                    <div class="text-xs text-slate-500 leading-snug">${r.desc}</div>
+                    <div class="text-[11px] font-bold text-orange-700 pt-1">${r.steps.length} चरण • मंत्र व उच्चारण →</div>
+                </button>`
+            ).join('');
+        }
+
+        function startPoojan(key) {
+            activePoojanKey = key;
+            activePoojanStepIdx = 0;
+            const r = POOJAN_RITUALS[key];
+            if (!r) return;
+            document.getElementById('pj-picker').classList.add('hidden');
+            document.getElementById('pj-stage').classList.remove('hidden');
+            document.getElementById('pj-stage').classList.add('flex');
+            document.getElementById('pj-change-btn').classList.remove('hidden');
+            document.getElementById('pj-ritual-title').textContent = r.title;
+            document.getElementById('pj-header-sub').textContent = r.title;
+            document.getElementById('pj-samagri-box').classList.add('hidden');
+            document.getElementById('pj-samagri-list').innerHTML = r.samagri.map(item =>
+                `<label class="inline-flex items-center gap-2 text-slate-700 cursor-pointer"><input type="checkbox" class="accent-orange-600"><span>${item}</span></label>`
+            ).join('');
+            renderPoojanStep();
+        }
+
+        function togglePoojanSamagri() {
+            const box = document.getElementById('pj-samagri-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function renderPoojanStep() {
+            const r = POOJAN_RITUALS[activePoojanKey];
+            if (!r) return;
+            const st = r.steps[activePoojanStepIdx];
+            const total = r.steps.length;
+            document.getElementById('pj-step-counter').textContent = `चरण ${activePoojanStepIdx + 1} / ${total}`;
+            document.getElementById('pj-progress-bar').style.width = `${Math.round(((activePoojanStepIdx + 1) / total) * 100)}%`;
+            document.getElementById('pj-step-title').textContent = st.title;
+            document.getElementById('pj-step-mantra').textContent = st.mantra;
+            document.getElementById('pj-step-meaning').textContent = st.meaning;
+            document.getElementById('pj-step-action').textContent = st.action;
+            document.getElementById('pj-prev-btn').disabled = (activePoojanStepIdx === 0);
+            document.getElementById('pj-next-btn').textContent = (activePoojanStepIdx === total - 1) ? 'पूजन पूर्ण ✓' : 'अगला चरण →';
+            document.getElementById('pj-step-pills').innerHTML = r.steps.map((s, idx) =>
+                `<button type="button" onclick="jumpPoojanStep(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${idx === activePoojanStepIdx ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-orange-50'}">${idx + 1}</button>`
+            ).join('');
+        }
+
+        function movePoojanStep(delta) {
+            const r = POOJAN_RITUALS[activePoojanKey];
+            if (!r) return;
+            stopPoojanSpeech();
+            const next = activePoojanStepIdx + delta;
+            if (next < 0) return;
+            if (next >= r.steps.length) {
+                showToast('पूजन सफलतापूर्वक पूर्ण हुआ!');
+                return;
+            }
+            activePoojanStepIdx = next;
+            renderPoojanStep();
+        }
+
+        function jumpPoojanStep(idx) {
+            stopPoojanSpeech();
+            activePoojanStepIdx = idx;
+            renderPoojanStep();
+        }
+
+        function stopPoojanSpeech() {
+            if (typeof window !== 'undefined' && window.speechSynthesis) {
+                try { window.speechSynthesis.cancel(); } catch(e) {}
+            }
+            const b = document.getElementById('pj-speak-badge');
+            if (b) b.classList.add('hidden');
+        }
+
+        function speakCurrentPoojanStep() {
+            const r = POOJAN_RITUALS[activePoojanKey];
+            if (!r) return;
+            const st = r.steps[activePoojanStepIdx];
+            if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+                showToast('इस डिवाइस पर आवाज़ सुविधा उपलब्ध नहीं है।');
+                return;
+            }
+            stopPoojanSpeech();
+            const textToRead = `${st.title}. मंत्र: ${st.mantra.replace(/\n/g, ' ')}. अब आपको यह करना है: ${st.action}`;
+            const utt = new SpeechSynthesisUtterance(textToRead);
+            utt.lang = 'hi-IN';
+            utt.rate = 0.88;
+            const badge = document.getElementById('pj-speak-badge');
+            utt.onstart = () => { if (badge) badge.classList.remove('hidden'); };
+            utt.onend = () => {
+                if (badge) badge.classList.add('hidden');
+                const autoNext = document.getElementById('pj-auto-next')?.checked;
+                if (autoNext && activePoojanStepIdx < r.steps.length - 1) {
+                    activePoojanStepIdx++;
+                    renderPoojanStep();
+                    setTimeout(() => speakCurrentPoojanStep(), 700);
+                }
+            };
+            utt.onerror = () => { if (badge) badge.classList.add('hidden'); };
+            window.speechSynthesis.speak(utt);
         }
 
     </script>
