@@ -94,7 +94,51 @@
         html.theme-dark .text-slate-700, html.theme-dark .text-slate-600 { color: #cbd5e1 !important; }
         html.theme-dark .text-slate-500, html.theme-dark .text-slate-400 { color: #94a3b8 !important; }
         html.theme-dark input, html.theme-dark select, html.theme-dark textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
-        html.theme-dark #kundli-svg rect { fill: #0f172a !important; }
+        /* Charts ALWAYS stay White / Light theme even in Dark or System-Dark mode */
+        html.theme-dark #d1-charts-flex-wrap > div,
+        html.theme-dark #d1-secondary-chart-box,
+        html.theme-dark #d1-tertiary-chart-box {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        html.theme-dark #d1-secondary-title,
+        html.theme-dark #d1-tertiary-title {
+            color: #1e1b4b !important;
+        }
+        html.theme-dark #kundli-svg,
+        html.theme-dark #kundli-secondary-svg,
+        html.theme-dark #kundli-tertiary-svg,
+        html.theme-dark #varga-svg,
+        html.theme-dark #mahakundli-svg,
+        html.theme-dark #stock-life-svg {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-radius: 10px;
+        }
+        html.theme-dark #kundli-svg rect[fill="#ffffff"],
+        html.theme-dark #kundli-secondary-svg rect[fill="#ffffff"],
+        html.theme-dark #kundli-tertiary-svg rect[fill="#ffffff"],
+        html.theme-dark #varga-svg rect[fill="#ffffff"],
+        html.theme-dark #mahakundli-svg rect[fill="#ffffff"] {
+            fill: #ffffff !important;
+        }
+        html.theme-dark #kundli-svg rect[fill="none"],
+        html.theme-dark #kundli-secondary-svg rect[fill="none"],
+        html.theme-dark #kundli-tertiary-svg rect[fill="none"],
+        html.theme-dark #varga-svg rect[fill="none"],
+        html.theme-dark #mahakundli-svg rect[fill="none"] {
+            fill: none !important;
+        }
+        html.theme-dark #kundli-svg .house-poly,
+        html.theme-dark #kundli-secondary-svg .house-poly,
+        html.theme-dark #kundli-tertiary-svg .house-poly,
+        html.theme-dark #varga-svg .house-poly,
+        html.theme-dark #mahakundli-svg .house-poly {
+            stroke: #1e293b !important;
+        }
+        html.theme-dark #varga-svg .text-slate-900,
+        html.theme-dark #mahakundli-svg .text-slate-900 { color: #0f172a !important; }
         html.theme-dark header { background-color: #0f172a !important; border-color: #334155 !important; }
         html.theme-dark aside { background-color: #0f172a !important; border-color: #334155 !important; }
     </style>
@@ -191,7 +235,10 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-600 text-white flex items-center justify-center mb-3 sm:mb-5 group-hover:scale-105 transition-transform shadow-sm">
                     <i data-lucide="message-circle" class="w-6 h-6"></i>
                 </div>
-                <h2 class="text-sm sm:text-xl font-bold text-slate-900 mb-1 leading-tight" data-lang-en="AI Jyotishi" data-lang-hi="एआई ज्योतिषी">एआई ज्योतिषी</h2>
+                <div class="flex items-center justify-between gap-1 w-full mb-1">
+                    <h2 class="text-sm sm:text-xl font-bold text-slate-900 leading-tight truncate" data-lang-en="AI Jyotishi" data-lang-hi="एआई ज्योतिषी">एआई ज्योतिषी</h2>
+                    <span id="home-aij-soon-badge" class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-800 px-1.5 sm:px-2 py-0.5 rounded-full border border-amber-200 shrink-0" data-lang-en="Soon" data-lang-hi="जल्द">जल्द</span>
+                </div>
                 <p class="text-[11px] sm:text-sm text-slate-500 leading-snug w-full truncate" data-lang-en="Falcon & Navagraha Chat" data-lang-hi="Falcon व नवग्रह संवाद">Falcon व नवग्रह संवाद</p>
             </button>
         
@@ -434,6 +481,7 @@
                 <button type="button" onclick="selectPanchangFromMenu('planets')" id="pnav-planets" class="w-full text-left px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100" data-lang-en="Planets" data-lang-hi="ग्रह स्थिति">ग्रह स्थिति</button>
                 <button type="button" onclick="selectPanchangFromMenu('muhurat')" id="pnav-muhurat" class="w-full text-left px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100" data-lang-en="Muhurat" data-lang-hi="मुहूर्त">मुहूर्त</button>
                 <button type="button" onclick="selectPanchangFromMenu('festivals')" id="pnav-festivals" class="w-full text-left px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100" data-lang-en="Festivals (Tyohar)" data-lang-hi="त्योहार (सटीक तिथि)">त्योहार (सटीक तिथि)</button>
+                <button type="button" onclick="selectPanchangFromMenu('eclipses')" id="pnav-eclipses" class="w-full text-left px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100" data-lang-en="Eclipses (Grahan)" data-lang-hi="ग्रहण (सूर्य व चंद्र)">ग्रहण (सूर्य व चंद्र)</button>
             </nav>
         </aside>
 
@@ -447,6 +495,7 @@
                 <button type="button" onclick="setPanchangTab('planets')" id="pan-tab-planets" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 shrink-0" data-lang-en="Planets" data-lang-hi="ग्रह स्थिति">ग्रह स्थिति</button>
                 <button type="button" onclick="setPanchangTab('muhurat')" id="pan-tab-muhurat" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 shrink-0" data-lang-en="Muhurat" data-lang-hi="मुहूर्त">मुहूर्त</button>
                 <button type="button" onclick="setPanchangTab('festivals')" id="pan-tab-festivals" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 shrink-0" data-lang-en="Festivals" data-lang-hi="त्योहार">त्योहार</button>
+                <button type="button" onclick="setPanchangTab('eclipses')" id="pan-tab-eclipses" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 shrink-0" data-lang-en="Eclipses" data-lang-hi="ग्रहण">ग्रहण</button>
             </div>
 
             <div id="panchang-swipe-area" class="touch-pan-y min-h-[300px]">
@@ -457,6 +506,7 @@
                 <div id="pan-view-planets" class="hidden space-y-2"></div>
                 <div id="pan-view-muhurat" class="hidden space-y-3"></div>
                 <div id="pan-view-festivals" class="hidden space-y-3"></div>
+                <div id="pan-view-eclipses" class="hidden space-y-3"></div>
             </div>
         </div>
     </div>
@@ -744,6 +794,15 @@
         </header>
 
         <!-- Kundli Selector / New Entry Panel -->
+        <div id="aij-coming-soon-box" class="hidden flex-1 flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center">
+            <div class="w-full rounded-3xl bg-white border border-amber-200 shadow-sm p-8 space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl">✨</div>
+                <div class="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold" data-lang-en="Coming Soon" data-lang-hi="जल्द आ रहा है">जल्द आ रहा है</div>
+                <h3 class="text-xl font-extrabold text-slate-900" data-lang-en="AI Jyotishi • Falcon & Navagraha" data-lang-hi="एआई ज्योतिषी • Falcon व नवग्रह संवाद">एआई ज्योतिषी • Falcon व नवग्रह संवाद</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-lang-en="This feature is coming soon for everyone." data-lang-hi="यह सुविधा सामान्य उपयोगकर्ताओं के लिए जल्द ही उपलब्ध होगी।">यह सुविधा सामान्य उपयोगकर्ताओं के लिए जल्द ही उपलब्ध होगी।</p>
+                <button type="button" onclick="exitAIJyotishi()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm" data-lang-en="Go Back" data-lang-hi="वापस जाएँ">वापस जाएँ</button>
+            </div>
+        </div>
         <div id="aij-kundli-picker" class="p-4 max-w-4xl mx-auto w-full">
             <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -1851,6 +1910,8 @@
             const advPrashnaBtn = document.getElementById('adv-btn-prashna');
             const mkPrashnaBtn = document.getElementById('mk-mode-prashna');
             if (advPrashnaBtn) advPrashnaBtn.classList.toggle('hidden', !isAstrologerUnlocked);
+            const aijSoonBadge = document.getElementById('home-aij-soon-badge');
+            if (aijSoonBadge) aijSoonBadge.classList.toggle('hidden', isAstrologerUnlocked);
             if (mkPrashnaBtn) mkPrashnaBtn.classList.toggle('hidden', !isAstrologerUnlocked);
             if (isAstrologerUnlocked) {
                 if (homeBadge) homeBadge.classList.remove('hidden');
@@ -7002,7 +7063,7 @@
         }
 
         // ==================== दैनिक पंचांग (Overview, Choghadiya, Hora, Nakshatra, Planets) ====================
-        const PANCHANG_TABS = ['overview', 'choghadiya', 'hora', 'nakshatra', 'planets', 'muhurat', 'festivals'];
+        const PANCHANG_TABS = ['overview', 'choghadiya', 'hora', 'nakshatra', 'planets', 'muhurat', 'festivals', 'eclipses'];
         let activePanchangTab = 'overview';
 
         const TITHIS_HI = [
@@ -7246,16 +7307,106 @@
                 const altAbs = Math.abs(Math.round(mObj.alt * 10) / 10);
                 const dirHi = (typeof degToDirHi === 'function') ? degToDirHi(mObj.az) : `${Math.round(mObj.az)}°`;
                 const mRiseSet = (typeof findNextRiseSet === 'function') ? findNextRiseSet('Moon', moolRefDate, 26.2183, 78.1828) : { rise: '-', set: '-' };
+                const moonPhaseLabel = (
+                    panMoonElong < 10 || panMoonElong > 350 ? 'अमावस्या' :
+                    panMoonElong < 80 ? 'शुक्ल पक्ष (बढ़ता चंद्र)' :
+                    panMoonElong < 100 ? 'शुक्ल अष्टमी (अर्ध चंद्र)' :
+                    panMoonElong < 170 ? 'शुक्ल पक्ष (पूर्णिमा की ओर)' :
+                    panMoonElong <= 190 ? 'पूर्णिमा (पूर्ण चंद्र)' :
+                    panMoonElong < 260 ? 'कृष्ण पक्ष (घटता चंद्र)' :
+                    panMoonElong < 280 ? 'कृष्ण अष्टमी (अर्ध चंद्र)' :
+                    'कृष्ण पक्ष (अमावस्या की ओर)'
+                );
+                // Detect real special Moon appearances (preserving real NASA craters & maria via subtle multiply tint!)
+                let moonSpecialLabel = '';
+                let moonTintStyle = '';
+                let moonImgFilter = 'contrast(1.06) brightness(1.02)';
+                let moonGlow = '0 0 28px rgba(226,232,240,0.28)';
+                let moonScale = 'scale-[1.03]';
+
+                // 1) Blood Moon: Total Lunar Eclipse on this date
+                const yearEclipses = (typeof computeEclipsesForYear === 'function') ? computeEclipsesForYear(y) : [];
+                const isBloodMoon = yearEclipses.some(ec => !ec.isSolar && ec.subType === 'total' && ec.isoDate === dateStr);
+                const isPartialLunarEc = yearEclipses.some(ec => !ec.isSolar && ec.subType === 'partial' && ec.isoDate === dateStr);
+
+                // 2) Karwa Chauth (Kartik Krishna Chaturthi: Sun in Tula/Vrishchik [7,8], tithiIdx=18 in Oct-Nov)
+                const eveSnap = getPanchangSnapshot(new Date(y, m - 1, d, 20, 0, 0));
+                const isKarwaChauth = (m === 10 || m === 11) && [7, 8].includes(sObj.rashi) && (snap.tithiIdx === 18 || eveSnap.tithiIdx === 18);
+
+                // 3) Calendar Blue Moon (2nd Full Moon in the same month) & approximate Supermoon (perigee check)
+                let isBlueMoon = false;
+                let isSuperMoon = false;
+                if (panMoonElong >= 166 && panMoonElong <= 194) {
+                    const daysInMon = new Date(y, m, 0).getDate();
+                    let fullMoonDays = [];
+                    for (let dd = 1; dd <= daysInMon; dd++) {
+                        const sk = computeLiveAstronomy(new Date(y, m - 1, dd, 12, 0, 0), 26.2183, 78.1828).planets;
+                        const el = ((sk.Moon.tropLon - sk.Sun.tropLon) + 360) % 360;
+                        if (Math.abs(el - 180) <= 9.5) {
+                            if (fullMoonDays.length === 0 || dd - fullMoonDays[fullMoonDays.length - 1] > 10) fullMoonDays.push(dd);
+                        }
+                    }
+                    if (fullMoonDays.length >= 2 && Math.abs(d - fullMoonDays[fullMoonDays.length - 1]) <= 1) isBlueMoon = true;
+                    // Mean anomaly of Moon from J2000 for perigee (supermoon) proximity
+                    const jdNow = moolRefDate.getTime() / 86400000 + 2440587.5;
+                    const mpDeg = (((134.9634 + 13.064993 * (jdNow - 2451545.0)) % 360) + 360) % 360;
+                    if (Math.cos(mpDeg * Math.PI / 180) > 0.72) isSuperMoon = true;
+                }
+
+                if (isBloodMoon) {
+                    moonSpecialLabel = 'ब्लड मून (पूर्ण चंद्र ग्रहण)';
+                    moonTintStyle = 'background: radial-gradient(circle at 46% 44%, rgba(220,92,48,0.46) 0%, rgba(168,38,22,0.58) 72%, rgba(96,20,12,0.68) 100%); mix-blend-mode: multiply;';
+                    moonImgFilter = 'contrast(1.12) brightness(0.95) sepia(0.35)';
+                    moonGlow = '0 0 34px rgba(220,76,38,0.48)';
+                } else if (isPartialLunarEc) {
+                    moonSpecialLabel = 'आंशिक चंद्र ग्रहण';
+                    moonTintStyle = 'background: linear-gradient(125deg, rgba(168,42,24,0.42) 0%, rgba(168,42,24,0.12) 55%, rgba(255,255,255,0) 100%); mix-blend-mode: multiply;';
+                    moonGlow = '0 0 30px rgba(210,95,55,0.34)';
+                } else if (isKarwaChauth) {
+                    moonSpecialLabel = 'करवा चौथ का चंद्रमा';
+                    moonTintStyle = 'background: radial-gradient(circle at 50% 48%, rgba(245,148,72,0.30) 0%, rgba(216,96,42,0.40) 85%, rgba(180,68,28,0.46) 100%); mix-blend-mode: multiply;';
+                    moonImgFilter = 'contrast(1.08) brightness(1.00) sepia(0.18)';
+                    moonGlow = '0 0 30px rgba(235,120,52,0.38)';
+                } else if (isBlueMoon && isSuperMoon) {
+                    moonSpecialLabel = 'सुपर ब्लू मून';
+                    moonTintStyle = 'background: radial-gradient(circle at 50% 50%, rgba(185,220,255,0.18) 0%, rgba(130,185,255,0.28) 100%); mix-blend-mode: multiply;';
+                    moonImgFilter = 'contrast(1.08) brightness(1.10)';
+                    moonGlow = '0 0 36px rgba(165,210,255,0.46)';
+                    moonScale = 'scale-[1.06]';
+                } else if (isBlueMoon) {
+                    moonSpecialLabel = 'ब्लू मून';
+                    moonTintStyle = 'background: radial-gradient(circle at 50% 50%, rgba(190,224,255,0.16) 0%, rgba(135,190,255,0.26) 100%); mix-blend-mode: multiply;';
+                    moonImgFilter = 'contrast(1.07) brightness(1.06)';
+                    moonGlow = '0 0 32px rgba(165,212,255,0.40)';
+                } else if (isSuperMoon) {
+                    moonSpecialLabel = 'सुपर मून';
+                    moonImgFilter = 'contrast(1.08) brightness(1.10)';
+                    moonGlow = '0 0 36px rgba(241,245,249,0.48)';
+                    moonScale = 'scale-[1.06]';
+                }
+
                 panMoonHTML = `
-                    <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 border border-slate-800 shadow-sm flex flex-col items-center text-center gap-2">
-                        <canvas id="panchang-moon-canvas" width="88" height="88" class="w-20 h-20 sm:w-[88px] sm:h-[88px]"></canvas>
-                        <div class="text-xs font-bold ${panMoonAbove ? 'text-emerald-400' : 'text-amber-300'}">
+                    <div class="rounded-2xl bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-white p-5 border border-slate-700/80 shadow-md flex flex-col items-center text-center gap-2">
+                        <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden bg-black ring-1 ring-slate-600/50" style="box-shadow:${moonGlow};">
+                            <img id="panchang-moon-img"
+                                 src="https://commons.wikimedia.org/wiki/Special:FilePath/Full_moon.jpeg?width=512"
+                                 alt="वास्तविक चंद्रमा"
+                                 class="w-full h-full object-cover ${moonScale} select-none pointer-events-none"
+                                 style="filter: ${moonImgFilter};"
+                                 onerror="this.classList.add('hidden'); const fb=document.getElementById('panchang-moon-canvas'); if(fb) fb.classList.remove('hidden');" />
+                            ${moonTintStyle ? `<div class="absolute inset-0 pointer-events-none" style="${moonTintStyle}"></div>` : ''}
+                            <svg id="panchang-moon-shadow-svg" viewBox="0 0 100 100" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                            <canvas id="panchang-moon-canvas" width="144" height="144" class="hidden absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                        ${moonSpecialLabel ? `<div class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${isBloodMoon ? 'bg-rose-500/20 text-rose-200 border border-rose-400/40' : isKarwaChauth ? 'bg-orange-500/20 text-orange-200 border border-orange-400/40' : 'bg-sky-500/20 text-sky-200 border border-sky-400/40'}">${moonSpecialLabel}</div>` : ''}
+                        <div class="text-[11px] font-semibold text-indigo-200 tracking-wide">${moonPhaseLabel}</div>
+                        <div class="text-xs font-bold px-3 py-1 rounded-full ${panMoonAbove ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">
                             ${panMoonAbove ? `क्षितिज से ${altAbs}° ऊपर` : `क्षितिज से ${altAbs}° नीचे`}
                         </div>
                         <div class="text-sm font-extrabold tracking-wide text-white">
                             दिशा: ${dirHi} (${Math.round(mObj.az)}°)
                         </div>
-                        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-300 pt-1 border-t border-slate-800 w-full max-w-sm">
+                        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-300 pt-1.5 border-t border-slate-800/90 w-full max-w-sm">
                             <span>चमक: <b class="text-white">${illumPct}%</b></span>
                             <span>•</span>
                             <span>चंद्रोदय: <b class="text-slate-100">${mRiseSet.rise}</b></span>
@@ -7332,6 +7483,10 @@
                     </div>
                 </div>
             `;
+            const pMoonSvg = document.getElementById('panchang-moon-shadow-svg');
+            if (pMoonSvg && typeof renderMoonPhaseMaskSVG === 'function') {
+                renderMoonPhaseMaskSVG(pMoonSvg, panMoonElong, panMoonAbove);
+            }
             const pMoonCv = document.getElementById('panchang-moon-canvas');
             if (pMoonCv && typeof drawPanchangMoonCanvas === 'function') {
                 drawPanchangMoonCanvas(pMoonCv, panMoonElong, panMoonAbove);
@@ -7480,6 +7635,301 @@
             calcMainPanchangMuhurat();
             renderSomvatiAmavasyaSummary(y);
             renderPanchangFestivals(y);
+            renderPanchangEclipses(y);
+        }
+
+
+        // Real-time mathematical SVG terminator shadow mask layered over the real NASA Full Moon photo
+        function renderMoonPhaseMaskSVG(svgEl, elongDeg, isAbove) {
+            if (!svgEl) return;
+            const e = ((elongDeg % 360) + 360) % 360;
+            // e=0 -> New Moon (100% dark), e=90 -> First Qtr (left dark, right lit), e=180 -> Full Moon (0% dark, 100% lit), e=270 -> Last Qtr (right dark, left lit)
+            const opacity = isAbove ? 0.88 : 0.91;
+            const darkFill = `rgba(3,7,18,${opacity})`;
+            // Full Moon / Purnima (within ~10° of 180°, i.e., >=99% illuminated): completely clear, bright Full Moon!
+            if (e >= 170 && e <= 190) {
+                svgEl.innerHTML = '';
+                return;
+            }
+            // New Moon / Amavasya (within ~4° of 0°/360°): full soft shadow
+            if (e <= 4 || e >= 356) {
+                svgEl.innerHTML = `<circle cx="50" cy="50" r="51" fill="${darkFill}"/>`;
+                return;
+            }
+            const r = 50;
+            const cosE = Math.cos(e * Math.PI / 180);
+            const rx = Math.abs(cosE) * r;
+            const waxing = e < 180;
+            let dPath = '';
+            if (waxing) {
+                // Dark side on LEFT: outer arc (50,0) -> (50,100) via LEFT (sweep=0)
+                // Return UP (50,100) -> (50,0): crescent (cosE>0) curves RIGHT (sweep=0), gibbous (cosE<0) curves LEFT (sweep=1)
+                if (rx < 0.5) {
+                    dPath = `M 50 0 A ${r} ${r} 0 0 0 50 100 L 50 0 Z`;
+                } else {
+                    const sweep = cosE > 0 ? 0 : 1;
+                    dPath = `M 50 0 A ${r} ${r} 0 0 0 50 100 A ${rx.toFixed(2)} ${r} 0 0 ${sweep} 50 0 Z`;
+                }
+            } else {
+                // Dark side on RIGHT: outer arc (50,0) -> (50,100) via RIGHT (sweep=1)
+                // Return UP (50,100) -> (50,0): crescent (cosE>0) curves LEFT (sweep=1), gibbous (cosE<0) curves RIGHT (sweep=0)
+                if (rx < 0.5) {
+                    dPath = `M 50 0 A ${r} ${r} 0 0 1 50 100 L 50 0 Z`;
+                } else {
+                    const sweep = cosE > 0 ? 1 : 0;
+                    dPath = `M 50 0 A ${r} ${r} 0 0 1 50 100 A ${rx.toFixed(2)} ${r} 0 0 ${sweep} 50 0 Z`;
+                }
+            }
+            svgEl.innerHTML = `
+                <defs>
+                    <filter id="moon-term-blur" x="-10%" y="-10%" width="120%" height="120%">
+                        <feGaussianBlur stdDeviation="1.2" />
+                    </filter>
+                </defs>
+                <path d="${dPath}" fill="${darkFill}" filter="url(#moon-term-blur)" />
+            `;
+        }
+
+        // ==================== JEAN MEEUS ASTRONOMICAL ECLIPSE ENGINE (ANY YEAR 1900-2100) ====================
+        function jdeToDate(jde) {
+            return new Date((jde - 2440587.5) * 86400000);
+        }
+        function formatISTDate(dt) {
+            return dt.toLocaleDateString('hi-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        function formatISTTime(dt) {
+            return dt.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+        }
+        function formatISODateIST(dt) {
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(dt);
+            const g = t => parts.find(p => p.type === t)?.value || '';
+            return `${g('year')}-${g('month')}-${g('day')}`;
+        }
+
+        const _eclipseYearCache = {};
+        function computeEclipsesForYear(year) {
+            const y = parseInt(year, 10);
+            if (isNaN(y) || y < 1800 || y > 2200) return [];
+            if (_eclipseYearCache[y]) return _eclipseYearCache[y];
+
+            const rad = Math.PI / 180;
+            const norm = a => ((a % 360) + 360) % 360;
+            const kStart = Math.floor((y - 2000) * 12.3685) - 2;
+            const kEnd = Math.ceil((y - 2000 + 1) * 12.3685) + 2;
+            const results = [];
+
+            const rNameHi = r => (typeof RASHIS !== 'undefined' && RASHIS[r - 1]) ? RASHIS[r - 1].hindi : `राशि ${r}`;
+
+            const checkSyzygy = (kVal, isSolar) => {
+                const T = kVal / 1236.85;
+                const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+                let F = norm(160.7108 + 390.67050284 * kVal - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4);
+                // Fast rejection: eclipse only possible near lunar nodes (F ~ 0° or 180°)
+                if (Math.abs(Math.sin(F * rad)) > 0.36) return;
+
+                const E = 1 - 0.002516 * T - 0.0000074 * T2;
+                const M = norm(2.5534 + 29.10535670 * kVal - 0.0000014 * T2 - 0.00000011 * T3);
+                const Mp = norm(201.5643 + 385.81693528 * kVal + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4);
+                const Om = norm(124.7746 - 1.56375588 * kVal + 0.0020672 * T2 + 0.00000215 * T3);
+
+                let JDE = 2451550.09766 + 29.530588861 * kVal + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
+                const F1 = F - 0.02665 * Math.sin(Om * rad);
+                const A1 = 299.77 + 0.107408 * kVal - 0.009173 * T2;
+
+                if (isSolar) {
+                    JDE += -0.4075 * Math.sin(Mp * rad) + 0.1721 * E * Math.sin(M * rad)
+                        + 0.0161 * Math.sin(2 * Mp * rad) - 0.0097 * Math.sin(2 * F1 * rad)
+                        + 0.0073 * E * Math.sin((Mp - M) * rad) - 0.0050 * E * Math.sin((Mp + M) * rad)
+                        - 0.0023 * Math.sin((Mp - 2 * F1) * rad) + 0.0021 * E * Math.sin(2 * M * rad)
+                        + 0.0012 * Math.sin((Mp + 2 * F1) * rad) + 0.0006 * E * Math.sin((2 * Mp + M) * rad)
+                        - 0.0004 * Math.sin(3 * Mp * rad) - 0.0003 * E * Math.sin((M + 2 * F1) * rad)
+                        + 0.0003 * Math.sin(A1 * rad) - 0.0002 * E * Math.sin((M - 2 * F1) * rad)
+                        - 0.0002 * E * Math.sin((2 * Mp - M) * rad) - 0.0002 * Math.sin(Om * rad);
+                } else {
+                    JDE += -0.4065 * Math.sin(Mp * rad) + 0.1727 * E * Math.sin(M * rad)
+                        + 0.0161 * Math.sin(2 * Mp * rad) - 0.0097 * Math.sin(2 * F1 * rad)
+                        + 0.0073 * E * Math.sin((Mp - M) * rad) - 0.0050 * E * Math.sin((Mp + M) * rad)
+                        - 0.0023 * Math.sin((Mp - 2 * F1) * rad) + 0.0021 * E * Math.sin(2 * M * rad)
+                        + 0.0012 * Math.sin((Mp + 2 * F1) * rad) + 0.0006 * E * Math.sin((2 * Mp + M) * rad)
+                        - 0.0004 * Math.sin(3 * Mp * rad) - 0.0003 * E * Math.sin((M + 2 * F1) * rad)
+                        + 0.0003 * Math.sin(A1 * rad) - 0.0002 * E * Math.sin((M - 2 * F1) * rad)
+                        - 0.0002 * E * Math.sin((2 * Mp - M) * rad) - 0.0002 * Math.sin(Om * rad);
+                }
+
+                const P = 0.2070 * E * Math.sin(M * rad) + 0.0024 * E * Math.sin(2 * M * rad)
+                    - 0.0392 * Math.sin(Mp * rad) + 0.0116 * Math.sin(2 * Mp * rad)
+                    - 0.0073 * E * Math.sin((Mp + M) * rad) + 0.0067 * E * Math.sin((Mp - M) * rad)
+                    + 0.0118 * Math.sin(2 * F1 * rad);
+                const Q = 5.2207 - 0.0048 * E * Math.cos(M * rad) + 0.0020 * E * Math.cos(2 * M * rad)
+                    - 0.3299 * Math.cos(Mp * rad) - 0.0060 * E * Math.cos((Mp + M) * rad)
+                    + 0.0041 * E * Math.cos((Mp - M) * rad);
+                const W = Math.abs(Math.cos(F1 * rad));
+                const gamma = (P * Math.cos(F1 * rad) + Q * Math.sin(F1 * rad)) * (1 - 0.0048 * W);
+                const u = 0.0059 + 0.0046 * E * Math.cos(M * rad) - 0.0182 * Math.cos(Mp * rad)
+                    + 0.0004 * Math.cos(2 * Mp * rad) - 0.0005 * Math.cos((M + Mp) * rad);
+
+                let typeHi = '', subType = '', halfDurMin = 110, magnitude = 0;
+                if (isSolar) {
+                    if (Math.abs(gamma) > 1.5433 + u) return;
+                    if (Math.abs(gamma) < 0.9972) {
+                        if (u < 0) { typeHi = 'पूर्ण सूर्य ग्रहण'; subType = 'total'; halfDurMin = 165; }
+                        else if (u > 0.0047) { typeHi = 'वलयाकार सूर्य ग्रहण'; subType = 'annular'; halfDurMin = 175; }
+                        else { typeHi = 'संकर (हाइब्रिड) सूर्य ग्रहण'; subType = 'hybrid'; halfDurMin = 168; }
+                        magnitude = Math.max(0.95, 1.0 + (0.02 - u));
+                    } else {
+                        typeHi = 'आंशिक सूर्य ग्रहण'; subType = 'partial';
+                        magnitude = Math.max(0.05, Math.min(0.99, (1.5433 + u - Math.abs(gamma)) / (0.5461 + 2 * u)));
+                        halfDurMin = Math.round(65 + magnitude * 80);
+                    }
+                } else {
+                    const magPen = (1.5573 + u - Math.abs(gamma)) / 0.5450;
+                    const magUmb = (1.0128 - u - Math.abs(gamma)) / 0.5450;
+                    if (magPen <= 0) return;
+                    if (magUmb >= 1.0) {
+                        typeHi = 'पूर्ण चंद्र ग्रहण'; subType = 'total';
+                        magnitude = magUmb;
+                        halfDurMin = 165;
+                    } else if (magUmb > 0.0) {
+                        typeHi = 'आंशिक चंद्र ग्रहण'; subType = 'partial';
+                        magnitude = magUmb;
+                        halfDurMin = Math.round(95 + Math.min(1, magUmb) * 60);
+                    } else {
+                        typeHi = 'उपच्छाया चंद्र ग्रहण'; subType = 'penumbral';
+                        magnitude = magPen;
+                        halfDurMin = Math.round(80 + Math.min(1, magPen) * 55);
+                    }
+                }
+
+                // Subtract approximate Delta-T (~69s for modern years) to convert TT -> UTC
+                const peakDt = jdeToDate(JDE - (69 / 86400));
+                const istYear = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(peakDt));
+                if (istYear !== y) return;
+
+                const startDt = new Date(peakDt.getTime() - halfDurMin * 60000);
+                const endDt = new Date(peakDt.getTime() + halfDurMin * 60000);
+
+                // Determine exact Vedic Rashi, Nakshatra & Node (Rahu vs Ketu)
+                const sky = computeLiveAstronomy(peakDt, 22.0, 78.0).planets;
+                const lum = isSolar ? sky.Sun : sky.Moon;
+                const rashiNum = lum.rashi;
+                const nakName = (typeof NAKSHATRAS_HI !== 'undefined' && NAKSHATRAS_HI[lum.nakIdx]) ? NAKSHATRAS_HI[lum.nakIdx] : '';
+
+                // Ascending node F ~ 0° (Rahu), Descending node F ~ 180° (Ketu)
+                const fDist0 = Math.min(F, 360 - F);
+                const fDist180 = Math.abs(F - 180);
+                const node = (fDist0 <= fDist180) ? 'राहु' : 'केतु';
+
+                // Classically affected Rashis: primary (same), 7th (opposite), plus 4th, 8th, 12th
+                const affectedPrimary = [rashiNum, ((rashiNum + 5) % 12) + 1];
+                const affectedModerate = [((rashiNum + 2) % 12) + 1, ((rashiNum + 6) % 12) + 1, ((rashiNum + 10) % 12) + 1];
+
+                results.push({
+                    isSolar,
+                    kindHi: isSolar ? 'सूर्य ग्रहण' : 'चंद्र ग्रहण',
+                    typeHi,
+                    subType,
+                    node,
+                    rashiNum,
+                    rashiHi: rNameHi(rashiNum),
+                    nakName,
+                    peakDt,
+                    startDt,
+                    endDt,
+                    dateStr: formatISTDate(peakDt),
+                    isoDate: formatISODateIST(peakDt),
+                    startTime: formatISTTime(startDt),
+                    peakTime: formatISTTime(peakDt),
+                    endTime: formatISTTime(endDt),
+                    magnitude: Number(magnitude.toFixed(2)),
+                    affectedPrimary,
+                    affectedModerate
+                });
+            };
+
+            for (let k = kStart; k <= kEnd; k++) {
+                checkSyzygy(k, true);
+                checkSyzygy(k + 0.5, false);
+            }
+            results.sort((a, b) => a.peakDt.getTime() - b.peakDt.getTime());
+            _eclipseYearCache[y] = results;
+            return results;
+        }
+
+        function shiftEclipseYear(delta) {
+            const inp = document.getElementById('eclipse-year-input');
+            const cur = inp ? parseInt(inp.value, 10) : new Date().getFullYear();
+            renderPanchangEclipses((isNaN(cur) ? new Date().getFullYear() : cur) + delta);
+        }
+
+        function renderPanchangEclipses(year) {
+            const container = document.getElementById('pan-view-eclipses');
+            if (!container) return;
+            const y = Math.max(1900, Math.min(2100, parseInt(year, 10) || new Date().getFullYear()));
+            const list = computeEclipsesForYear(y);
+            const rNameHi = r => (typeof RASHIS !== 'undefined' && RASHIS[r - 1]) ? RASHIS[r - 1].hindi : `राशि ${r}`;
+
+            const cardsHTML = list.length === 0
+                ? `<div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">वर्ष ${y} में कोई प्रमुख ग्रहण नहीं मिला।</div>`
+                : list.map(ec => {
+                    const isSol = ec.isSolar;
+                    const bgCls = isSol
+                        ? 'bg-gradient-to-br from-amber-50 to-orange-50/70 border-amber-200'
+                        : 'bg-gradient-to-br from-indigo-50 to-slate-50 border-indigo-200';
+                    const badgeCls = isSol
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-indigo-700 text-white';
+                    const nodeCls = ec.node === 'राहु'
+                        ? 'bg-purple-100 text-purple-900 border-purple-300'
+                        : 'bg-rose-100 text-rose-900 border-rose-300';
+                    return `
+                        <div class="rounded-2xl border p-4 shadow-xs space-y-2.5 ${bgCls}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${ec.typeHi}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${nodeCls}">${ec.node} ग्रस्त</span>
+                                </div>
+                                <span class="text-xs font-extrabold text-slate-800">${ec.dateStr}</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1">
+                                <div class="bg-white/80 rounded-xl px-3 py-2 border border-slate-200/80">
+                                    <div class="text-[10px] font-bold text-slate-500">समय (IST लगभग)</div>
+                                    <div class="font-bold text-slate-900 mt-0.5">${ec.startTime} – ${ec.endTime}</div>
+                                    <div class="text-[10px] text-slate-600">मध्य (शिखर): ${ec.peakTime}</div>
+                                </div>
+                                <div class="bg-white/80 rounded-xl px-3 py-2 border border-slate-200/80">
+                                    <div class="text-[10px] font-bold text-slate-500">राशि व नक्षत्र</div>
+                                    <div class="font-bold text-slate-900 mt-0.5">${ec.rashiHi} राशि</div>
+                                    <div class="text-[10px] text-slate-600">${ec.nakName || '-'} नक्षत्र • ${ec.node} द्वारा</div>
+                                </div>
+                                <div class="bg-white/80 rounded-xl px-3 py-2 border border-slate-200/80">
+                                    <div class="text-[10px] font-bold text-slate-500">मुख्य प्रभावित राशियाँ</div>
+                                    <div class="font-bold text-rose-800 mt-0.5">${ec.affectedPrimary.map(rNameHi).join(', ')}</div>
+                                    <div class="text-[10px] text-slate-600">मध्यम असर: ${ec.affectedModerate.map(rNameHi).join(', ')}</div>
+                                </div>
+                            </div>
+                            <div class="text-[11px] text-slate-600 leading-snug pt-0.5">
+                                नोट: समय खगोलीय गणना (IST) पर आधारित है; स्थानीय दृश्यता व सूतक स्थान के अनुसार बदलते हैं।
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">सूर्य व चंद्र ग्रहण (${y})</h3>
+                        <p class="text-[11px] text-slate-500">कुल ${list.length} ग्रहण • किसी भी साल का चयन करें</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="shiftEclipseYear(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800">‹</button>
+                        <input type="number" id="eclipse-year-input" value="${y}" min="1900" max="2100"
+                               onchange="renderPanchangEclipses(this.value)"
+                               class="w-20 px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-center text-xs font-bold text-slate-900">
+                        <button type="button" onclick="shiftEclipseYear(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800">›</button>
+                    </div>
+                </div>
+                <div class="space-y-3">${cardsHTML}</div>
+            `;
         }
 
         function renderPanchangFestivals(year) {
@@ -10882,8 +11332,20 @@
         function openAIJyotishiFromHome() {
             aijOrigin = 'home';
             showView('ai-jyotishi');
-            document.getElementById('aij-back-btn').textContent = '← होम';
-            document.getElementById('aij-toggle-selector-btn').classList.remove('hidden');
+            document.getElementById('aij-back-btn').textContent = currentLang === 'en' ? '← Home' : '← होम';
+            const csBox = document.getElementById('aij-coming-soon-box');
+            const pkBox = document.getElementById('aij-kundli-picker');
+            const msBox = document.getElementById('aij-main-stage');
+            const tgBtn = document.getElementById('aij-toggle-selector-btn');
+            if (!isAstrologerUnlocked) {
+                if (csBox) { csBox.classList.remove('hidden'); csBox.classList.add('flex'); }
+                if (pkBox) pkBox.classList.add('hidden');
+                if (msBox) msBox.classList.add('hidden');
+                if (tgBtn) tgBtn.classList.add('hidden');
+                return;
+            }
+            if (csBox) { csBox.classList.add('hidden'); csBox.classList.remove('flex'); }
+            if (tgBtn) tgBtn.classList.remove('hidden');
             setAIJPickerTab('new');
             renderAIJSavedList();
             document.getElementById('aij-kundli-picker').classList.remove('hidden');
@@ -10899,7 +11361,19 @@
             aijOrigin = 'workspace';
             toggleWorkspaceSidebar(false);
             showView('ai-jyotishi');
-            document.getElementById('aij-back-btn').textContent = '← कुंडली पर लौटें';
+            document.getElementById('aij-back-btn').textContent = currentLang === 'en' ? '← Back to Chart' : '← कुंडली पर लौटें';
+            const csBox = document.getElementById('aij-coming-soon-box');
+            const pkBox = document.getElementById('aij-kundli-picker');
+            const msBox = document.getElementById('aij-main-stage');
+            const tgBtn = document.getElementById('aij-toggle-selector-btn');
+            if (!isAstrologerUnlocked) {
+                if (csBox) { csBox.classList.remove('hidden'); csBox.classList.add('flex'); }
+                if (pkBox) pkBox.classList.add('hidden');
+                if (msBox) msBox.classList.add('hidden');
+                if (tgBtn) tgBtn.classList.add('hidden');
+                return;
+            }
+            if (csBox) { csBox.classList.add('hidden'); csBox.classList.remove('flex'); }
             document.getElementById('aij-toggle-selector-btn').classList.add('hidden');
             document.getElementById('aij-kundli-picker').classList.add('hidden');
             bindAIJToCurrentChart();
@@ -11531,6 +12005,7 @@
 
         function handleFalconSubmit(e) {
             e.preventDefault();
+            if (!isAstrologerUnlocked) return;
             const inp = document.getElementById('falcon-input');
             const q = inp.value.trim();
             if (!q) return;
@@ -12060,6 +12535,7 @@
 
         function handleAIJPlanetSubmit(e) {
             e.preventDefault();
+            if (!isAstrologerUnlocked) return;
             const inp = document.getElementById('aij-pchat-input');
             const q = inp.value.trim();
             if (!q) return;
@@ -12333,7 +12809,26 @@
                 { w: 'बाहरी/ऑनलाइन कार्यों में गति', m: 'अनियंत्रित खर्च पर लगाम लगाएं', h: 'नींद पूरी लें' }
             ];
 
-            const rfHtml = RASHIS.map((r, idx) => {
+            // Check if any Solar/Lunar eclipse occurs on this date or within ±2 days
+            const selYear = dt.getFullYear();
+            const nearbyEclipses = [
+                ...(typeof computeEclipsesForYear === 'function' ? computeEclipsesForYear(selYear) : []),
+                ...(dt.getMonth() === 0 && typeof computeEclipsesForYear === 'function' ? computeEclipsesForYear(selYear - 1) : []),
+                ...(dt.getMonth() === 11 && typeof computeEclipsesForYear === 'function' ? computeEclipsesForYear(selYear + 1) : [])
+            ].filter(ec => Math.abs(ec.peakDt.getTime() - dt.getTime()) <= 2.5 * 86400000);
+
+            const rfEclipseBanner = nearbyEclipses.length > 0 ? nearbyEclipses.map(ec => {
+                const isExact = ec.isoDate === dateStr;
+                return `<div class="col-span-full rounded-2xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-3.5 sm:p-4 border border-purple-500/40 shadow-sm text-xs space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-amber-300">⚠ ${isExact ? 'आज ग्रहण है:' : 'निकटवर्ती ग्रहण प्रभाव:'} ${ec.typeHi} (${ec.node} ग्रस्त)</span>
+                        <span class="text-[11px] text-purple-200">${ec.dateStr} • ${ec.startTime}–${ec.endTime}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-200">राशि: <b>${ec.rashiHi}</b> (${ec.nakName}) • मुख्य प्रभावित राशियाँ: <b>${ec.affectedPrimary.map(rName).join(', ')}</b> • मध्यम असर: ${ec.affectedModerate.map(rName).join(', ')}।</div>
+                </div>`;
+            }).join('') : '';
+
+            const rfHtml = rfEclipseBanner + RASHIS.map((r, idx) => {
                 const rNum = idx + 1;
                 const sc = computeTransitScoreFromMoon(sky, rNum);
                 const moonH = ((sky.Moon.rashi - rNum + 12) % 12) + 1;
@@ -12345,10 +12840,15 @@
                 const badgeCls = sc >= 72 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : sc >= 52 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200';
                 const badgeTxt = sc >= 72 ? `शुभ • ${sc}%` : sc >= 52 ? `सामान्य • ${sc}%` : `सावधानी • ${sc}%`;
                 const luckyNum = ((rNum + dt.getDate() + sky.Moon.rashi) % 9) + 1;
+                const ecHit = nearbyEclipses.find(ec => ec.affectedPrimary.includes(rNum) || ec.affectedModerate.includes(rNum));
+                const ecIsPrimary = ecHit ? ecHit.affectedPrimary.includes(rNum) : false;
+                const ecBadge = ecHit ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ecIsPrimary ? 'bg-purple-700 text-white' : 'bg-purple-100 text-purple-900 border border-purple-300'}">${ecIsPrimary ? 'ग्रहण प्रभाव (मुख्य)' : 'ग्रहण असर (मध्यम)'}</span>` : '';
+                const ecNote = ecHit ? `<div class="rounded-xl px-3 py-2 text-[11px] ${ecIsPrimary ? 'bg-purple-50 text-purple-950 border border-purple-300' : 'bg-purple-50/60 text-purple-900 border border-purple-200'}"><b>${ecHit.typeHi} (${ecHit.node} ग्रस्त, ${ecHit.rashiHi} राशि):</b> ${ecIsPrimary ? 'आपकी राशि पर सीधा ग्रहण प्रभाव है—बड़े निर्णय, वाद-विवाद व जोखिम से बचें।' : 'हल्का ग्रहण प्रभाव सक्रिय है—मानसिक शांति व संयम बनाए रखें।'}</div>` : '';
                 return `<div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                         <div class="font-extrabold text-sm sm:text-base text-slate-900">${r.hindi} <span class="text-xs font-medium text-slate-400">(${r.enName})</span></div>
                         <div class="flex items-center gap-1.5">
+                            ${ecBadge}
                             ${sade ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">${sade}</span>` : ''}
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeTxt}</span>
                         </div>
@@ -12359,6 +12859,7 @@
                     <div class="text-[11px] text-slate-600">
                         गोचर चंद्र <b>${moonH}वाँ</b> (${vedhaMoon ? 'वेध प्रभाव सक्रिय' : 'स्पष्ट'}), गुरु <b>${jupH}वाँ</b>, शनि <b>${satH}वाँ</b>।
                     </div>
+                    ${ecNote}
                     <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
                         <span>शुभ रंग: <b class="text-slate-800">${colors[idx]}</b></span>
                         <span>शुभ अंक: <b class="text-slate-800">${luckyNum}</b></span>
@@ -12646,11 +13147,9 @@
                 vLbl.textContent = 'Version 1.2.2';
                 uLbl.innerHTML = 'Last Updated: <b class="text-slate-900">23 December 2026</b>';
                 listEl.innerHTML = [
+                    'Eclipses added to Panchang',
                     'Live Moon status added to Panchang',
-                    'Panchang layout redesigned',
-                    'Saved Charts click fix',
-                    'Uniform home card font sizes',
-                    'Unused code removed',
+                    'Eclipse impact added to Horoscope',
                     'Bug fixes',
                     'Overall stability improved'
                 ].map(t => `<li>${t}</li>`).join('');
@@ -12658,11 +13157,9 @@
                 vLbl.textContent = 'वर्जन 1.2.2';
                 uLbl.innerHTML = 'अंतिम अपडेट: <b class="text-slate-900">23 दिसंबर 2026</b>';
                 listEl.innerHTML = [
-                    'पंचांग में चंद्र स्थिति जोड़ी गई',
-                    'पंचांग डिज़ाइन सुधारा गया',
-                    'सेव कुंडलियों की त्रुटि सुधारी गई',
-                    'होम कार्ड का समान फ़ॉन्ट आकार',
-                    'अनावश्यक कोड हटाया गया',
+                    'पंचांग में ग्रहण जोड़ा गया',
+                    'पंचांग में वास्तविक चंद्र स्थिति जोड़ी गई',
+                    'राशिफल में ग्रहण प्रभाव जोड़ा गया',
                     'त्रुटियाँ सुधारी गईं',
                     'समग्र स्थिरता बेहतर की गई'
                 ].map(t => `<li>${t}</li>`).join('');
@@ -12695,39 +13192,110 @@
                 if (mq.addEventListener) mq.addEventListener('change', () => { if (currentThemeMode === 'system') applyAppTheme('system'); });
             }
         })();
-        // Clean real-time Moon phase disc renderer for Panchang
+        // Realistic 3D spherical Moon phase renderer with lunar maria, subtle craters & exact elongation shading
         function drawPanchangMoonCanvas(canvasEl, elongDeg, isAbove) {
             if (!canvasEl) return;
             const ctx = canvasEl.getContext('2d');
             if (!ctx) return;
             const w = canvasEl.width, h = canvasEl.height;
-            const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.36;
+            const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.38;
             ctx.clearRect(0, 0, w, h);
-            // Soft outer glow
-            const glow = ctx.createRadialGradient(cx, cy, r * 0.65, cx, cy, r * 1.38);
-            glow.addColorStop(0, isAbove ? 'rgba(241,245,249,0.38)' : 'rgba(148,163,184,0.16)');
-            glow.addColorStop(1, 'rgba(15,23,42,0)');
+
+            // Soft starry night halo behind the Moon
+            const glow = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r * 1.32);
+            glow.addColorStop(0, isAbove ? 'rgba(226,232,240,0.42)' : 'rgba(148,163,184,0.20)');
+            glow.addColorStop(0.55, isAbove ? 'rgba(148,163,184,0.14)' : 'rgba(71,85,105,0.08)');
+            glow.addColorStop(1, 'rgba(2,6,23,0)');
             ctx.fillStyle = glow;
-            ctx.beginPath(); ctx.arc(cx, cy, r * 1.38, 0, Math.PI * 2); ctx.fill();
-            // Dark disc
-            ctx.fillStyle = '#334155';
-            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-            // Illuminated phase from real Sun-Moon elongation
-            const k = (1 - Math.cos(elongDeg * Math.PI / 180)) / 2;
-            const waxing = elongDeg <= 180;
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.fillStyle = isAbove ? '#f8fafc' : '#cbd5e1';
-            ctx.beginPath();
-            ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, !waxing);
-            const rx = r * (1 - 2 * k);
-            ctx.ellipse(0, 0, Math.abs(rx), r, 0, Math.PI / 2, -Math.PI / 2, (waxing ? rx < 0 : rx > 0));
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-            // Crisp rim
-            ctx.strokeStyle = isAbove ? 'rgba(226,232,240,0.65)' : 'rgba(148,163,184,0.4)';
-            ctx.lineWidth = 1.25;
+            ctx.beginPath(); ctx.arc(cx, cy, r * 1.32, 0, Math.PI * 2); ctx.fill();
+
+            // Subtle background stars
+            const stars = [[0.14,0.18,1.1],[0.86,0.22,0.9],[0.2,0.82,0.8],[0.84,0.78,1.2],[0.09,0.52,0.7],[0.92,0.48,0.8]];
+            ctx.fillStyle = 'rgba(226,232,240,0.55)';
+            stars.forEach(([sx, sy, sr]) => { ctx.beginPath(); ctx.arc(sx * w, sy * h, sr, 0, Math.PI * 2); ctx.fill(); });
+
+            // Exact sunlight vector from Sun-Moon elongation (0=New, 90=Waxing Qtr right lit, 180=Full, 270=Waning Qtr left lit)
+            const rad = ((elongDeg % 360) + 360) % 360 * Math.PI / 180;
+            const lx = Math.sin(rad);
+            const lz = -Math.cos(rad);
+            const ly = -0.10;
+            const lLen = Math.hypot(lx, ly, lz);
+            const sx = lx / lLen, sy = ly / lLen, sz = lz / lLen;
+
+            // Major approximate lunar maria patches in normalized sphere coordinates (x, y, rx, ry, darkness)
+            const maria = [
+                [-0.28, -0.22, 0.24, 0.20, 0.26], // Mare Imbrium
+                [ 0.14, -0.26, 0.17, 0.15, 0.24], // Mare Serenitatis
+                [ 0.30, -0.02, 0.18, 0.14, 0.27], // Mare Tranquillitatis
+                [ 0.42,  0.14, 0.13, 0.11, 0.24], // Mare Fecunditatis
+                [-0.44,  0.04, 0.20, 0.26, 0.25], // Oceanus Procellarum
+                [-0.22,  0.22, 0.16, 0.12, 0.20], // Mare Nubium
+                [ 0.56, -0.14, 0.09, 0.08, 0.22]  // Mare Crisium
+            ];
+
+            const img = ctx.createImageData(w, h);
+            const data = img.data;
+            for (let py = 0; py < h; py++) {
+                const dy = (py - cy) / r;
+                const dy2 = dy * dy;
+                if (dy2 > 1.04) continue;
+                for (let px = 0; px < w; px++) {
+                    const dx = (px - cx) / r;
+                    const d2 = dx * dx + dy2;
+                    if (d2 > 1.02) continue;
+
+                    const edgeAA = d2 > 0.96 ? Math.max(0, 1 - (Math.sqrt(d2) - Math.sqrt(0.96)) / (Math.sqrt(1.02) - Math.sqrt(0.96))) : 1;
+                    const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, d2)));
+
+                    // Base lunar surface albedo with maria & fine craters
+                    let albedo = 0.86;
+                    for (let i = 0; i < maria.length; i++) {
+                        const m = maria[i];
+                        const mx = (dx - m[0]) / m[2];
+                        const my = (dy - m[1]) / m[3];
+                        const md = mx * mx + my * my;
+                        if (md < 1.35) {
+                            const fall = Math.exp(-md * 2.2);
+                            albedo -= m[4] * fall;
+                        }
+                    }
+                    // Deterministic fine texture / crater micro-shading
+                    const tex = Math.sin(dx * 19.3 + dy * 7.1) * Math.cos(dy * 23.7 - dx * 5.9) * 0.045
+                              + Math.sin(dx * 41.2 - dy * 31.4) * 0.02;
+                    albedo = Math.max(0.32, Math.min(0.97, albedo + tex));
+
+                    // Lambertian + subtle Lommel-Seeliger limb brightness (realistic Moon falloff)
+                    const dot = dx * sx + dy * sy + nz * sz;
+                    let lit = 0;
+                    if (dot > -0.04) {
+                        const diff = Math.max(0, (dot + 0.04) / 1.04);
+                        const ls = diff / Math.max(0.38, diff + nz * 0.42);
+                        lit = Math.pow(ls, 0.72) * 0.92 + diff * 0.16;
+                    }
+                    // Gentle Earthshine on dark side so crescent & New Moon still look like a real Moon sphere
+                    const earthshine = (isAbove ? 0.14 : 0.11) * (0.72 + 0.28 * nz);
+                    const shade = Math.min(1.0, earthshine + lit * (isAbove ? 0.94 : 0.82));
+
+                    const base = albedo * shade;
+                    const rr = Math.round(Math.min(255, base * (238 + 14 * lit)));
+                    const gg = Math.round(Math.min(255, base * (236 + 12 * lit)));
+                    const bb = Math.round(Math.min(255, base * (228 + 18 * (1 - lit) + 6 * lit)));
+
+                    const idx = (py * w + px) * 4;
+                    data[idx] = rr;
+                    data[idx + 1] = gg;
+                    data[idx + 2] = bb;
+                    data[idx + 3] = Math.round(255 * edgeAA);
+                }
+            }
+            const off = document.createElement('canvas');
+            off.width = w; off.height = h;
+            off.getContext('2d').putImageData(img, 0, 0);
+            ctx.drawImage(off, 0, 0);
+
+            // Subtle crisp lunar limb ring
+            ctx.strokeStyle = isAbove ? 'rgba(241,245,249,0.28)' : 'rgba(148,163,184,0.22)';
+            ctx.lineWidth = 1;
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
         }
 
