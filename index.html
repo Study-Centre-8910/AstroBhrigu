@@ -733,7 +733,6 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
-                <button type="button" onclick="toggleCompassInvert()" id="cmp-invert-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold">⇄ उलटें</button>
                 <button type="button" onclick="enableCompassSensor()" id="cmp-sensor-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🧭 सेंसर</button>
             </div>
         </header>
@@ -742,7 +741,7 @@
             <div class="w-full rounded-3xl bg-white border border-slate-200 shadow-sm p-6 flex flex-col items-center space-y-4">
                 <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
                     <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[16px] border-b-rose-600 absolute -top-2 z-20"></div>
-                    <svg id="compass-dial-svg" viewBox="0 0 300 300" class="w-full h-full transition-transform duration-75 ease-out">
+                    <svg id="compass-dial-svg" viewBox="0 0 300 300" class="w-full h-full" style="will-change: transform;">
                         <circle cx="150" cy="150" r="140" fill="#f8fafc" stroke="#cbd5e1" stroke-width="4"/>
                         <circle cx="150" cy="150" r="118" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
                         <polygon points="150,24 140,150 160,150" fill="#e11d48"/>
@@ -768,7 +767,7 @@
 
             <div class="w-full rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                 <label class="flex justify-between text-xs font-bold text-slate-700"><span>मैनुअल घुमाएं (सेंसर न होने पर)</span><span id="cmp-slider-val">0°</span></label>
-                <input type="range" id="cmp-manual-slider" min="0" max="359" value="0" oninput="setCompassHeading(Number(this.value))" class="w-full accent-emerald-600">
+                <input type="range" id="cmp-manual-slider" min="0" max="359" value="0" oninput="setCompassHeading(Number(this.value), true)" class="w-full accent-emerald-600">
             </div>
         </main>
     </div>
@@ -13042,32 +13041,47 @@
 
 
 
-        // ==================== LIVE COMPASS (Fixed Android True North + Invert Toggle) ====================
+        // ==================== LIVE COMPASS (Auto-Start + Liquid-Damped North Stability) ====================
         let cmpSensorOn = false;
-        let cmpInverted = false;
-        let cmpLastRaw = 0;
+        let cmpOrientHandler = null;
+        let cmpSmoothHeading = null;
+        let cmpDisplayAngle = 0;
 
         function openCompassView() {
             showView('compass');
-            setCompassHeading(Number(document.getElementById('cmp-manual-slider')?.value || 0));
+            cmpSmoothHeading = null;
+            setCompassHeading(Number(document.getElementById('cmp-manual-slider')?.value || 0), true);
+            enableCompassSensor();
         }
         function closeCompassView() {
+            if (cmpOrientHandler) {
+                window.removeEventListener('deviceorientationabsolute', cmpOrientHandler, true);
+                window.removeEventListener('deviceorientation', cmpOrientHandler, true);
+                cmpOrientHandler = null;
+            }
+            cmpSensorOn = false;
             showView('home');
         }
-        function toggleCompassInvert() {
-            cmpInverted = !cmpInverted;
-            const btn = document.getElementById('cmp-invert-btn');
-            if (btn) btn.className = cmpInverted
-                ? 'px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-bold'
-                : 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold';
-            setCompassHeading(cmpLastRaw);
-        }
-        function setCompassHeading(deg) {
-            cmpLastRaw = deg;
-            const adj = cmpInverted ? (360 - deg) : deg;
-            const d = ((Math.round(adj) % 360) + 360) % 360;
+        function setCompassHeading(deg, immediate = false) {
+            const raw = ((deg % 360) + 360) % 360;
+            if (immediate || cmpSmoothHeading === null) {
+                cmpSmoothHeading = raw;
+            } else {
+                // Shortest signed angular difference prevents any 359° -> 0° spin jump at North!
+                const delta = ((raw - cmpSmoothHeading + 540) % 360) - 180;
+                // Deadband suppresses tiny magnetometer jitter so North stays rock-steady
+                if (Math.abs(delta) < 0.7) return;
+                // Low-pass damping for smooth liquid-compass glide
+                cmpSmoothHeading = ((cmpSmoothHeading + delta * 0.16) % 360 + 360) % 360;
+            }
+            // Continuous unwrapped CSS angle (never wraps across -360° / 0°)
+            const targetRot = -cmpSmoothHeading;
+            const rotDelta = ((targetRot - cmpDisplayAngle + 540) % 360) - 180;
+            cmpDisplayAngle += rotDelta;
+
+            const d = ((Math.round(cmpSmoothHeading) % 360) + 360) % 360;
             const dial = document.getElementById('compass-dial-svg');
-            if (dial) dial.style.transform = `rotate(${-d}deg)`;
+            if (dial) dial.style.transform = `rotate(${cmpDisplayAngle.toFixed(2)}deg)`;
             const dd = document.getElementById('cmp-deg-display');
             if (dd) dd.textContent = `${d}°`;
             const dir = document.getElementById('cmp-dir-display');
@@ -13077,24 +13091,25 @@
             const sv = document.getElementById('cmp-slider-val');
             if (sv) sv.textContent = `${d}°`;
             const sl = document.getElementById('cmp-manual-slider');
-            if (sl) sl.value = d;
+            if (sl && immediate) sl.value = d;
         }
         function enableCompassSensor() {
+            if (cmpSensorOn) return;
+            const btn = document.getElementById('cmp-sensor-btn');
             const onOrient = ev => {
                 let h = null;
                 if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
-                    // iOS Safari true clockwise compass heading
                     h = ev.webkitCompassHeading;
                 } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
-                    // Android Chrome: deviceorientationabsolute gives counter-clockwise alpha from magnetic North
                     h = (360 - ev.alpha) % 360;
                 }
-                if (h !== null) setCompassHeading(h);
+                if (h !== null) setCompassHeading(h, false);
             };
             const start = () => {
                 if (cmpSensorOn) return;
                 cmpSensorOn = true;
-                document.getElementById('cmp-sensor-btn').textContent = '🧭 सेंसर लाइव ✓';
+                cmpOrientHandler = onOrient;
+                if (btn) btn.textContent = '🧭 लाइव ✓';
                 if ('ondeviceorientationabsolute' in window) {
                     window.addEventListener('deviceorientationabsolute', onOrient, true);
                 } else {
