@@ -141,9 +141,40 @@
         html.theme-dark #mahakundli-svg .text-slate-900 { color: #0f172a !important; }
         html.theme-dark header { background-color: #0f172a !important; border-color: #334155 !important; }
         html.theme-dark aside { background-color: #0f172a !important; border-color: #334155 !important; }
+        /* High-contrast readable Dark Theme for all tinted/highlighter cards (Mahadasha, Lagna, Sade Sati, Panchang, Faladesh) */
+        html.theme-dark .bg-slate-200 { background-color: #1e293b !important; color: #f1f5f9 !important; }
+        html.theme-dark .bg-amber-50, html.theme-dark .bg-amber-50\/70, html.theme-dark .bg-amber-50\/60, html.theme-dark .bg-amber-100, html.theme-dark .bg-amber-100\/80 { background-color: #3b2608 !important; color: #fde68a !important; border-color: #92400e !important; }
+        html.theme-dark .bg-yellow-50, html.theme-dark .bg-yellow-100 { background-color: #3b2f06 !important; color: #fef08a !important; border-color: #854d0e !important; }
+        html.theme-dark .bg-orange-50, html.theme-dark .bg-orange-100 { background-color: #3c1e0c !important; color: #fed7aa !important; border-color: #9a3412 !important; }
+        html.theme-dark .bg-indigo-50, html.theme-dark .bg-indigo-50\/70, html.theme-dark .bg-indigo-50\/60, html.theme-dark .bg-indigo-100 { background-color: #1e1b4b !important; color: #e0e7ff !important; border-color: #4338ca !important; }
+        html.theme-dark .bg-emerald-50, html.theme-dark .bg-emerald-100 { background-color: #063026 !important; color: #a7f3d0 !important; border-color: #047857 !important; }
+        html.theme-dark .bg-teal-50, html.theme-dark .bg-teal-100 { background-color: #062f31 !important; color: #99f6e4 !important; border-color: #0f766e !important; }
+        html.theme-dark .bg-rose-50, html.theme-dark .bg-rose-50\/70, html.theme-dark .bg-rose-100 { background-color: #3f0e1c !important; color: #fecdd3 !important; border-color: #9f1239 !important; }
+        html.theme-dark .bg-purple-50, html.theme-dark .bg-purple-50\/60, html.theme-dark .bg-purple-100 { background-color: #2e1047 !important; color: #e9d5ff !important; border-color: #7e22ce !important; }
+        html.theme-dark .bg-sky-50, html.theme-dark .bg-sky-100, html.theme-dark .bg-blue-50, html.theme-dark .bg-blue-100 { background-color: #0c2742 !important; color: #bae6fd !important; border-color: #0369a1 !important; }
+        /* Ensure dark-on-light text classes flip cleanly to readable light shades in Dark Theme */
+        html.theme-dark .text-amber-950, html.theme-dark .text-amber-900, html.theme-dark .text-amber-800, html.theme-dark .text-amber-700 { color: #fde68a !important; }
+        html.theme-dark .text-yellow-950, html.theme-dark .text-yellow-900, html.theme-dark .text-yellow-800 { color: #fef08a !important; }
+        html.theme-dark .text-orange-950, html.theme-dark .text-orange-900, html.theme-dark .text-orange-800, html.theme-dark .text-orange-700 { color: #fed7aa !important; }
+        html.theme-dark .text-indigo-950, html.theme-dark .text-indigo-900, html.theme-dark .text-indigo-800, html.theme-dark .text-indigo-700 { color: #c7d2fe !important; }
+        html.theme-dark .text-emerald-950, html.theme-dark .text-emerald-900, html.theme-dark .text-emerald-800, html.theme-dark .text-emerald-700 { color: #a7f3d0 !important; }
+        html.theme-dark .text-teal-950, html.theme-dark .text-teal-900, html.theme-dark .text-teal-800, html.theme-dark .text-teal-700 { color: #99f6e4 !important; }
+        html.theme-dark .text-rose-950, html.theme-dark .text-rose-900, html.theme-dark .text-rose-800, html.theme-dark .text-rose-700 { color: #fecdd3 !important; }
+        html.theme-dark .text-purple-950, html.theme-dark .text-purple-900, html.theme-dark .text-purple-800, html.theme-dark .text-purple-700 { color: #e9d5ff !important; }
+        html.theme-dark .text-sky-900, html.theme-dark .text-sky-800, html.theme-dark .text-blue-900, html.theme-dark .text-blue-800 { color: #bae6fd !important; }
+        html.theme-dark .border-amber-200, html.theme-dark .border-amber-300, html.theme-dark .border-indigo-200, html.theme-dark .border-emerald-200, html.theme-dark .border-rose-200, html.theme-dark .border-teal-200, html.theme-dark .border-purple-200, html.theme-dark .border-purple-300 { border-color: rgba(148,163,184,0.32) !important; }
+        /* Keep tables & badges sharp inside dark cards */
+        html.theme-dark table thead tr { background-color: #1e293b !important; color: #f8fafc !important; }
+        html.theme-dark table tbody tr { border-color: #334155 !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- ==================== सब-पेज टॉप-राइट सेटिंग्स बटन (होम पर छिपा) ==================== -->
+    <button type="button" id="subpage-settings-btn" onclick="openSettingsView(activeViewName)" class="hidden fixed top-3 right-3 z-50 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-300 text-slate-800 text-xs font-bold shadow-md hover:bg-slate-100 transition-colors" title="Settings">
+        <span>⚙️</span>
+        <span data-lang-en="Settings" data-lang-hi="सेटिंग्स" class="hidden sm:inline">सेटिंग्स</span>
+    </button>
 
     <!-- ==================== टोस्ट नोटिफिकेशन ==================== -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-sm font-medium transition-all duration-300">
@@ -653,7 +684,7 @@
     <!-- ==================== व्यू: सेटिंग्स (थीम, भाषा, अबाउट) ==================== -->
     <div id="view-settings" class="hidden flex-1 flex-col min-h-screen bg-slate-50 text-slate-900">
         <header class="px-4 py-3 flex items-center gap-3 bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-            <button type="button" onclick="showView('home')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800" data-lang-en="← Home" data-lang-hi="← होम">← होम</button>
+            <button type="button" id="settings-back-btn" onclick="closeSettingsView()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800" data-lang-en="← Back" data-lang-hi="← वापस">← वापस</button>
             <div>
                 <div class="text-sm sm:text-base font-extrabold text-slate-900" data-lang-en="Settings" data-lang-hi="सेटिंग्स">सेटिंग्स</div>
             </div>
@@ -765,10 +796,6 @@
                 </div>
             </div>
 
-            <div class="w-full rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
-                <label class="flex justify-between text-xs font-bold text-slate-700"><span>मैनुअल घुमाएं (सेंसर न होने पर)</span><span id="cmp-slider-val">0°</span></label>
-                <input type="range" id="cmp-manual-slider" min="0" max="359" value="0" oninput="setCompassHeading(Number(this.value), true)" class="w-full accent-emerald-600">
-            </div>
         </main>
     </div>
 
@@ -2313,7 +2340,10 @@
             showView('new-chart');
         }
 
+        let activeViewName = 'home';
+        let settingsOriginView = 'home';
         function showView(viewName) {
+            activeViewName = viewName;
             try { hideContextMenus(); } catch (e) {}
             try { closeModals(); } catch (e) {}
             try { toggleWorkspaceSidebar(false); } catch (e) {}
@@ -2340,6 +2370,8 @@
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
             requestAnimationFrame(() => window.scrollTo(0, 0));
+            const spBtn = document.getElementById('subpage-settings-btn');
+            if (spBtn) spBtn.classList.toggle('hidden', viewName === 'home' || viewName === 'settings');
             if (viewName === 'home') updateSavedBadge();
         }
 
@@ -7232,8 +7264,8 @@
             }
 
             const snap = getPanchangSnapshot(baseDate);
-            const pakshaHi = snap.tithiIdx < 15 ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष';
-            const tithiName = TITHIS_HI[snap.tithiIdx];
+            const pakshaHi = currentLang === 'en' ? (snap.tithiIdx < 15 ? 'Shukla Paksha' : 'Krishna Paksha') : (snap.tithiIdx < 15 ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष');
+            const tithiName = (currentLang === 'en' && typeof TITHIS_EN !== 'undefined') ? TITHIS_EN[snap.tithiIdx] : TITHIS_HI[snap.tithiIdx];
             const nakName = currentLang === 'hi' ? NAKSHATRAS_HI[snap.nakIdx] : NAKSHATRAS_EN[snap.nakIdx];
             const prevNakName = currentLang === 'hi' ? NAKSHATRAS_HI[(snap.nakIdx + 26) % 27] : NAKSHATRAS_EN[(snap.nakIdx + 26) % 27];
             const nextNakName = currentLang === 'hi' ? NAKSHATRAS_HI[(snap.nakIdx + 1) % 27] : NAKSHATRAS_EN[(snap.nakIdx + 1) % 27];
@@ -7251,10 +7283,10 @@
             let panchakText = '';
             if (snap.isPanchak) {
                 const rng = findNextPanchakRange(new Date(baseDate.getTime() - 24 * 3600 * 1000));
-                panchakText = `<span class="text-rose-700 font-bold">पंचक चल रही है</span> (${rng.end ? formatDateTimeShort(rng.end) + ' तक' : 'सक्रिय'})`;
+                panchakText = currentLang === 'en' ? `<span class="text-rose-700 font-bold">Panchak Active</span> (${rng.end ? 'till ' + formatDateTimeShort(rng.end) : 'active'})` : `<span class="text-rose-700 font-bold">पंचक चल रही है</span> (${rng.end ? formatDateTimeShort(rng.end) + ' तक' : 'सक्रिय'})`;
             } else {
                 const rng = findNextPanchakRange(baseDate);
-                panchakText = `<span class="text-emerald-700 font-bold">पंचक नहीं है</span> • अगली पंचक: ${rng.start ? formatDateTimeShort(rng.start) : '-'} से ${rng.end ? formatDateTimeShort(rng.end) : '-'}`;
+                panchakText = currentLang === 'en' ? `<span class="text-emerald-700 font-bold">No Panchak</span> • Next: ${rng.start ? formatDateTimeShort(rng.start) : '-'} to ${rng.end ? formatDateTimeShort(rng.end) : '-'}` : `<span class="text-emerald-700 font-bold">पंचक नहीं है</span> • अगली पंचक: ${rng.start ? formatDateTimeShort(rng.start) : '-'} से ${rng.end ? formatDateTimeShort(rng.end) : '-'}`;
             }
 
             // Overview Panel (Clean, Uncluttered)
@@ -7278,7 +7310,7 @@
                     }
                 }
                 const mNakName = currentLang === 'hi' ? NAKSHATRAS_HI[moolSnap.nakIdx] : NAKSHATRAS_EN[moolSnap.nakIdx];
-                moolText = `<span class="text-rose-700 font-bold">गंडमूल सक्रिय है</span> (${mNakName} नक्षत्र — ${formatDateTimeShort(mEnd)} तक)`;
+                moolText = currentLang === 'en' ? `<span class="text-rose-700 font-bold">Gandmool Active</span> (${mNakName} — till ${formatDateTimeShort(mEnd)})` : `<span class="text-rose-700 font-bold">गंडमूल सक्रिय है</span> (${mNakName} नक्षत्र — ${formatDateTimeShort(mEnd)} तक)`;
             } else {
                 let mStart = null, mEnd = null;
                 const stepMs = 2 * 3600 * 1000;
@@ -7289,7 +7321,7 @@
                     if (!mStart && inM) mStart = dt;
                     if (mStart && !inM) { mEnd = dt; break; }
                 }
-                moolText = `<span class="text-emerald-700 font-bold">गंडमूल नहीं है</span> • अगला मूल: ${mStart ? formatDateTimeShort(mStart) : '-'} से ${mEnd ? formatDateTimeShort(mEnd) : '-'}`;
+                moolText = currentLang === 'en' ? `<span class="text-emerald-700 font-bold">No Gandmool</span> • Next: ${mStart ? formatDateTimeShort(mStart) : '-'} to ${mEnd ? formatDateTimeShort(mEnd) : '-'}` : `<span class="text-emerald-700 font-bold">गंडमूल नहीं है</span> • अगला मूल: ${mStart ? formatDateTimeShort(mStart) : '-'} से ${mEnd ? formatDateTimeShort(mEnd) : '-'}`;
             }
 
             // Live Moon altitude, direction & phase inside Panchang
@@ -7400,17 +7432,17 @@
                         ${moonSpecialLabel ? `<div class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${isBloodMoon ? 'bg-rose-500/20 text-rose-200 border border-rose-400/40' : isKarwaChauth ? 'bg-orange-500/20 text-orange-200 border border-orange-400/40' : 'bg-sky-500/20 text-sky-200 border border-sky-400/40'}">${moonSpecialLabel}</div>` : ''}
                         <div class="text-[11px] font-semibold text-indigo-200 tracking-wide">${moonPhaseLabel}</div>
                         <div class="text-xs font-bold px-3 py-1 rounded-full ${panMoonAbove ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">
-                            ${panMoonAbove ? `क्षितिज से ${altAbs}° ऊपर` : `क्षितिज से ${altAbs}° नीचे`}
+                            ${currentLang === 'en' ? (panMoonAbove ? `${altAbs}° above horizon` : `${altAbs}° below horizon`) : (panMoonAbove ? `क्षितिज से ${altAbs}° ऊपर` : `क्षितिज से ${altAbs}° नीचे`)}
                         </div>
                         <div class="text-sm font-extrabold tracking-wide text-white">
-                            दिशा: ${dirHi} (${Math.round(mObj.az)}°)
+                            ${currentLang === 'en' ? `Direction: ${Math.round(mObj.az)}°` : `दिशा: ${dirHi} (${Math.round(mObj.az)}°)`}
                         </div>
                         <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-300 pt-1.5 border-t border-slate-800/90 w-full max-w-sm">
-                            <span>चमक: <b class="text-white">${illumPct}%</b></span>
+                            <span>${currentLang === 'en' ? 'Illum:' : 'चमक:'} <b class="text-white">${illumPct}%</b></span>
                             <span>•</span>
-                            <span>चंद्रोदय: <b class="text-slate-100">${mRiseSet.rise}</b></span>
+                            <span>${currentLang === 'en' ? 'Moonrise:' : 'चंद्रोदय:'} <b class="text-slate-100">${mRiseSet.rise}</b></span>
                             <span>•</span>
-                            <span>चंद्रास्त: <b class="text-slate-100">${mRiseSet.set}</b></span>
+                            <span>${currentLang === 'en' ? 'Moonset:' : 'चंद्रास्त:'} <b class="text-slate-100">${mRiseSet.set}</b></span>
                         </div>
                     </div>
                 `;
@@ -7424,10 +7456,10 @@
                             <div>
                                 <div class="text-[11px] font-semibold tracking-wider text-teal-100 uppercase">${currentLang === 'hi' ? WEEKDAYS_HI[dayOfWeek] : WEEKDAYS_EN[dayOfWeek]} • ${formatDateIN(baseDate)}</div>
                                 <div class="text-xl sm:text-2xl font-extrabold mt-1">${pakshaHi} • ${tithiName}</div>
-                                <div class="text-xs text-teal-100 mt-1">समाप्ति: ${formatDateTimeShort(tithiEnd)}</div>
+                                <div class="text-xs text-teal-100 mt-1">${currentLang === 'en' ? 'Ends:' : 'समाप्ति:'} ${formatDateTimeShort(tithiEnd)}</div>
                             </div>
                             <div class="bg-white/15 rounded-2xl px-4 py-2.5 border border-white/20 text-center min-w-[145px]">
-                                <div class="text-[10px] text-teal-100 font-semibold uppercase tracking-wide">सूर्योदय / सूर्यास्त</div>
+                                <div class="text-[10px] text-teal-100 font-semibold uppercase tracking-wide">${currentLang === 'en' ? 'Sunrise / Sunset' : 'सूर्योदय / सूर्यास्त'}</div>
                                 <div class="text-sm font-bold mt-0.5">${formatClockTime(sunrise)}</div>
                                 <div class="text-xs text-teal-100">${formatClockTime(sunset)}</div>
                             </div>
@@ -7438,17 +7470,17 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/70">
-                            <div class="text-[10px] font-bold text-indigo-700 uppercase tracking-wide">नक्षत्र</div>
+                            <div class="text-[10px] font-bold text-indigo-700 uppercase tracking-wide">${currentLang === 'en' ? 'Nakshatra' : 'नक्षत्र'}</div>
                             <div class="text-base font-extrabold text-slate-900 mt-1">${nakName}</div>
                             <div class="text-[11px] text-slate-600 mt-1">${formatClockTime(nakStart)} – ${formatDateTimeShort(nakEnd)}</div>
                         </div>
                         <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70">
-                            <div class="text-[10px] font-bold text-amber-800 uppercase tracking-wide">योग व करण</div>
+                            <div class="text-[10px] font-bold text-amber-800 uppercase tracking-wide">${currentLang === 'en' ? 'Yoga & Karana' : 'योग व करण'}</div>
                             <div class="text-base font-extrabold text-slate-900 mt-1">${YOGAS_HI[snap.yogaIdx]}</div>
                             <div class="text-[11px] text-slate-600 mt-1">करण: ${snap.karanaName}</div>
                         </div>
                         <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/70">
-                            <div class="text-[10px] font-bold text-rose-700 uppercase tracking-wide">राहुकाल व अभिजित</div>
+                            <div class="text-[10px] font-bold text-rose-700 uppercase tracking-wide">${currentLang === 'en' ? 'Rahukaal & Abhijit' : 'राहुकाल व अभिजित'}</div>
                             <div class="text-sm font-extrabold text-rose-900 mt-1">${RAHU_SLOTS[dayOfWeek]}</div>
                             <div class="text-[11px] text-emerald-800 font-semibold mt-1">अभिजित: ${dayOfWeek === 3 ? 'वर्जित' : '11:45 AM – 12:30 PM'}</div>
                         </div>
@@ -7456,27 +7488,27 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase">पंचक स्थिति</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">${currentLang === 'en' ? 'Panchak Status' : 'पंचक स्थिति'}</div>
                             <div class="text-slate-800 leading-relaxed">${panchakText}</div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase">गंडमूल (मूल)</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">${currentLang === 'en' ? 'Gandmool (Mool)' : 'गंडमूल (मूल)'}</div>
                             <div class="text-slate-800 leading-relaxed">${moolText}</div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase">भद्रा स्थिति</div>
-                            <div>${snap.isBhadra ? '<span class="text-rose-700 font-bold">भद्रा सक्रिय है (विष्टि करण)</span>' : '<span class="text-emerald-700 font-bold">भद्रा नहीं है</span>'}</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">${currentLang === 'en' ? 'Bhadra Status' : 'भद्रा स्थिति'}</div>
+                            <div>${snap.isBhadra ? (currentLang === 'en' ? '<span class="text-rose-700 font-bold">Bhadra Active (Vishti)</span>' : '<span class="text-rose-700 font-bold">भद्रा सक्रिय है (विष्टि करण)</span>') : (currentLang === 'en' ? '<span class="text-emerald-700 font-bold">No Bhadra</span>' : '<span class="text-emerald-700 font-bold">भद्रा नहीं है</span>')}</div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase">आज की दिशा शूल</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">${currentLang === 'en' ? 'Disha Shool' : 'आज की दिशा शूल'}</div>
                             <div class="text-slate-800 leading-relaxed">${getDishaShoolText(dayOfWeek)}</div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase">आज का ताराबल</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">${currentLang === 'en' ? 'Tarabal' : 'आज का ताराबल'}</div>
                             <div class="text-slate-800 leading-relaxed">${getGeneralTarabalSummary(snap.nakIdx)}</div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-1">
-                            <div class="text-[10px] font-bold text-indigo-800 uppercase">सोमवती अमावस्या (${y})</div>
+                            <div class="text-[10px] font-bold text-indigo-800 uppercase">${currentLang === 'en' ? `Somvati Amavasya (${y})` : `सोमवती अमावस्या (${y})`}</div>
                             <div id="pan-somvati-summary" class="text-indigo-950 font-semibold leading-relaxed"></div>
                         </div>
                     </div>
@@ -13041,16 +13073,28 @@
 
 
 
-        // ==================== LIVE COMPASS (Auto-Start + Liquid-Damped North Stability) ====================
+        // ==================== LIVE COMPASS (Auto-Start + High-Accuracy Vector Moving Average) ====================
         let cmpSensorOn = false;
         let cmpOrientHandler = null;
         let cmpSmoothHeading = null;
         let cmpDisplayAngle = 0;
+        let cmpSamples = [];
+        let cmpGotAbsolute = false;
+
+        function getScreenOrientationDeg() {
+            if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+                return window.screen.orientation.angle;
+            }
+            if (typeof window.orientation === 'number') return window.orientation;
+            return 0;
+        }
 
         function openCompassView() {
             showView('compass');
             cmpSmoothHeading = null;
-            setCompassHeading(Number(document.getElementById('cmp-manual-slider')?.value || 0), true);
+            cmpSamples = [];
+            cmpGotAbsolute = false;
+            setCompassHeading(0, true);
             enableCompassSensor();
         }
         function closeCompassView() {
@@ -13060,6 +13104,7 @@
                 cmpOrientHandler = null;
             }
             cmpSensorOn = false;
+            cmpGotAbsolute = false;
             showView('home');
         }
         function setCompassHeading(deg, immediate = false) {
@@ -13067,14 +13112,21 @@
             if (immediate || cmpSmoothHeading === null) {
                 cmpSmoothHeading = raw;
             } else {
-                // Shortest signed angular difference prevents any 359° -> 0° spin jump at North!
-                const delta = ((raw - cmpSmoothHeading + 540) % 360) - 180;
-                // Deadband suppresses tiny magnetometer jitter so North stays rock-steady
-                if (Math.abs(delta) < 0.7) return;
-                // Low-pass damping for smooth liquid-compass glide
-                cmpSmoothHeading = ((cmpSmoothHeading + delta * 0.16) % 360 + 360) % 360;
+                // Push unit vector into circular 6-sample window to filter magnetic spikes smoothly around 0°/360°
+                const rad = raw * Math.PI / 180;
+                cmpSamples.push([Math.sin(rad), Math.cos(rad)]);
+                if (cmpSamples.length > 6) cmpSamples.shift();
+                let sumS = 0, sumC = 0;
+                for (let i = 0; i < cmpSamples.length; i++) {
+                    sumS += cmpSamples[i][0];
+                    sumC += cmpSamples[i][1];
+                }
+                const avgDeg = ((Math.atan2(sumS, sumC) * 180 / Math.PI) % 360 + 360) % 360;
+                const delta = ((avgDeg - cmpSmoothHeading + 540) % 360) - 180;
+                if (Math.abs(delta) < 0.8) return;
+                cmpSmoothHeading = ((cmpSmoothHeading + delta * 0.22) % 360 + 360) % 360;
             }
-            // Continuous unwrapped CSS angle (never wraps across -360° / 0°)
+            // Continuous unwrapped rotation prevents 359° <-> 0° snapping
             const targetRot = -cmpSmoothHeading;
             const rotDelta = ((targetRot - cmpDisplayAngle + 540) % 360) - 180;
             cmpDisplayAngle += rotDelta;
@@ -13088,33 +13140,33 @@
             if (dir) dir.textContent = degToDirHi(d);
             const vs = document.getElementById('cmp-vastu-display');
             if (vs) vs.textContent = getVastuInfo(d);
-            const sv = document.getElementById('cmp-slider-val');
-            if (sv) sv.textContent = `${d}°`;
-            const sl = document.getElementById('cmp-manual-slider');
-            if (sl && immediate) sl.value = d;
         }
         function enableCompassSensor() {
             if (cmpSensorOn) return;
             const btn = document.getElementById('cmp-sensor-btn');
             const onOrient = ev => {
+                // Prioritize absolute magnetometer events over relative alpha once received
+                if (ev.type === 'deviceorientationabsolute' && ev.absolute === true) cmpGotAbsolute = true;
+                else if (ev.type === 'deviceorientation' && cmpGotAbsolute && typeof ev.webkitCompassHeading !== 'number') return;
+
                 let h = null;
                 if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
                     h = ev.webkitCompassHeading;
                 } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
-                    h = (360 - ev.alpha) % 360;
+                    const screenAngle = getScreenOrientationDeg();
+                    h = ((360 - ev.alpha) + screenAngle) % 360;
                 }
-                if (h !== null) setCompassHeading(h, false);
+                if (h !== null && !isNaN(h)) setCompassHeading(h, false);
             };
             const start = () => {
                 if (cmpSensorOn) return;
                 cmpSensorOn = true;
                 cmpOrientHandler = onOrient;
-                if (btn) btn.textContent = '🧭 लाइव ✓';
+                if (btn) btn.textContent = currentLang === 'en' ? '🧭 Live ✓' : '🧭 लाइव ✓';
                 if ('ondeviceorientationabsolute' in window) {
                     window.addEventListener('deviceorientationabsolute', onOrient, true);
-                } else {
-                    window.addEventListener('deviceorientation', onOrient, true);
                 }
+                window.addEventListener('deviceorientation', onOrient, true);
             };
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
                 DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') start(); }).catch(() => {});
@@ -13128,9 +13180,32 @@
         const THEME_STORAGE_KEY = 'astropro_theme_v1';
         let currentThemeMode = 'light';
 
-        function openSettingsView() {
+        function openSettingsView(fromView) {
+            const origin = fromView || activeViewName || 'home';
+            settingsOriginView = (origin === 'settings') ? (settingsOriginView || 'home') : origin;
+            const bkBtn = document.getElementById('settings-back-btn');
+            if (bkBtn) {
+                if (currentLang === 'en') bkBtn.textContent = settingsOriginView === 'home' ? '← Home' : '← Back';
+                else bkBtn.textContent = settingsOriginView === 'home' ? '← होम' : '← वापस';
+            }
             showView('settings');
             refreshSettingsButtons();
+        }
+        function closeSettingsView() {
+            const dest = (settingsOriginView && settingsOriginView !== 'settings') ? settingsOriginView : 'home';
+            showView(dest);
+            // Re-render language-sensitive content cleanly on return
+            try {
+                if (dest === 'panchang') {
+                    const pInp = document.getElementById('panchang-date-input');
+                    if (pInp && pInp.value) renderPanchangForDate(pInp.value);
+                } else if (dest === 'rashifal') {
+                    if (typeof renderRashifalAndGrahaphal === 'function') renderRashifalAndGrahaphal();
+                } else if (dest === 'workspace') {
+                    if (typeof renderFullChart === 'function') renderFullChart();
+                    if (typeof activeWsPanel !== 'undefined' && activeWsPanel === 'faladesh' && typeof renderMainFaladeshPanel === 'function') renderMainFaladeshPanel();
+                }
+            } catch (e) {}
         }
 
         function setAppTheme(mode) {
