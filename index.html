@@ -3054,6 +3054,72 @@
             }
         }
 
+        const CHART_EXALT_RASHI = { Sun:1, Moon:2, Mars:10, Mercury:6, Jupiter:4, Venus:12, Saturn:7, Rahu:2, Ketu:8 };
+        const CHART_DEBIL_RASHI = { Sun:7, Moon:8, Mars:4, Mercury:12, Jupiter:10, Venus:6, Saturn:1, Rahu:8, Ketu:2 };
+
+        function getVargottamaSet() {
+            const set = new Set();
+            try {
+                if (typeof getChartLongitudes !== 'function' || typeof computeVargaRashi !== 'function' || !currentChart) return set;
+                const lons = getChartLongitudes();
+                if (!lons) return set;
+                const d1RashiByPlanet = {};
+                for (let h = 1; h <= 12; h++) {
+                    const r = Number(currentChart.rashis && currentChart.rashis[h]);
+                    ((currentChart.planets && currentChart.planets[h]) || []).forEach(p => {
+                        if (p && p.id && r >= 1 && r <= 12) d1RashiByPlanet[p.id] = r;
+                    });
+                }
+                PLANETS.forEach(p => {
+                    const pLon = lons[p.id];
+                    if (typeof pLon !== 'number' || !Number.isFinite(pLon)) return;
+                    const d1R = d1RashiByPlanet[p.id] || (Math.floor((((pLon % 360) + 360) % 360) / 30) + 1);
+                    const d9R = computeVargaRashi(pLon, 9);
+                    if (d1R && d9R && d1R === d9R) set.add(p.id);
+                });
+            } catch (e) {}
+            return set;
+        }
+
+        function appendDignityArrow(el, planetId, rashiNum, vargottamaSet) {
+            if (!el || !planetId) return;
+            const r = Number(rashiNum);
+            if (r >= 1 && r <= 12) {
+                const isExalt = CHART_EXALT_RASHI[planetId] === r;
+                const isDebil = CHART_DEBIL_RASHI[planetId] === r;
+                if (isExalt || isDebil) {
+                    const arr = document.createElement('span');
+                    arr.className = 'dignity-arrow';
+                    arr.textContent = isExalt ? '▲' : '▼';
+                    arr.title = isExalt
+                        ? (currentLang === 'hi' ? 'उच्च' : 'Exalted')
+                        : (currentLang === 'hi' ? 'नीच' : 'Debilitated');
+                    arr.style.color = isExalt ? '#16a34a' : '#dc2626';
+                    arr.style.fontSize = '0.72em';
+                    arr.style.marginLeft = '1px';
+                    arr.style.fontWeight = '900';
+                    arr.style.lineHeight = '1';
+                    arr.style.display = 'inline-block';
+                    arr.style.verticalAlign = isExalt ? '0.08em' : '-0.02em';
+                    el.appendChild(arr);
+                }
+            }
+            if (vargottamaSet && vargottamaSet.has(planetId)) {
+                const sq = document.createElement('span');
+                sq.className = 'vargottama-box';
+                sq.title = currentLang === 'hi' ? 'वर्गोत्तम' : 'Vargottama';
+                sq.style.display = 'inline-block';
+                sq.style.width = '6px';
+                sq.style.height = '6px';
+                sq.style.backgroundColor = '#16a34a';
+                sq.style.marginLeft = '2px';
+                sq.style.borderRadius = '1px';
+                sq.style.verticalAlign = 'middle';
+                sq.style.flexShrink = '0';
+                el.appendChild(sq);
+            }
+        }
+
         function renderFullChart() {
             for (let h = 1; h <= 12; h++) {
                 const txt = document.getElementById(`rashi-text-${h}`);
@@ -3066,6 +3132,7 @@
 
             const combustLabel = currentLang === 'hi' ? '(अ)' : '(C)';
             const retroLabel = currentLang === 'hi' ? '(व)' : '(R)';
+            const vargottamaSet = getVargottamaSet();
 
             for (let h = 1; h <= 12; h++) {
                 const pList = currentChart.planets[h] || [];
@@ -3093,6 +3160,7 @@
                     span.style.color = hex;
                     span.style.cursor = isAstrologerUnlocked ? 'pointer' : 'default';
                     span.textContent = currentLang === 'hi' ? pMeta.hindi : pMeta.en;
+                    appendDignityArrow(span, pObj.id, currentChart.rashis[h], vargottamaSet);
 
                     if (pObj.isCombust) {
                         const cTag = document.createElement('span');
@@ -4868,6 +4936,7 @@
                 9: [485, 450], 10: [345, 300], 11: [485, 150], 12: [450, 118]
             };
 
+            const vargottamaSet = getVargottamaSet();
             for (let h = 1; h <= 12; h++) {
                 const [rx, ry] = rashiCoords[h];
                 const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -4896,6 +4965,7 @@
                         sp.style.color = (COLOR_PALETTE[colKey] || COLOR_PALETTE.blue).hex;
                         sp.style.fontSize = '14px';
                         sp.textContent = currentLang === 'hi' ? pMeta.hindi : pMeta.en;
+                        appendDignityArrow(sp, pObj.id, rashis[h], vargottamaSet);
                         if (pObj.isCombust) {
                             const ct = document.createElement('span');
                             ct.className = 'cond-tag';
@@ -5425,6 +5495,7 @@
                         sp.style.color = (COLOR_PALETTE[pObj.autoColor] || COLOR_PALETTE.blue).hex;
                         sp.style.fontSize = '14px';
                         sp.textContent = currentLang === 'hi' ? pMeta.hindi : pMeta.en;
+                        appendDignityArrow(sp, pObj.id, rashis[h]);
                         if (pObj.isCombust) {
                             const ct = document.createElement('span');
                             ct.className = 'cond-tag';
@@ -6086,6 +6157,7 @@
             const cLbl = currentLang === 'hi' ? '(अ)' : '(C)';
             const rLbl = currentLang === 'hi' ? '(व)' : '(R)';
 
+            const vargottamaSet = getVargottamaSet();
             for (let h = 1; h <= 12; h++) {
                 const [rx, ry] = rashiCoords[h];
                 const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -6111,6 +6183,7 @@
                         sp.style.color = (COLOR_PALETTE[pObj.autoColor] || COLOR_PALETTE.blue).hex;
                         sp.style.fontSize = '14px';
                         sp.textContent = currentLang === 'hi' ? pMeta.hindi : pMeta.en;
+                        appendDignityArrow(sp, pObj.id, rashis[h], vargottamaSet);
                         if (pObj.isCombust) {
                             const ct = document.createElement('span');
                             ct.className = 'cond-tag';
@@ -7050,6 +7123,7 @@
                         sp.style.color = (COLOR_PALETTE[pObj.autoColor] || COLOR_PALETTE.blue).hex;
                         sp.style.fontSize = '14px';
                         sp.textContent = currentLang === 'hi' ? pMeta.hindi : pMeta.en;
+                        appendDignityArrow(sp, pObj.id, rashis[h]);
                         if (pObj.isCombust) {
                             const ct = document.createElement('span');
                             ct.className = 'cond-tag';
@@ -8755,6 +8829,7 @@
                 5:[115,450], 6:[150,482], 7:[300,345], 8:[450,482],
                 9:[485,450], 10:[345,300], 11:[485,150], 12:[450,118]
             };
+            const vargottamaSet = getVargottamaSet();
             for (let h = 1; h <= 12; h++) {
                 const [rx, ry] = rashiCoords[h];
                 const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -8783,6 +8858,7 @@
                         sp.style.color = (COLOR_PALETTE[colKey] || COLOR_PALETTE.blue).hex;
                         sp.style.fontSize = '15px';
                         sp.textContent = currentLang === 'hi' ? pMeta.hindi : pMeta.en;
+                        appendDignityArrow(sp, pObj.id, chartObj.rashis[h], vargottamaSet);
                         if (pObj.isCombust) {
                             const ct = document.createElement('span');
                             ct.className = 'cond-tag';
