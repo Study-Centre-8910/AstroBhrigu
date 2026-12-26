@@ -3581,7 +3581,52 @@
             showDownloadReadyModal(url, filename, isImage);
         }
 
-        function drawNorthIndianChartOnCanvas(ctx, ox, oy, size, rashisObj, planetsObj, title, showDeg = true, fallbackColorMap = null) {
+        function drawCanvasDignityArrow(ctx, cx, cy, isExalt, half) {
+            ctx.save();
+            ctx.fillStyle = isExalt ? '#16a34a' : '#dc2626';
+            ctx.beginPath();
+            if (isExalt) {
+                ctx.moveTo(cx, cy - half);
+                ctx.lineTo(cx + half, cy + half);
+                ctx.lineTo(cx - half, cy + half);
+            } else {
+                ctx.moveTo(cx - half, cy - half);
+                ctx.lineTo(cx + half, cy - half);
+                ctx.lineTo(cx, cy + half);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCanvasPlanetLabelWithMarks(ctx, x, y, text, textCol, planetId, rashiNum, vargSet, suffix) {
+            ctx.save();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = textCol;
+            ctx.fillText(text, x, y);
+            let curX = x + ctx.measureText(text).width;
+            const r = Number(rashiNum);
+            const isExalt = typeof CHART_EXALT_RASHI !== 'undefined' && CHART_EXALT_RASHI[planetId] === r;
+            const isDebil = typeof CHART_DEBIL_RASHI !== 'undefined' && CHART_DEBIL_RASHI[planetId] === r;
+            const isVarg = vargSet && vargSet.has(planetId);
+            if (isExalt || isDebil) {
+                drawCanvasDignityArrow(ctx, curX + 7, y - 5, isExalt, 4.5);
+                curX += 14;
+            }
+            if (isVarg) {
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(curX + 2, y - 9, 7.5, 7.5);
+                curX += 12;
+            }
+            if (suffix) {
+                ctx.fillStyle = textCol;
+                ctx.fillText(suffix, curX, y);
+            }
+            ctx.restore();
+        }
+
+        function drawNorthIndianChartOnCanvas(ctx, ox, oy, size, rashisObj, planetsObj, title, showDeg = true, fallbackColorMap = null, showVargottama = true) {
+            const vargSet = (showVargottama && typeof getVargottamaSet === 'function') ? getVargottamaSet() : null;
             const scale = size / 600;
             ctx.save();
             ctx.translate(ox, oy);
@@ -3635,24 +3680,49 @@
                 const dy = count > 4 ? 26 : 30;
                 const startY = cy - ((rows - 1) * dy) / 2;
 
+                const rNumH = Number((rashisObj && rashisObj[h]) || h);
                 plist.forEach((p, idx) => {
                     const col = idx % cols;
                     const row = Math.floor(idx / cols);
-                    const px = cols === 2 ? (cx + (col === 0 ? -52 : 52)) : cx;
+                    const px = cols === 2 ? (cx + (col === 0 ? -54 : 54)) : cx;
                     const py = startY + row * dy;
                     const ck = p.manualColor || p.autoColor || p.color || (fallbackColorMap && fallbackColorMap[p.id]);
                     const pCol = resolveHex(ck);
                     const pName = getPlanetDisplayName(p.id);
-                    const segs = [{ txt: pName, col: pCol }];
+                    const fontSize = count > 4 ? 18 : 21;
+                    ctx.font = `bold ${fontSize}px "Noto Sans Devanagari", Inter, sans-serif`;
+
+                    const isExalt = typeof CHART_EXALT_RASHI !== 'undefined' && CHART_EXALT_RASHI[p.id] === rNumH;
+                    const isDebil = typeof CHART_DEBIL_RASHI !== 'undefined' && CHART_DEBIL_RASHI[p.id] === rNumH;
+                    const isVargottama = vargSet && vargSet.has(p.id);
+
+                    const nameW = ctx.measureText(pName).width;
+                    const arrW = (isExalt || isDebil) ? 12 : 0;
+                    const sqW = isVargottama ? 10 : 0;
+                    let extraSegs = [];
                     if (showDeg) {
-                        if (p.isCombust) segs.push({ txt: currentLang === 'hi' ? '(अ)' : '(C)', col: resolveHex(p.combustColor || ck) });
-                        if (p.isRetrograde) segs.push({ txt: currentLang === 'hi' ? '(व)' : '(R)', col: resolveHex(p.retroColor || ck) });
+                        if (p.isCombust) extraSegs.push({ txt: currentLang === 'hi' ? '(अ)' : '(C)', col: resolveHex(p.combustColor || ck) });
+                        if (p.isRetrograde) extraSegs.push({ txt: currentLang === 'hi' ? '(व)' : '(R)', col: resolveHex(p.retroColor || ck) });
                     }
-                    ctx.font = `bold ${count > 4 ? 19 : 22}px "Noto Sans Devanagari", Inter, sans-serif`;
-                    const totalW = segs.reduce((s, sg) => s + ctx.measureText(sg.txt).width, 0);
+                    const extraW = extraSegs.reduce((s, sg) => s + ctx.measureText(sg.txt).width, 0);
+                    const totalW = nameW + arrW + sqW + extraW;
                     let curX = px - totalW / 2;
+
                     ctx.textAlign = 'left';
-                    segs.forEach(sg => {
+                    ctx.fillStyle = pCol;
+                    ctx.fillText(pName, curX, py);
+                    curX += nameW;
+
+                    if (isExalt || isDebil) {
+                        drawCanvasDignityArrow(ctx, curX + 6, py, isExalt, 4.5);
+                        curX += arrW;
+                    }
+                    if (isVargottama) {
+                        ctx.fillStyle = '#16a34a';
+                        ctx.fillRect(curX + 2, py - 3.5, 7, 7);
+                        curX += sqW;
+                    }
+                    extraSegs.forEach(sg => {
                         ctx.fillStyle = sg.col;
                         ctx.fillText(sg.txt, curX, py);
                         curX += ctx.measureText(sg.txt).width;
@@ -3724,6 +3794,7 @@
                 hdrs.forEach((h, i) => ctx.fillText(h, colsX[i], ty + 41));
 
                 const rNamesHi = ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'];
+                const _pngVargSet = typeof getVargottamaSet === 'function' ? getVargottamaSet() : null;
                 PLANETS.forEach((p, idx) => {
                     const ry = ty + 54 + idx * 48;
                     if (idx % 2 === 1) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(60, ry, 1080, 48); }
@@ -3742,7 +3813,8 @@
 
                     ctx.font = 'bold 18px "Noto Sans Devanagari", Inter, sans-serif';
                     ctx.fillStyle = pCol;
-                    ctx.fillText(getPlanetDisplayName(pid) + (st.isRetrograde ? (hi ? ' (व)' : ' (R)') : '') + (st.isCombust ? (hi ? ' (अ)' : ' (C)') : ''), colsX[0], ry + 30);
+                    const _pSuf = (st.isRetrograde ? (hi ? ' (व)' : ' (R)') : '') + (st.isCombust ? (hi ? ' (अ)' : ' (C)') : '');
+                    drawCanvasPlanetLabelWithMarks(ctx, colsX[0], ry + 30, getPlanetDisplayName(pid), pCol, pid, rNum, _pngVargSet, _pSuf);
                     ctx.fillStyle = '#1e293b';
                     ctx.font = '500 17px "Noto Sans Devanagari", Inter, sans-serif';
                     ctx.fillText(`H${hNum} • ${hi ? rNamesHi[rNum - 1] : RASHIS[rNum - 1].en}`, colsX[1], ry + 30);
@@ -3948,6 +4020,7 @@
                 const p1Hdr = hi ? ['ग्रह', 'भाव / राशि', 'अंश', 'नक्षत्र (पद)', 'अवस्था', 'सामान्य %', 'गहन %'] : ['Planet', 'House / Sign', 'Degree', 'Nakshatra', 'State', 'General', 'Deep'];
                 p1.ctx.fillStyle = '#334155'; p1.ctx.font = 'bold 17px "Noto Sans Devanagari", Inter, sans-serif';
                 p1Hdr.forEach((h, i) => p1.ctx.fillText(h, p1Cols[i], 966));
+                const _pdfVargSet = typeof getVargottamaSet === 'function' ? getVargottamaSet() : null;
                 PLANETS.forEach((p, idx) => {
                     const ry = 982 + idx * 54;
                     if (idx % 2 === 1) { p1.ctx.fillStyle = '#f8fafc'; p1.ctx.fillRect(50, ry, 1140, 54); }
@@ -3961,7 +4034,8 @@
                     const pCol = ck === 'pureYellow' ? '#ca8a04' : ((COLOR_PALETTE[ck] && COLOR_PALETTE[ck].hex) || '#334155');
                     p1.ctx.font = 'bold 18px "Noto Sans Devanagari", Inter, sans-serif';
                     p1.ctx.fillStyle = pCol;
-                    p1.ctx.fillText(getPlanetDisplayName(pid) + (st.isRetrograde ? (hi ? ' (व)' : ' (R)') : '') + (st.isCombust ? (hi ? ' (अ)' : ' (C)') : ''), p1Cols[0], ry + 34);
+                    const _pdfSuf = (st.isRetrograde ? (hi ? ' (व)' : ' (R)') : '') + (st.isCombust ? (hi ? ' (अ)' : ' (C)') : '');
+                    drawCanvasPlanetLabelWithMarks(p1.ctx, p1Cols[0], ry + 34, getPlanetDisplayName(pid), pCol, pid, rNum, _pdfVargSet, _pdfSuf);
                     p1.ctx.fillStyle = '#1e293b'; p1.ctx.font = '500 17px "Noto Sans Devanagari", Inter, sans-serif';
                     p1.ctx.fillText(`H${hNum} • ${hi ? rNamesHi[rNum - 1] : RASHIS[rNum - 1].en}`, p1Cols[1], ry + 34);
                     p1.ctx.fillText(`${deg.toFixed(2)}°`, p1Cols[2], ry + 34);
