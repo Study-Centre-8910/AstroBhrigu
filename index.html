@@ -357,9 +357,9 @@
                     </div>
                     <div>
                         <label id="label-tob" class="block text-sm font-medium text-slate-700 mb-1">
-                            <span data-lang-en="Time of Birth" data-lang-hi="जन्म समय">जन्म समय</span> <span class="text-red-500">*</span>
+                            <span data-lang-en="Time of Birth (HH:MM:SS)" data-lang-hi="जन्म समय (घं:मि:से)">जन्म समय</span> <span class="text-red-500">*</span>
                         </label>
-                        <input type="time" id="input-tob" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
+                        <input type="time" step="1" id="input-tob" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
                     </div>
                 </div>
 
@@ -414,6 +414,17 @@
                 <span data-lang-hi="पूरी हिस्ट्री हटाएं" data-lang-en="Clear All History">पूरी हिस्ट्री हटाएं</span>
             </button>
         </div>
+        <div id="saved-search-wrap" class="mb-4 space-y-3">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="saved-charts-search" oninput="renderSavedChartsOnly()" placeholder="नाम से कुंडली खोजें (एक अक्षर भी काफी है)..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none shadow-xs">
+                <button type="button" id="saved-search-clear" onclick="document.getElementById('saved-charts-search').value=''; renderSavedChartsOnly();" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+            </div>
+            <div id="saved-recent-top5" class="hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-3">
+                <div class="text-[11px] font-bold text-amber-900 mb-2" data-lang-hi="हाल ही में देखी गई (टॉप 5)" data-lang-en="Recently Viewed (Top 5)">हाल ही में देखी गई (टॉप 5)</div>
+                <div id="saved-recent-top5-list" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
         <div id="saved-charts-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </div>
 
@@ -441,7 +452,7 @@
                 <input type="text" id="m1-name" required placeholder="नाम (उदा. राहुल)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
                 <div class="grid grid-cols-2 gap-2">
                     <input type="date" id="m1-dob" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
-                    <input type="time" id="m1-tob" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
+                    <input type="time" step="1" id="m1-tob" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
                 </div>
                 <input type="text" id="m1-pob" required value="Bhind, Madhya Pradesh" placeholder="जन्म स्थान" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
             </div>
@@ -455,7 +466,7 @@
                 <input type="text" id="m2-name" required placeholder="नाम (उदा. प्रिया)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
                 <div class="grid grid-cols-2 gap-2">
                     <input type="date" id="m2-dob" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
-                    <input type="time" id="m2-tob" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
+                    <input type="time" step="1" id="m2-tob" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
                 </div>
                 <input type="text" id="m2-pob" required value="Bhind, Madhya Pradesh" placeholder="जन्म स्थान" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
             </div>
@@ -861,7 +872,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">जन्म समय</label>
-                            <input id="aij-in-tob" type="time" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-amber-500">
+                            <input id="aij-in-tob" type="time" step="1" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
                     <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">
@@ -981,7 +992,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="openModal('modal-more-info')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors" title="रंग एवं नियम गाइड">
+                    <button type="button" onclick="openContextGuide()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors" title="रंग एवं नियम गाइड">
                         <i data-lucide="info" class="w-4 h-4 text-amber-600"></i>
                         <span data-lang-en="Guide" data-lang-hi="गाइड">गाइड</span>
                     </button>
@@ -1171,19 +1182,24 @@
             </div>
             </div> <!-- /d1-charts-flex-wrap -->
 
-            <!-- लग्न कुंडली के नीचे ग्रहों की डिग्रियां -->
-            <div class="w-full max-w-[540px] mt-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <h3 class="text-xs sm:text-sm font-bold text-slate-900" data-lang-en="Graha Bala & Degrees" data-lang-hi="ग्रह बल व अंश">ग्रह बल व अंश</h3>
-                    <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- लग्न कुंडली के नीचे ग्रहों की डिग्रियां (कोलैप्सिबल / डिफ़ॉल्ट मिनिमाइज़) -->
+            <div class="w-full max-w-[540px] mt-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <button type="button" onclick="toggleGrahaBalaPanel()" class="w-full flex items-center justify-between gap-2 px-3.5 sm:px-4 py-3 text-left hover:bg-slate-50 transition-colors">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900" data-lang-en="Graha Bala & Degrees" data-lang-hi="ग्रह बल व अंश">ग्रह बल व अंश</h3>
+                        <span id="d1-lagna-deg-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 truncate"></span>
+                    </div>
+                    <span id="gb-collapse-label" class="text-[11px] font-bold text-amber-700 shrink-0" data-lang-hi="खोलें ▾" data-lang-en="Expand ▾">खोलें ▾</span>
+                </button>
+                <div id="gb-collapsible-body" class="hidden border-t border-slate-100 px-3.5 sm:px-4 pb-3.5 pt-2.5">
+                    <div class="flex items-center justify-end gap-1.5 flex-wrap mb-2.5">
                         <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[10px] font-bold">
                             <button type="button" onclick="setGrahaBalaMode('samanya')" id="gb-mode-samanya" class="px-2 py-1 rounded-md bg-white text-slate-900 shadow-xs" data-lang-en="General" data-lang-hi="सामान्य गणना">सामान्य गणना</button>
                             <button type="button" onclick="setGrahaBalaMode('gahan')" id="gb-mode-gahan" class="px-2 py-1 rounded-md text-slate-600 hover:text-slate-900" data-lang-en="Deep Analysis" data-lang-hi="गहन गणना">गहन गणना</button>
                         </div>
-                        <span id="d1-lagna-deg-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"></span>
                     </div>
+                    <div id="d1-degrees-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
                 </div>
-                <div id="d1-degrees-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
             </div>
             </div> <!-- /ws-panel-chart -->
 
@@ -1594,7 +1610,7 @@
                         <i data-lucide="book-open" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-900" data-lang-en="Astrological Color & Rule Guide" data-lang-hi="ज्योतिषीय रंग एवं नियम गाइड">ज्योतिषीय रंग एवं नियम गाइड</h3>
+                        <h3 id="guide-modal-title" class="text-base font-bold text-slate-900" data-lang-en="Astrological Guide" data-lang-hi="ज्योतिषीय गाइड">ज्योतिषीय गाइड</h3>
                         <p class="text-[11px] text-slate-500">Astro Bhrigu Reference Guide</p>
                     </div>
                 </div>
@@ -1603,7 +1619,7 @@
                 </button>
             </div>
 
-            <div class="space-y-4 text-xs text-slate-700 leading-relaxed">
+            <div id="guide-dynamic-body" class="space-y-4 text-xs text-slate-700 leading-relaxed">
                 <div>
                     <h4 class="font-bold text-slate-900 mb-2" data-lang-en="1. Planet Color Hierarchy" data-lang-hi="1. ग्रह रंग पदानुक्रम">1. ग्रह रंग पदानुक्रम</h4>
                     <div class="grid grid-cols-2 gap-2 mb-2">
@@ -2142,9 +2158,12 @@
 
         function computePreciseVedicEphemerisChart(dob, tob, lat, lon) {
             const [year, month, day] = dob.split('-').map(Number);
-            const [hours, minutes] = tob ? tob.split(':').map(Number) : [12, 0];
+            const _tp = tob ? tob.split(':').map(Number) : [12, 0, 0];
+            const hours = Number.isFinite(_tp[0]) ? _tp[0] : 12;
+            const minutes = Number.isFinite(_tp[1]) ? _tp[1] : 0;
+            const seconds = Number.isFinite(_tp[2]) ? _tp[2] : 0;
 
-            let utHours = hours + (minutes / 60.0) - 5.5;
+            let utHours = hours + (minutes / 60.0) + (seconds / 3600.0) - 5.5;
             let utDay = day, utMonth = month, utYear = year;
 
             if (utHours < 0) {
@@ -2543,8 +2562,60 @@
             showView('saved-charts');
             try { setSavedViewTab(activeSavedViewTab || 'saved'); } catch (e) { console.error('openSavedCharts error:', e); }
         }
-        function renderSavedChartsOnly() {
+        function markSavedChartOpened(chartId) {
+            if (!chartId) return;
+            try {
+                const list = getSavedCharts();
+                const idx = list.findIndex(c => c.id === chartId);
+                if (idx >= 0) {
+                    list[idx].lastOpenedAt = Date.now();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                }
+            } catch (e) {}
+        }
+
+        function openSavedChartById(chartId) {
             const list = getSavedCharts();
+            const item = list.find(c => c.id === chartId);
+            if (!item) return;
+            markSavedChartOpened(chartId);
+            currentChart = JSON.parse(JSON.stringify(item));
+            openWorkspace('chart');
+        }
+
+        function renderSavedChartsOnly() {
+            const allList = getSavedCharts();
+            const searchWrap = document.getElementById('saved-search-wrap');
+            if (searchWrap) searchWrap.classList.remove('hidden');
+            const qRaw = (document.getElementById('saved-charts-search')?.value || '').trim();
+            const q = qRaw.toLowerCase();
+            const clrBtn = document.getElementById('saved-search-clear');
+            if (clrBtn) clrBtn.classList.toggle('hidden', !qRaw);
+
+            // Recent Top 5 (only when search is empty and there are recently viewed charts)
+            const recentBox = document.getElementById('saved-recent-top5');
+            const recentListEl = document.getElementById('saved-recent-top5-list');
+            if (recentBox && recentListEl) {
+                const recent = allList
+                    .filter(c => c.lastOpenedAt)
+                    .sort((a, b) => (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0))
+                    .slice(0, 5);
+                if (!q && recent.length > 0) {
+                    recentBox.classList.remove('hidden');
+                    recentListEl.innerHTML = recent.map(c => {
+                        const nm = (c.clientName || (currentLang === 'hi' ? 'बिना नाम' : 'Unnamed')).replace(/</g, '&lt;');
+                        return `<button type="button" onclick="openSavedChartById('${c.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold text-slate-900 shadow-xs transition-colors truncate max-w-[180px]">${nm}</button>`;
+                    }).join('');
+                } else {
+                    recentBox.classList.add('hidden');
+                    recentListEl.innerHTML = '';
+                }
+            }
+
+            const list = q
+                ? allList.filter(c => (c.clientName || '').toLowerCase().includes(q) || (c.pob || '').toLowerCase().includes(q) || (c.dob || '').includes(q))
+                : allList;
+
             const container = document.getElementById('saved-charts-list');
             container.innerHTML = '';
 
@@ -3118,6 +3189,110 @@
                 sq.style.flexShrink = '0';
                 el.appendChild(sq);
             }
+        }
+
+        function toggleGrahaBalaPanel() {
+            const body = document.getElementById('gb-collapsible-body');
+            const lbl = document.getElementById('gb-collapse-label');
+            if (!body) return;
+            const willOpen = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !willOpen);
+            if (lbl) {
+                lbl.textContent = willOpen
+                    ? (currentLang === 'hi' ? 'बंद करें ▴' : 'Collapse ▴')
+                    : (currentLang === 'hi' ? 'खोलें ▾' : 'Expand ▾');
+            }
+        }
+
+        function openContextGuide() {
+            const hi = currentLang === 'hi';
+            const titleEl = document.getElementById('guide-modal-title');
+            const bodyEl = document.getElementById('guide-dynamic-body');
+            if (bodyEl && titleEl) {
+                const panel = typeof activeWsPanel !== 'undefined' ? activeWsPanel : 'chart';
+                let title = hi ? 'लग्न कुंडली गाइड एवं नियम' : 'Lagna Chart Guide & Rules';
+                let html = '';
+                if (panel === 'dasha') {
+                    title = hi ? 'दशा गाइड (विंशोत्तरी / योगिनी / चर)' : 'Dasha Guide (Vimshottari / Yogini / Chara)';
+                    html = `
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-slate-900">${hi ? '1. विंशोत्तरी दशा (120 वर्ष)' : '1. Vimshottari Dasha (120 Years)'}</h4>
+                            <p>${hi ? 'जन्म के चंद्र नक्षत्र पर आधारित मुख्य दशा क्रम: महादशा → अंतर्दशा → प्रत्यंतर्दशा। दशानाथ यदि कुंडली में कारक, उच्च या केंद्र-त्रिकोण में हो तो शुभ फल देता है।' : 'Based on natal Moon nakshatra: Mahadasha → Antardasha → Pratyantardasha. Benefic/exalted dasha lords in Kendra/Trikona bring positive results.'}</p>
+                            <h4 class="font-bold text-slate-900 pt-2">${hi ? '2. योगिनी दशा (36 वर्ष)' : '2. Yogini Dasha (36 Years)'}</h4>
+                            <p>${hi ? '8 योगिनियों (मंगला, पिंगला, धान्या, भ्रामरी, भद्रिका, उल्का, सिद्धा, संकटा) पर आधारित तीव्र फल देने वाली दशा।' : 'Fast-acting 36-year cycle ruled by 8 Yoginis (Mangala, Pingala, Dhanya, Bhramari, Bhadrika, Ulka, Siddha, Sankata).'}</p>
+                            <h4 class="font-bold text-slate-900 pt-2">${hi ? '3. जैमिनी चर दशा' : '3. Jaimini Chara Dasha'}</h4>
+                            <p>${hi ? 'ग्रहों के बजाय राशियों की दशा। विवाह, करियर व बड़े जीवन मोड़ की सटीक पुष्टि में सहायक।' : 'Sign-based dasha useful for timing marriage, career shifts, and major life events.'}</p>
+                        </div>`;
+                } else if (panel === 'shadbala') {
+                    title = hi ? 'षड्बल व भाव बल गाइड' : 'Shadbala & Bhava Bala Guide';
+                    html = `
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-slate-900">${hi ? 'विरूप व रूप क्या हैं?' : 'What are Virupas & Rupas?'}</h4>
+                            <p>${hi ? '60 विरूप = 1 रूप। अधिक रूप वाला ग्रह जीवन के संबंधित क्षेत्रों में मज़बूत परिणाम देने में सक्षम होता है।' : '60 Virupas = 1 Rupa. Higher Rupa scores indicate stronger ability to deliver results.'}</p>
+                            <h4 class="font-bold text-slate-900 pt-2">${hi ? 'भाव बल रैंकिंग' : 'Bhava Bala Ranking'}</h4>
+                            <p>${hi ? 'रैंक #1 सबसे मज़बूत भाव और #12 अपेक्षाकृत कमज़ोर भाव दर्शाता है। #1–#4 भाव जीवन में सबसे अधिक सहयोग देते हैं।' : 'Rank #1 is the strongest house and #12 is the weakest. Top 4 houses offer the strongest life support.'}</p>
+                        </div>`;
+                } else if (panel === 'varga') {
+                    title = hi ? 'षोडश वर्ग (16 वर्ग कुंडलियां) गाइड' : 'Shodashvarga (16 Divisional Charts) Guide';
+                    html = `
+                        <div class="space-y-2">
+                            <p><strong>D9 (नवांश):</strong> ${hi ? 'विवाह, जीवनसाथी और ग्रह की वास्तविक शक्ति/वर्गोत्तम जांच।' : 'Marriage, spouse, and true planetary strength / Vargottama.'}</p>
+                            <p><strong>D10 (दशमांश):</strong> ${hi ? 'करियर, नौकरी, व्यवसाय और पद-प्रतिष्ठा।' : 'Career, profession, authority, and fame.'}</p>
+                            <p><strong>D7 (सप्तांश):</strong> ${hi ? 'संतान सुख व रचनात्मक विस्तार।' : 'Children and progeny.'}</p>
+                            <p><strong>D4 (चतुर्थांश):</strong> ${hi ? 'भूमि, भवन, वाहन व भाग्य।' : 'Property, home, vehicles, and fortune.'}</p>
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                                <strong>${hi ? 'हरा चौकोर डब्बा' : 'Green Square'} <span style="display:inline-block;width:7px;height:7px;background:#16a34a;border-radius:1px;vertical-align:middle;"></span> (${hi ? 'वर्गोत्तम' : 'Vargottama'}):</strong> ${hi ? 'जो ग्रह D1 (लग्न) और D9 (नवांश) दोनों में एक ही राशि में हो—वह अत्यंत बलवान माना जाता है।' : 'A planet occupying the exact same sign in both D1 and D9—always shown in green.'}
+                            </div>
+                        </div>`;
+                } else if (panel === 'mahakundli') {
+                    title = hi ? 'विशेष चार्ट गाइड (चलित / वर्षफल / गोचर / उपग्रह)' : 'Advanced Charts Guide (Chalit / Varshaphal / Gochar / Upagraha)';
+                    html = `
+                        <div class="space-y-2">
+                            <p><strong>${hi ? 'श्रीपति चलित कुंडली:' : 'Sripati Chalit Chart:'}</strong> ${hi ? 'दशम (MC) व लग्न के बीच सटीक भाव संधि के आधार पर दिखाती है कि ग्रह वास्तव में किस भाव का फल देगा।' : 'Uses exact MC/IC/Asc/Desc quadrant trisection and Bhava Sandhi midpoints to show actual house results.'}</p>
+                            <p><strong>${hi ? 'वर्षफल (ताजिक):' : 'Varshaphal (Annual):'}</strong> ${hi ? 'उस वर्ष की प्रगति, मुंथा और प्रमुख योग दर्शाता है।' : 'Shows yearly trends, Muntha placement, and annual yogas.'}</p>
+                            <p><strong>${hi ? 'गोचर:' : 'Gochar (Transit):'}</strong> ${hi ? 'चुनी हुई तारीख को आकाश में ग्रहों की वास्तविक स्थिति।' : 'Live planetary positions on the selected date.'}</p>
+                            <p><strong>${hi ? 'उपग्रह चक्र (11 अप्रकाश ग्रह):' : 'Upagraha Chart (11 Sub-Planets):'}</strong> ${hi ? 'सूर्य व स्थानीय सूर्योदय-सूर्यास्त के 8 विभागों से गुलिक, मांदी, काल, मृत्यु, यमघंटक, अर्धप्रहर व धूम आदि की सटीक गणना।' : 'Calculated from Sun longitude and local Sunrise/Sunset 8-part divisions per BPHS.'}</p>
+                        </div>`;
+                } else if (panel === 'faladesh' || panel === 'analysis') {
+                    title = hi ? 'फलादेश व विश्लेषण गाइड' : 'Faladesh & Analysis Guide';
+                    html = `
+                        <div class="space-y-2">
+                            <p>${hi ? 'यहाँ सभी मुख्य योग, दोष, करियर क्षेत्र उपयुक्तता व जीवन के प्रमुख समय का समन्वित विश्लेषण दिया जाता है।' : 'Combined analysis of Yogas, Doshas, career suitability, and key life timing.'}</p>
+                            <p>${hi ? 'परिणाम D1, चलित, D9/D10, अष्टकवर्ग और सक्रिय दशा के संयोग से बनते हैं।' : 'Synthesized from D1, Chalit, D9/D10, Ashtakavarga, and active Dashas.'}</p>
+                        </div>`;
+                } else {
+                    title = hi ? 'लग्न कुंडली गाइड एवं नियम' : 'Lagna Chart Guide & Rules';
+                    html = `
+                        <div>
+                            <h4 class="font-bold text-slate-900 mb-2">${hi ? '1. ग्रह रंग पदानुक्रम' : '1. Planet Color Hierarchy'}</h4>
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><span class="w-3 h-3 rounded-full bg-[#16a34a] shrink-0"></span><span>${hi ? 'हरा: कारक / शुभ' : 'Green: Benefic / Karaka'}</span></div>
+                                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><span class="w-3 h-3 rounded-full bg-[#facc15] shrink-0"></span><span>${hi ? 'पीला: मित्र / सहायक' : 'Yellow: Friendly'}</span></div>
+                                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><span class="w-3 h-3 rounded-full bg-[#2563eb] shrink-0"></span><span>${hi ? 'नीला: सम / सामान्य' : 'Blue: Neutral'}</span></div>
+                                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><span class="w-3 h-3 rounded-full bg-[#ec4899] shrink-0"></span><span>${hi ? 'गुलाबी: आंशिक प्रभाव' : 'Pink: Mild Affliction'}</span></div>
+                                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><span class="w-3 h-3 rounded-full bg-[#f97316] shrink-0"></span><span>${hi ? 'नारंगी: शत्रु / अशुभ' : 'Orange: Enemy / Afflicted'}</span></div>
+                                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><span class="w-3 h-3 rounded-full bg-[#dc2626] shrink-0"></span><span>${hi ? 'लाल: मारक / ग्रहण दोष' : 'Red: Maraka / Eclipse'}</span></div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                            <h4 class="font-bold text-emerald-950">${hi ? '2. उच्च, नीच और वर्गोत्तम चिह्न (नया)' : '2. Exalted, Debilitated & Vargottama Marks'}</h4>
+                            <p><strong style="color:#16a34a;">▲ ${hi ? 'हरा ऊपर का एरो (उच्च):' : 'Green Up Arrow (Exalted):'}</strong> ${hi ? 'ग्रह अपनी उच्च राशि में है। यह चिह्न ग्रह के रंग से नहीं, केवल उसकी राशि से तय होता है।' : 'Planet is in its exaltation sign (determined solely by sign, regardless of planet color).'}</p>
+                            <p><strong style="color:#dc2626;">▼ ${hi ? 'लाल नीचे का एरो (नीच):' : 'Red Down Arrow (Debilitated):'}</strong> ${hi ? 'ग्रह अपनी नीच राशि में है। यह चिह्न भी केवल राशि के आधार पर आता है।' : 'Planet is in its debilitation sign (determined solely by sign).'}</p>
+                            <p><span style="display:inline-block;width:7px;height:7px;background:#16a34a;border-radius:1px;vertical-align:middle;margin-right:3px;"></span><strong>${hi ? 'हरा चौकोर डब्बा (वर्गोत्तम):' : 'Green Square (Vargottama):'}</strong> ${hi ? 'ग्रह लग्न (D1) और नवांश (D9) दोनों कुंडलियों में एक ही राशि में है। यह डब्बा हमेशा हरे रंग का ही रहता है।' : 'Planet sits in the exact same sign in both D1 and D9 charts. This box is always green.'}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 mb-1">${hi ? '3. अवस्था व ग्रहण नियम' : '3. State Tags & Eclipse Rule'}</h4>
+                            <p>${hi ? '<strong>(अ)</strong> अस्त अवस्था और <strong>(व)</strong> वक्री गति को दर्शाता है। राहु-केतु सदैव वक्री रहते हैं। सूर्य या चंद्र राहु-केतु के साथ होने पर ग्रहण दोष (Red) बनाते हैं।' : '<strong>(C)</strong> indicates Combust; <strong>(R)</strong> indicates Retrograde. Rahu/Ketu are always retrograde. Sun/Moon with Rahu/Ketu form an eclipse affliction.'}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                            <h4 class="font-bold text-amber-950">${hi ? '4. ग्रह बल: सामान्य बनाम गहन गणना' : '4. Graha Bala: General vs Deep Analysis'}</h4>
+                            <p>${hi ? 'कुंडली के नीचे "ग्रह बल व अंश" पर क्लिक करके दोनों गणनाएँ देख व बदल सकते हैं।' : 'Click "Graha Bala & Degrees" below the chart to expand and switch modes.'}</p>
+                        </div>`;
+                }
+                titleEl.textContent = title;
+                bodyEl.innerHTML = html;
+            }
+            openModal('modal-more-info');
         }
 
         function renderFullChart() {
@@ -8986,13 +9161,68 @@
             const d1StateMap = {};
             for (let h = 1; h <= 12; h++) (currentChart.planets[h] || []).forEach(p => { d1StateMap[p.id] = p; });
 
-            // Place planets into Chalit houses, remembering each planet's D1 Rashi
+            // Sripati Bhava Chalit (Standard Vedic / AstroSage-aligned MC-IC quadrant trisection + Sandhi midpoints)
+            const _norm360 = (deg) => ((deg % 360) + 360) % 360;
+            const _asc = _norm360(lagnaDeg);
+            const _d2r = Math.PI / 180, _r2d = 180 / Math.PI;
+            let _mc = _norm360(_asc - 90);
+            try {
+                const [by, bm, bd] = (currentChart.dob || '2000-01-01').split('-').map(Number);
+                const _tp = (currentChart.tob || '12:00:00').split(':').map(Number);
+                const _utH = (_tp[0] || 0) + ((_tp[1] || 0) / 60) + ((_tp[2] || 0) / 3600) - 5.5;
+                let _y = by, _m = bm;
+                if (_m <= 2) { _y -= 1; _m += 12; }
+                const _A = Math.floor(_y / 100), _B = 2 - _A + Math.floor(_A / 4);
+                const _jd = Math.floor(365.25 * (_y + 4716)) + Math.floor(30.6001 * (_m + 1)) + bd + (_utH / 24) + _B - 1524.5;
+                const _d = _jd - 2451545.0, _T = _d / 36525.0;
+                const _aya = 23.853056 + (50.290966 * _T * 100) / 3600;
+                const _gmst = _norm360(280.46061837 + 360.98564736629 * _d + 0.000387933 * _T * _T);
+                const _lst = _norm360(_gmst + (Number(currentChart.lon) || 77.209));
+                const _eps = (23.439291 - 0.0130042 * _T) * _d2r;
+                const _lstR = _lst * _d2r;
+                const _mcTrop = _norm360(Math.atan2(Math.sin(_lstR), Math.cos(_lstR) * Math.cos(_eps)) * _r2d);
+                _mc = _norm360(_mcTrop - _aya);
+            } catch (e) {}
+            const _ic = _norm360(_mc + 180);
+            const _dsc = _norm360(_asc + 180);
+            const _arc = (a, b) => _norm360(b - a);
+            const _madhya = {};
+            _madhya[1] = _asc;
+            _madhya[4] = _ic;
+            _madhya[7] = _dsc;
+            _madhya[10] = _mc;
+            const _a14 = _arc(_asc, _ic) / 3;
+            _madhya[2] = _norm360(_asc + _a14);
+            _madhya[3] = _norm360(_asc + 2 * _a14);
+            const _a101 = _arc(_mc, _asc) / 3;
+            _madhya[11] = _norm360(_mc + _a101);
+            _madhya[12] = _norm360(_mc + 2 * _a101);
+            _madhya[5] = _norm360(_madhya[11] + 180);
+            _madhya[6] = _norm360(_madhya[12] + 180);
+            _madhya[8] = _norm360(_madhya[2] + 180);
+            _madhya[9] = _norm360(_madhya[3] + 180);
+            const _sandhi = {};
+            for (let h = 1; h <= 12; h++) {
+                const prev = h === 1 ? 12 : h - 1;
+                _sandhi[h] = _norm360(_madhya[prev] + _arc(_madhya[prev], _madhya[h]) / 2);
+            }
+            const _inChalitHouse = (lonDeg) => {
+                const L = _norm360(lonDeg);
+                for (let h = 1; h <= 12; h++) {
+                    const nxt = h === 12 ? 1 : h + 1;
+                    const s1 = _sandhi[h], s2 = _sandhi[nxt];
+                    const span = _arc(s1, s2);
+                    if (_arc(s1, L) < span) return h;
+                }
+                return Math.floor(_arc(_asc - 15, L) / 30) + 1;
+            };
+
+            // Place planets into Sripati Chalit houses, remembering each planet's D1 Rashi
             PLANETS.forEach(p => {
                 const pLon = lons[p.id];
                 if (typeof pLon !== 'number') return;
-                const diff = ((pLon - lagnaDeg + 15) % 360 + 360) % 360;
-                const ch = Math.floor(diff / 30) + 1;
-                const d1R = Math.floor(pLon / 30) + 1;
+                const ch = _inChalitHouse(pLon);
+                const d1R = Math.floor(_norm360(pLon) / 30) + 1;
                 cHouseMap[p.id] = ch;
                 d1RashiMap[p.id] = d1R;
                 const d1P = d1StateMap[p.id] || {};
@@ -9133,29 +9363,100 @@
         }
 
         // ==================== MAIN UPGRADE: UPAGRAHA CHAKRA IN ADVANCED CHARTS ====================
+        function computePreciseUpagrahas(dob, tob, lat, lon, sunLonFallback, ascLonFallback) {
+            const norm360 = d => ((d % 360) + 360) % 360;
+            const d2r = Math.PI / 180, r2d = 180 / Math.PI;
+            const [by, bm, bd] = (dob || '2000-01-01').split('-').map(Number);
+            const _tp = (tob || '12:00:00').split(':').map(Number);
+            const bh = (_tp[0] || 12) + ((_tp[1] || 0) / 60) + ((_tp[2] || 0) / 3600);
+            const sunLon = norm360(sunLonFallback || 0);
+
+            // 5 BPHS Aprakashaka (Sun-based) Upagrahas (exact)
+            const dhuma = norm360(sunLon + 133 + 20 / 60);
+            const vyat = norm360(360 - dhuma);
+            const pari = norm360(vyat + 180);
+            const indra = norm360(360 - pari);
+            const upaK = norm360(indra + 16 + 40 / 60);
+
+            // Local Sunrise & Sunset (IST UTC+5.5) for birth date
+            const dayOfYear = Math.floor((Date.UTC(by, bm - 1, bd) - Date.UTC(by, 0, 0)) / 86400000);
+            const gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+            const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+            const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+            const latR = (Number(lat) || 22.0) * d2r;
+            const cosHA = Math.max(-0.99, Math.min(0.99, (Math.cos(90.833 * d2r) / (Math.cos(latR) * Math.cos(decl))) - Math.tan(latR) * Math.tan(decl)));
+            const haDeg = Math.acos(cosHA) * r2d;
+            const tzMin = 330; // IST
+            const sunriseH = (720 - 4 * ((Number(lon) || 78.0) + haDeg) - eqtime + tzMin) / 60;
+            const sunsetH = (720 - 4 * ((Number(lon) || 78.0) - haDeg) - eqtime + tzMin) / 60;
+
+            const isDay = bh >= sunriseH && bh < sunsetH;
+            let dow = new Date(by, bm - 1, bd).getDay();
+            let baseStartH = sunriseH, spanH = Math.max(1, sunsetH - sunriseH);
+            if (!isDay) {
+                if (bh < sunriseH) {
+                    dow = (dow + 6) % 7; // Vedic day begins at sunrise
+                    baseStartH = sunsetH - 24;
+                    spanH = Math.max(1, sunriseH - baseStartH);
+                } else {
+                    baseStartH = sunsetH;
+                    spanH = Math.max(1, (sunriseH + 24) - sunsetH);
+                }
+            }
+            const partH = spanH / 8;
+
+            // Exact sidereal Ascendant for any IST clock hour on birth date
+            const sidAscAtIST = (istH) => {
+                try {
+                    let utH = istH - 5.5, y = by, m = bm, d = bd;
+                    if (utH < 0) { utH += 24; const pr = new Date(Date.UTC(y, m - 1, d - 1)); y = pr.getUTCFullYear(); m = pr.getUTCMonth() + 1; d = pr.getUTCDate(); }
+                    else if (utH >= 24) { utH -= 24; const nx = new Date(Date.UTC(y, m - 1, d + 1)); y = nx.getUTCFullYear(); m = nx.getUTCMonth() + 1; d = nx.getUTCDate(); }
+                    if (m <= 2) { y -= 1; m += 12; }
+                    const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+                    const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + utH / 24 + B - 1524.5;
+                    const dJ = jd - 2451545.0, T = dJ / 36525.0;
+                    const aya = 23.853056 + (50.290966 * T * 100) / 3600;
+                    const gmst = norm360(280.46061837 + 360.98564736629 * dJ + 0.000387933 * T * T);
+                    const lst = norm360(gmst + (Number(lon) || 78.0)) * d2r;
+                    const eps = (23.439291 - 0.0130042 * T) * d2r;
+                    const num = Math.cos(lst);
+                    const den = -Math.sin(lst) * Math.cos(eps) - Math.tan(latR) * Math.sin(eps);
+                    return norm360(Math.atan2(num, den) * r2d - aya);
+                } catch (e) { return norm360(ascLonFallback || 0); }
+            };
+
+            // BPHS Weekday lord slot index (0-based out of 8 parts; 8th part is lordless)
+            // Daytime start planet: Sun=0, Mon=1, Tue=2, Wed=3, Thu=4, Fri=5, Sat=6
+            // Nighttime shifts by +4 (5th weekday lord rules 1st night part)
+            const firstLord = isDay ? dow : (dow + 4) % 7;
+            const slotFor = (planetLordIdx) => (planetLordIdx - firstLord + 7) % 7; // 0..6
+            const lagnaAtSlot = (slotIdx, frac) => sidAscAtIST(baseStartH + (slotIdx + frac) * partH);
+
+            // Standard BPHS: Gulika = start of Saturn's part (frac 0.0), Mandi = middle of Saturn's part (frac 0.5)
+            // Kala (Sun)=0, Mrityu (Mars)=2, Ardhaprahara (Merc)=3, Yamaghantaka (Jup)=4, Gulika/Mandi (Sat)=6
+            const satSlot = slotFor(6);
+            return [
+                { hi:'गुलिक', en:'Gulika', lon: lagnaAtSlot(satSlot, 0.0) },
+                { hi:'मांदी', en:'Mandi', lon: lagnaAtSlot(satSlot, 0.5) },
+                { hi:'यमघंटक', en:'Yamaghantaka', lon: lagnaAtSlot(slotFor(4), 0.5) },
+                { hi:'काल', en:'Kala', lon: lagnaAtSlot(slotFor(0), 0.5) },
+                { hi:'मृत्यु', en:'Mrityu', lon: lagnaAtSlot(slotFor(2), 0.5) },
+                { hi:'अर्धप्रहर', en:'Ardhaprahara', lon: lagnaAtSlot(slotFor(3), 0.5) },
+                { hi:'धूम', en:'Dhuma', lon: dhuma },
+                { hi:'व्यतिपात', en:'Vyatipata', lon: vyat },
+                { hi:'परिवेश', en:'Parivesha', lon: pari },
+                { hi:'इंद्रचाप', en:'Indrachapa', lon: indra },
+                { hi:'उपकेतु', en:'Upaketu', lon: upaK }
+            ];
+        }
+
         function renderUpagrahaInMahakundli() {
             const filters = document.getElementById('mk-filters-bar');
             if (filters) filters.classList.add('hidden');
             const banner = document.getElementById('mk-muntha-banner');
             const lons = getChartLongitudes();
             const lagnaR = currentChart.rashis[1] || (Math.floor((lons.Asc||0)/30)+1);
-            const [by,bm,bd] = (currentChart.dob||'2000-01-01').split('-').map(Number);
-            const dow = new Date(by, bm-1, bd).getDay();
-            const sunLon = lons.Sun || 0;
-            const dhuma = (sunLon + 133.3333)%360;
-            const vyat = (360 - dhuma)%360;
-            const pari = (vyat + 180)%360;
-            const indra = (360 - pari)%360;
-            const upaK = (indra + 16.6667)%360;
-            const gSlot = [6,5,4,3,2,1,0][dow];
-            const pDeg = s => ((lons.Asc||0) + s*22.5)%360;
-            const list = [
-                { hi:'गुलिक', en:'Gulika', lon:pDeg(gSlot) }, { hi:'मांदी', en:'Mandi', lon:(pDeg(gSlot)+4)%360 },
-                { hi:'यमघंटक', en:'Yamaghantaka', lon:pDeg((gSlot+4)%8) }, { hi:'काल', en:'Kala', lon:pDeg((gSlot+1)%8) },
-                { hi:'मृत्यु', en:'Mrityu', lon:pDeg((gSlot+2)%8) }, { hi:'अर्धप्रहर', en:'Ardhaprahara', lon:pDeg((gSlot+3)%8) },
-                { hi:'धूम', en:'Dhuma', lon:dhuma }, { hi:'व्यतिपात', en:'Vyatipata', lon:vyat },
-                { hi:'परिवेश', en:'Parivesha', lon:pari }, { hi:'इंद्रचाप', en:'Indrachapa', lon:indra }, { hi:'उपकेतु', en:'Upaketu', lon:upaK }
-            ];
+            const list = computePreciseUpagrahas(currentChart.dob, currentChart.tob, currentChart.lat || 22.0, currentChart.lon || 78.0, lons.Sun || 0, lons.Asc || 0);
             if (banner) {
                 banner.innerHTML = currentLang === 'hi'
                     ? `<strong>उपग्रह चक्र (11 अप्रकाश ग्रह):</strong> जन्म वार व सूर्य अंश से गुलिक, मांदी, यमघंटक, काल, मृत्यु, अर्धप्रहर, धूम, व्यतिपात, परिवेश, इंद्रचाप और उपकेतु की स्थिति।`
@@ -11716,8 +12017,8 @@
             const avData = typeof computeFullAshtakavargaForLife === 'function' ? computeFullAshtakavargaForLife(lons) : null;
 
             const [yy, mm, dd] = (currentChart.dob || '2000-01-01').split('-').map(Number);
-            const [hh, min] = (currentChart.tob || '12:00').split(':').map(Number);
-            const birthMs = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, min || 0).getTime();
+            const [hh, min, sec] = (currentChart.tob || '12:00:00').split(':').map(Number);
+            const birthMs = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, min || 0, sec || 0).getTime();
             const dashaNow = get5LevelVimshottariAtMs(Date.now(), birthMs, lons.Moon || 0);
             const pName = id => (PLANETS.find(x => x.id === id)?.hindi || id);
 
@@ -13030,7 +13331,7 @@
                         <div class="font-extrabold text-sm sm:text-base text-slate-900">${r.hindi} <span class="text-xs font-medium text-slate-400">(${r.enName})</span></div>
                         <div class="flex items-center gap-1.5">
                             ${ecBadge}
-                            ${sade ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">${sade}</span>` : ''}
+                            ${moonH === 8 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">चंद्राष्टम</span>' : ''}${sade ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">${sade}</span>` : ''}
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeTxt}</span>
                         </div>
                     </div>
@@ -13134,13 +13435,26 @@
             const natalDig = (pid, r) => EXALT[pid] === r ? 'उच्च' : DEBIL[pid] === r ? 'नीच' : (OWN[pid]||[]).includes(r) ? 'स्वराशि' : 'सामान्य';
 
             let baseScore = computeTransitScoreFromMoon(sky, moonR);
-            if ([1, 4, 5, 7, 9, 10, 11].includes(pHouse[vim5.md])) baseScore += 5;
-            if ([6, 8, 12].includes(pHouse[vim5.ad])) baseScore -= 5;
+            const _moonTrFromMoon = ((sky.Moon.rashi - moonR + 12) % 12) + 1;
+            const _isChandrashtama = _moonTrFromMoon === 8;
+            // Dasha-Bhukti Natal House + Dignity weighting
+            if ([1, 4, 5, 7, 9, 10, 11].includes(pHouse[vim5.md])) baseScore += 6;
+            else if ([6, 8, 12].includes(pHouse[vim5.md])) baseScore -= 5;
+            if ([1, 4, 5, 7, 9, 10, 11].includes(pHouse[vim5.ad])) baseScore += 4;
+            else if ([6, 8, 12].includes(pHouse[vim5.ad])) baseScore -= 6;
+            if (EXALT[vim5.md] === pRashi[vim5.md] || (OWN[vim5.md] || []).includes(pRashi[vim5.md])) baseScore += 5;
+            else if (DEBIL[vim5.md] === pRashi[vim5.md]) baseScore -= 5;
+            if (EXALT[vim5.ad] === pRashi[vim5.ad] || (OWN[vim5.ad] || []).includes(pRashi[vim5.ad])) baseScore += 3;
+            else if (DEBIL[vim5.ad] === pRashi[vim5.ad]) baseScore -= 4;
+            // Tarabala + Chandrashtama + Ashtakavarga SAV
             if (taraGood) baseScore += 5; else baseScore -= 4;
+            if (_isChandrashtama) baseScore -= 12;
             const mdTrH = ((sky[vim5.md].rashi - lagR + 12) % 12) + 1;
             const mdSav = avSav[mdTrH - 1] || 28;
-            if (mdSav >= 30) baseScore += 4; else if (mdSav <= 23) baseScore -= 4;
-            const finalScore = Math.max(20, Math.min(98, baseScore));
+            if (mdSav >= 30) baseScore += 5; else if (mdSav <= 23) baseScore -= 5;
+            const jupTrMoonH = ((sky.Jupiter.rashi - moonR + 12) % 12) + 1;
+            if ([2, 5, 7, 9, 11].includes(jupTrMoonH)) baseScore += 4;
+            const finalScore = Math.max(15, Math.min(98, baseScore));
             const verdictTitle = finalScore >= 72 ? 'आज का दिन प्रबल और अनुकूल है' : finalScore >= 52 ? 'आज का दिन संतुलित व मिश्रित फलदायी है' : 'आज संयम और धैर्य रखने का दिन है';
             const verdictCls = finalScore >= 72 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : finalScore >= 52 ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-900';
 
@@ -13172,7 +13486,7 @@
                 <div class="rounded-2xl border p-4 ${verdictCls} flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <div class="text-xs font-bold opacity-80">${currentChart.clientName || 'जातक'} • ${rName(lagR)} लग्न • ${rName(moonR)} चंद्र • ${dateStr}</div>
-                        <div class="text-base sm:text-lg font-extrabold mt-0.5">${verdictTitle}</div>
+                        <div class="text-base sm:text-lg font-extrabold mt-0.5">${verdictTitle}${_isChandrashtama ? ' <span class="ml-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold align-middle">चंद्रमा अष्टम (चंद्राष्टम)</span>' : ''}</div>
                         <div class="text-[11px] font-bold mt-1">ताराबल: ${taraName}${sade ? ` • ${sade}` : ''}</div>
                     </div>
                     <div class="text-3xl font-black tabular-nums">${finalScore}%</div>
@@ -13587,30 +13901,41 @@
             },
             mahamrityunjay: {
                 title: 'महामृत्युंजय हवन व पूजन',
-                desc: 'आचमन (अलग-अलग 3 बार), शिव अभिषेक, अग्नि स्थापन, आज्यभाग, मूल मंत्र आहुतियाँ व पूर्णाहुति।',
+                desc: 'स्वस्तिवाचन, न्यास, ध्यान, षोडशोपचार शिव पूजन, नवग्रह आहुति, महामृत्युंजय हवन, स्विष्टकृत व पूर्णाहुति (32 पूर्ण चरण)।',
                 samagri: ['हवन कुंड व आम/गिलोय समिधा', 'शुद्ध गाय का घी', 'हवन सामग्री व काला तिल', 'जौ, चावल, गुड़ व कपूर', 'कलश, जल, रोली, अक्षत व चंदन', 'शिवलिंग, पंचामृत, बेलपत्र व धतूरा', 'धूप, दीप व रुद्राक्ष माला'],
                 steps: [
-                    { title: '1. आसन शुद्धि', mantra: 'ॐ पृथ्वि त्वया धृता लोका देवि त्वं विष्णुना धृता। पवित्रं कुरु चासनम्॥', meaning: 'धरती माता इस आसन को पवित्र करें और स्थिर रखें।', action: 'पूर्व या उत्तर मुख होकर बैठें और आसन के नीचे थोड़ा जल छिड़कें।' },
-                    { title: '2. पवित्रीकरण', mantra: 'ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा। यः स्मरेत्पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः॥', meaning: 'भगवान के स्मरण से बाहर-भीतर की शुद्धि।', action: 'दाएँ हाथ से थोड़ा जल अपने ऊपर व पूजा सामग्री पर छिड़कें।' },
-                    { title: '3. प्रथम आचमन (पहली बार)', mantra: 'ॐ केशवाय नमः।', meaning: 'प्रथम आचमन ग्रहण करना।', action: 'दाएँ हाथ की हथेली में थोड़ा जल लेकर पहली बार पिएँ।' },
-                    { title: '4. द्वितीय आचमन (दूसरी बार)', mantra: 'ॐ नारायणाय नमः।', meaning: 'द्वितीय आचमन ग्रहण करना।', action: 'हथेली में थोड़ा जल लेकर दूसरी बार पिएँ।' },
-                    { title: '5. तृतीय आचमन (तीसरी बार)', mantra: 'ॐ माधवाय नमः।', meaning: 'तृतीय आचमन ग्रहण करना।', action: 'हथेली में थोड़ा जल लेकर तीसरी बार पिएँ।' },
-                    { title: '6. हस्त प्रक्षालन (हाथ धोना)', mantra: 'ॐ हृषीकेशाय नमः।', meaning: 'हाथ शुद्ध करना।', action: 'एक चम्मच जल से दायाँ हाथ खाली थाली में धोएँ।' },
-                    { title: '7. तिलक एवं रक्षासूत्र (मौली)', mantra: 'येन बद्धो बली राजा दानवेन्द्रो महाबलः। तेन त्वामनुबध्नामि रक्षे मा चल मा चल॥', meaning: 'रक्षा और शुभता का सूत्र।', action: 'माथे पर चंदन/भस्म का तिलक लगाएँ और कलाई पर मौली बाँधें।' },
-                    { title: '8. संकल्प', mantra: 'ॐ विष्णवे नमः। अद्य शुभतिथौ आरोग्य-दीर्घायु-रक्षा-प्राप्त्यर्थं श्रीमहामृत्युंजय-पूजनं हवनं च अहं करिष्ये।', meaning: 'उत्तम स्वास्थ्य, दीर्घायु और रक्षा हेतु मैं यह महामृत्युंजय पूजन व हवन कर रहा/रही हूँ।', action: 'हाथ में जल, अक्षत, फूल व सिक्का लेकर अपना नाम, गोत्र व रोगी/स्वयं का नाम बोलकर जल थाली में छोड़ दें।' },
-                    { title: '9. दीप प्रज्वलन', mantra: 'शुभं करोति कल्याणमारोग्यं धनसंपदा। दीपज्योतिर्नमोऽस्तुते॥', meaning: 'दीप ज्योति को प्रणाम।', action: 'घी का दीपक जलाकर प्रणाम करें।' },
-                    { title: '10. श्री गणेश पूजन', mantra: 'ॐ गं गणपतये नमः। वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ॥', meaning: 'निर्विघ्न पूर्णता हेतु श्री गणेश पूजन।', action: 'गणेश जी को रोली, अक्षत, दूर्वा व पुष्प अर्पित करें।' },
-                    { title: '11. कलश स्थापन एवं वरुण आवाहन', mantra: 'कलशस्य मुखे विष्णुः कण्ठे रुद्रः समाश्रितः।', meaning: 'कलश में समस्त तीर्थों का आवाहन।', action: 'कलश पर स्वस्तिक बनाकर आम के पत्ते व नारियल रखें।' },
-                    { title: '12. भगवान शिव आवाहन एवं पंचामृत अभिषेक', mantra: 'ॐ नमः शिवाय। ॐ त्र्यम्बकं यजामहे... पंचामृतस्नानं समर्पयामि।', meaning: 'भगवान शिव को पंचामृत व शुद्ध जल से अभिषेक।', action: 'शिवलिंग पर धीरे-धीरे जल, फिर पंचामृत और पुनः शुद्ध जल अर्पित करें।' },
-                    { title: '13. बिल्वपत्र, चंदन, पुष्प व धूप-दीप', mantra: 'ॐ नमः शिवाय। त्रिदलं त्रिगुणाकारं... बिल्वपत्रं समर्पयामि।', meaning: 'बेलपत्र, चंदन व धूप-दीप अर्पण।', action: 'बेलपत्र का चिकना भाग शिवलिंग की ओर रखकर चढ़ाएँ, फिर चंदन व धूप-दीप दिखाएँ।' },
-                    { title: '14. अग्नि स्थापन (हवन प्रारंभ)', mantra: 'ॐ भूर्भुवः स्वः अग्नये नमः, अग्निं स्थापयामि।', meaning: 'हवन कुंड में पवित्र अग्नि की स्थापना।', action: 'कुंड में आम/गिलोय की समिधा व कपूर रखकर पूजा के दीपक से अग्नि जलाएँ।' },
-                    { title: '15. आज्यभाग की 4 अलग-अलग आहुतियाँ', mantra: '1) ॐ प्रजापतये स्वाहा। 2) ॐ इन्द्राय स्वाहा। 3) ॐ अग्नये स्वाहा। 4) ॐ सोमाय स्वाहा।', meaning: 'प्रजापति, इंद्र, अग्नि और सोम को घी की आहुति।', action: 'प्रत्येक मंत्र के "स्वाहा" पर चम्मच से घी की एक-एक आहुति दें (कुल 4 बार)।' },
-                    { title: '16. श्री गणेश आहुति', mantra: 'ॐ गं गणपतये नमः स्वाहा। इदं गणपतये इदं न मम।', meaning: 'श्री गणेश जी को आहुति समर्पित।', action: 'घी व हवन सामग्री से एक आहुति दें।' },
-                    { title: '17. महामृत्युंजय मूल मंत्र आहुतियाँ (11/21/108 बार)', mantra: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् स्वाहा॥', meaning: 'रोग, भय और कष्ट से मुक्ति हेतु महामृत्युंजय आहुति।', action: 'प्रत्येक "स्वाहा" पर घी, काला तिल और गिलोय/हवन सामग्री की आहुति दें (11, 21 या 108 बार)।' },
-                    { title: '18. स्विष्टकृत आहुति', mantra: 'ॐ अग्नये स्विष्टकृते स्वाहा।', meaning: 'हवन में किसी कमी की पूर्ति हेतु अग्नि देव को आहुति।', action: 'चम्मच में थोड़ा घी व मिठाई/गुड़ लेकर आहुति दें।' },
-                    { title: '19. पूर्णाहुति', mantra: 'ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते। पूर्णस्य पूर्णमादाय पूर्णमेवावशिष्यते स्वाहा॥', meaning: 'यज्ञ की पूर्णता।', action: 'नारियल गोले या पान पर घी, लौंग व मिठाई रखकर खड़े होकर पूर्णाहुति अर्पित करें।' },
-                    { title: '20. आरती एवं प्रदक्षिणा (3 बार)', mantra: 'ॐ जय शिव ओंकारा... प्रदक्षिणा पदे पदे।', meaning: 'शिव आरती व परिक्रमा।', action: 'कपूर से आरती करें और अपने ही स्थान पर 3 बार घड़ी की दिशा में घूमें।' },
-                    { title: '21. भस्म धारण, क्षमा-प्रार्थना व प्रसाद', mantra: 'आवाहनं न जानामि... क्षम्यतां परमेश्वर॥', meaning: 'भूल-चूक के लिए क्षमा प्रार्थना।', action: 'अग्नि शांत होने पर भस्म माथे पर लगाएँ, क्षमा माँगें और प्रसाद बाँटें।' }
+                    { title: '1. आसन शुद्धि', mantra: 'ॐ पृथ्वि त्वया धृता लोका देवि त्वं विष्णुना धृता।\nत्वं च धारय मां देवि पवित्रं कुरु चासनम्॥', meaning: 'धरती माता से आसन को पवित्र और स्थिर रखने की प्रार्थना।', action: 'आसन पर थोड़ा जल छिड़ककर धरती को प्रणाम करें।' },
+                    { title: '2. पवित्रीकरण', mantra: 'ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा।\nयः स्मरेत्पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः॥', meaning: 'भगवान विष्णु के स्मरण से तन और मन की शुद्धि।', action: 'कुश या पुष्प से अपने ऊपर व पूजा सामग्री पर जल छिड़कें।' },
+                    { title: '3. प्रथम आचमन (पहली बार)', mantra: 'ॐ केशवाय नमः।', meaning: 'भगवान केशव को प्रणाम करते हुए प्रथम आचमन।', action: 'दाएँ हाथ की हथेली में जल लेकर पिएँ।' },
+                    { title: '4. द्वितीय आचमन (दूसरी बार)', mantra: 'ॐ नारायणाय नमः।', meaning: 'भगवान नारायण को प्रणाम करते हुए द्वितीय आचमन।', action: 'पुनः थोड़ा जल लेकर पिएँ।' },
+                    { title: '5. तृतीय आचमन (तीसरी बार)', mantra: 'ॐ माधवाय नमः।', meaning: 'भगवान माधव को प्रणाम करते हुए तृतीय आचमन।', action: 'तीसरी बार जल ग्रहण करें।' },
+                    { title: '6. हस्त प्रक्षालन (हाथ धोना)', mantra: 'ॐ हृषीकेशाय नमः।', meaning: 'इंद्रियों के स्वामी को प्रणाम कर हाथ शुद्ध करना।', action: 'एक चम्मच जल से दायाँ हाथ धोएँ।' },
+                    { title: '7. तिलक एवं शिखा बंधन', mantra: 'ॐ स्वस्ति न इन्द्रो वृद्धश्रवाः... तिलक धारयामि।', meaning: 'मस्तक पर पवित्र तिलक व शुभता का आवाहन।', action: 'चंदन/रोली का तिलक लगाएँ।' },
+                    { title: '8. रक्षासूत्र (मौली / कलावा) बंधन', mantra: 'येन बद्धो बली राजा दानवेन्द्रो महाबलः।\nतेन त्वामनुबध्नामि रक्षे मा चल मा चल॥', meaning: 'रक्षा और संकल्प की सिद्धि के लिए मौली बाँधना।', action: 'पुरुष दाएँ और स्त्री बाएँ हाथ में रक्षासूत्र बँधवाएँ।' },
+                    { title: '9. संकल्प', mantra: 'ॐ विष्णवे नमः। अद्य शुभतिथौ आरोग्य-दीर्घायु-अपमृत्यु-निवारणार्थं श्रीमहामृत्युंजय-पूजनं हवनं च करिष्ये।', meaning: 'तिथि, नाम व गोत्र सहित पूर्ण अनुष्ठान का संकल्प।', action: 'हाथ में जल, अक्षत, पुष्प व दक्षिणा लेकर संकल्प बोलें व छोड़ें।' },
+                    { title: '10. दीप प्रज्वलन एवं दीप पूजन', mantra: 'शुभं करोति कल्याणमारोग्यं धनसंपदा।\nशत्रुबुद्धिविनाशाय दीपज्योतिर्नमोऽस्तुते॥', meaning: 'कर्म के साक्षी दीप देव की स्थापना।', action: 'घी का दीपक जलाकर पुष्प व अक्षत अर्पित करें।' },
+                    { title: '11. स्वस्तिवाचन एवं पुण्याहवाचन', mantra: 'ॐ स्वस्ति न इन्द्रो वृद्धश्रवाः स्वस्ति नः पूषा विश्ववेदाः।\nस्वस्ति नस्तार्क्ष्यो अरिष्टनेमिः स्वस्ति नो बृहस्पतिर्दधातु॥', meaning: 'चतुर्दिश कल्याण, शांति व मंगल की प्रार्थना।', action: 'हाथ में पुष्प-अक्षत लेकर देवताओं को अर्पित करें।' },
+                    { title: '12. श्री गौरी-गणेश पूजन', mantra: 'ॐ गं गणपतये नमः। ॐ गौर्यै नमः। वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥', meaning: 'निर्विघ्न पूर्णता हेतु सर्वप्रथम गणेश व माता गौरी का पूजन।', action: 'जल, रोली, चंदन, दूर्वा, पुष्प व मोदक/नैवेद्य अर्पित करें।' },
+                    { title: '13. कलश स्थापन एवं वरुण आवाहन', mantra: 'कलशस्य मुखे विष्णुः कण्ठे रुद्रः समाश्रितः।\nमूले त्वस्य स्थितो ब्रह्मा मध्ये मातृगणाः स्मृताः॥', meaning: 'कलश में समस्त तीर्थों और देवताओं का आवाहन।', action: 'जल, सुपारी, सिक्का, आम्रपल्लव व नारियल रखकर कलश पूजें।' },
+                    { title: '14. षोडशमातृका व नवग्रह स्मरण', mantra: 'ॐ ब्रह्मामुरारिस्त्रिपुरान्तकारी भानुः शशी भूमिसुतो बुधश्च।\nगुरुश्च शुक्रः शनिराहुकेतवः सर्वे ग्रहाः शान्तिकरा भवन्तु॥', meaning: 'समस्त मातृकाओं व नौ ग्रहों की अनुकूलता की प्रार्थना।', action: 'नवग्रह मंडल पर अक्षत व पुष्प अर्पित करें।' },
+                    { title: '15. विनियोग', mantra: 'ॐ अस्य श्रीमहामृत्युंजय मंत्रस्य वशिष्ठ ऋषिः, अनुष्टुप् छन्दः, श्रीत्र्यम्बकरुद्रो देवता, ह्रां बीजं, ह्रीं शक्तिः, ह्रौं कीलकं, मम दीर्घायुरारोग्यप्राप्त्यर्थे जपे विनियोगः।', meaning: 'मंत्र के ऋषि, छंद, देवता व उद्देश्य का उच्चारण।', action: 'थोड़ा जल हाथ में लेकर भूमि पर छोड़ दें।' },
+                    { title: '16. करन्यास (हाथों में मंत्र स्थापना)', mantra: 'ॐ ह्रां अङ्गुष्ठाभ्यां नमः। ॐ ह्रीं तर्जनीभ्यां नमः। ॐ ह्रूं मध्यमाभ्यां नमः।\nॐ ह्रैं अनामिकाभ्यां नमः। ॐ ह्रौं कनिष्ठिकाभ्यां नमः। ॐ ह्रः करतलकरपृष्ठाभ्यां नमः।', meaning: 'दोनों हाथों में मंत्र-ऊर्जा का न्यास करना।', action: 'प्रत्येक मंत्र के साथ संबंधित अंगुलियों का स्पर्श करें।' },
+                    { title: '17. हृदयादि षडंगन्यास', mantra: 'ॐ ह्रां हृदयाय नमः। ॐ ह्रीं शिरसे स्वाहा। ॐ ह्रूं शिखायै वषट्।\nॐ ह्रैं कवचाय हुम्। ॐ ह्रौं नेत्रत्रयाय वौषट्। ॐ ह्रः अस्त्राय फट्।', meaning: 'हृदय, शिर, शिखा, कवच, नेत्र व अस्त्र में शिव शक्ति का न्यास।', action: 'दाएँ हाथ से क्रमशः हृदय, सिर, चोटी, कंधे, नेत्र स्पर्श कर चुटकी बजाएँ।' },
+                    { title: '18. महामृत्युंजय ध्यान श्लोक', mantra: 'हस्ताम्भोजयुगस्थकुम्भयुगलादुद्धृत्य तोयं शिरः,\nसिञ्चन्तं करयोर्युगेन दधतं स्वाङ्के सकुम्भौ करौ।\nअक्षस्रङ्मृगहस्तमम्बुजगतं मूर्धस्थचन्द्रस्रवत्,\nपीयूषार्द्रतनुं भजे सगिरिजं त्र्यक्षं मृत्युञ्जयम्॥', meaning: 'अमृत कलश धारण किए भगवान मृत्युंजय शिव का ध्यान।', action: 'नेत्र बंद करके हाथ जोड़ें और शिव स्वरूप का ध्यान करें।' },
+                    { title: '19. भगवान शिव आवाहन एवं पंचामृत अभिषेक', mantra: 'ॐ नमः शिवाय। ॐ त्र्यम्बकं यजामहे... स्नानं पंचामृतस्नानं शुद्धोदकस्नानं समर्पयामि।', meaning: 'दूध, दही, घी, शहद, शक्कर व शुद्ध जल से शिव अभिषेक।', action: 'शिवलिंग पर धीरे-धीरे पंचामृत और फिर शुद्ध जल चढ़ाएँ।' },
+                    { title: '20. वस्त्र, यज्ञोपवीत, भस्म व चंदन', mantra: 'ॐ नमः शिवाय। वस्त्रं, उपवस्त्रं, यज्ञोपवीतं, भस्म, चन्दनं समर्पयामि।', meaning: 'भगवान शिव को वस्त्र, जनेऊ व त्रिपुंड चंदन अर्पण।', action: 'वस्त्र/कलावा चढ़ाकर भस्म व चंदन का त्रिपुंड लगाएँ।' },
+                    { title: '21. बिल्वपत्र, पुष्प, धूप, दीप व नैवेद्य', mantra: 'त्रिदलं त्रिगुणाकारं त्रिनेत्रं च त्रियायुधम्। त्रिजन्मपापसंहारमेकबिल्वं शिवार्पणम्॥', meaning: 'तीनों गुणों से युक्त बिल्वपत्र, पुष्प व भोग अर्पण।', action: 'चिकना भाग नीचे रखकर बिल्वपत्र, फल/मिठाई व धूप-दीप दिखाएँ।' },
+                    { title: '22. महामृत्युंजय मुख्य जप (108 / यथाशक्ति)', mantra: 'ॐ हौं जूं सः ॐ भूर्भुवः स्वः ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् ॐ स्वः भुवः भूः ॐ सः जूं हौं ॐ॥', meaning: 'संपुटित महामृत्युंजय मंत्र का शुद्ध उच्चारणपूर्वक जप।', action: 'रुद्राक्ष माला से शांत मन से जप पूर्ण करें।' },
+                    { title: '23. हवन प्रारंभ — कुंड शुद्धि व अग्नि स्थापन', mantra: 'ॐ भूर्भुवः स्वः अग्नये नमः, अग्निं स्थापयामि।', meaning: 'हवन कुंड में पवित्र अग्नि की स्थापना।', action: 'समिधा सजाकर शुद्ध घी व कपूर से अग्नि प्रज्वलित करें।' },
+                    { title: '24. आज्यभाग की 4 घी आहुतियाँ', mantra: '1) ॐ प्रजापतये स्वाहा। 2) ॐ इन्द्राय स्वाहा।\n3) ॐ अग्नये स्वाहा। 4) ॐ सोमाय स्वाहा।', meaning: 'यज्ञ के मुख्य वैदिक देवताओं को घी की आहुति।', action: 'प्रत्येक मंत्र के अंत में "स्वाहा" पर अलग-अलग आहुति दें।' },
+                    { title: '25. श्री गणेश व कलश देव आहुति', mantra: 'ॐ गं गणपतये नमः स्वाहा। ॐ वरुणाय नमः स्वाहा।', meaning: 'विघ्नहर्ता गणेश व वरुण देव को आहुति।', action: 'घी व हवन सामग्री अर्पित करें।' },
+                    { title: '26. नवग्रह आहुतियाँ', mantra: 'ॐ सूर्यादि नवग्रहेभ्यो नमः स्वाहा।', meaning: 'सभी नौ ग्रहों की शांति हेतु आहुति।', action: 'घी एवं तिल-जौ मिश्रित सामग्री अर्पित करें।' },
+                    { title: '27. महामृत्युंजय मूल मंत्र हवन आहुतियाँ (दशांश / 108 / 21 बार)', mantra: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् स्वाहा। इदं त्र्यम्बकरुद्राय इदं न मम॥', meaning: 'रोग, भय व अकाल मृत्यु से रक्षा और दीर्घायु की मुख्य आहुति।', action: 'गिलोय, तिल, जौ, घी व सामग्री से आहुति दें।' },
+                    { title: '28. स्विष्टकृत आहुति', mantra: 'ॐ अग्नये स्विष्टकृते स्वाहा। इदं अग्नये स्विष्टकृते इदं न मम।', meaning: 'हवन में किसी न्यूनता या त्रुटि की पूर्ति हेतु आहुति।', action: 'थोड़ा घी व सामग्री कुंड में अर्पित करें।' },
+                    { title: '29. पूर्णाहुति', mantra: 'ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते।\nपूर्णस्य पूर्णमादाय पूर्णमेवावशिष्यते स्वाहा॥', meaning: 'यज्ञ की पूर्णता व सफलता हेतु अंतिम आहुति।', action: 'खड़े होकर नारियल/गोला, पान-सुपारी व घी की धार से पूर्णाहुति दें।' },
+                    { title: '30. तर्पण एवं मार्जन (जप के दशांश नियम से)', mantra: 'ॐ नमः शिवाय। तर्पयामि। मार्जयामि।', meaning: 'हवन का दशांश तर्पण व तर्पण का दशांश मार्जन (शुद्धि)।', action: 'जल से आचमनी द्वारा तर्पण व सिर पर जल छिड़ककर मार्जन करें।' },
+                    { title: '31. महाआरती एवं प्रदक्षिणा (3 बार)', mantra: 'ॐ जय शिव ओंकारा... यानि कानि च पापानि जन्मान्तरकृतानि च।\nतानि तानि प्रणश्यन्ति प्रदक्षिणा पदे पदे॥', meaning: 'भगवान शिव की आरती व त्रि-परिक्रमा।', action: 'घी के दीपक से आरती करें और दाहिनी ओर 3 परिक्रमा करें।' },
+                    { title: '32. भस्म धारण, क्षमा-प्रार्थना, विसर्जन व प्रसाद वितरण', mantra: 'आवाहनं न जानामि न जानामि विसर्जनम्। पूजां चैव न जानामि क्षम्यतां परमेश्वर॥', meaning: 'अज्ञानता या भूल के लिए क्षमा माँगते हुए आशीर्वाद प्राप्त करना।', action: 'भस्म तिलक लगाएँ, हाथ जोड़ें और प्रसाद बाँटें।' }
                 ]
             },
             navagraha: {
@@ -13637,19 +13962,29 @@
             },
             kalsarp: {
                 title: 'कालसर्प शांति पूजन एवं हवन',
-                desc: 'शुद्धि, 3 आचमन, संकल्प, शिव अभिषेक, नाग पूजन, राहु-केतु हवन व पूर्णाहुति।',
+                desc: 'शुद्धि, 3 आचमन, संकल्प, कलश-नवग्रह, शिव अभिषेक, 12 नाग पूजन, राहु-केतु-मृत्युंजय हवन व पूर्णाहुति (20 पूर्ण चरण)।',
                 samagri: ['चाँदी या ताँबे का नाग-नागिन जोड़ा', 'शिवलिंग व पंचामृत', 'बिल्वपत्र, धतूरा, सफ़ेद पुष्प', 'हवन कुंड, घी, काला तिल, जौ व दूर्वा-कुश', 'धूप, दीप, कपूर व नारियल'],
                 steps: [
-                    { title: '1. आसन शुद्धि एवं पवित्रीकरण', mantra: 'ॐ पृथ्वि त्वया धृता लोका... ॐ अपवित्रः पवित्रो वा...', meaning: 'स्थान और शरीर की शुद्धि।', action: 'आसन के नीचे व अपने ऊपर जल छिड़कें।' },
-                    { title: '2. तीन आचमन एवं हस्त प्रक्षालन', mantra: 'ॐ केशवाय नमः। ॐ नारायणाय नमः। ॐ माधवाय नमः। ॐ हृषीकेशाय नमः।', meaning: 'मन-वाणी-शरीर की शुद्धि।', action: 'तीन बार अलग-अलग जल पिएँ और चौथी बार हाथ धोएँ।' },
-                    { title: '3. संकल्प', mantra: 'ॐ अद्य शुभतिथौ मम कुण्डल्यां कालसर्पयोग-शान्त्यर्थं पूजनं हवनं च करिष्ये।', meaning: 'कालसर्प दोष की शांति हेतु संकल्प।', action: 'जल-अक्षत-पुष्प लेकर कामना बोलते हुए थाली में छोड़ दें।' },
-                    { title: '4. दीप प्रज्वलन एवं श्री गणेश पूजन', mantra: 'शुभं करोति कल्याणम्... ॐ गं गणपतये नमः।', meaning: 'निर्विघ्नता हेतु दीप व गणेश जी को प्रणाम।', action: 'दीपक जलाएँ और गणेश जी को रोली, अक्षत व दूर्वा चढ़ाएँ।' },
-                    { title: '5. शिव अभिषेक (जल व पंचामृत)', mantra: 'ॐ नमः शिवाय। पंचामृतस्नानं शुद्धोदकस्नानं समर्पयामि।', meaning: 'भगवान शिव को पवित्र स्नान।', action: 'शिवलिंग पर जल, फिर पंचामृत और पुनः शुद्ध जल अर्पित करें।' },
-                    { title: '6. नाग देवता पूजन', mantra: 'ॐ अनन्ताय वासुकये शेषाय पद्मनाभाय कम्बलाय शङ्खपालाय धृतराष्ट्राय तक्षकाय कालियया नमः।', meaning: 'प्रमुख नाग देवताओं को शांति हेतु प्रणाम।', action: 'नाग-नागिन जोड़े पर दूध, हल्दी, चंदन, सफ़ेद पुष्प व बिल्वपत्र चढ़ाएँ।' },
-                    { title: '7. अग्नि स्थापन एवं आज्यभाग', mantra: 'ॐ अग्नये नमः। ॐ प्रजापतये/इन्द्राय/अग्नये/सोमाय स्वाहा।', meaning: 'हवन प्रारंभ व 4 आरंभिक आहुतियाँ।', action: 'अग्नि प्रज्वलित करके 4 बार अलग-अलग घी की आहुति दें।' },
-                    { title: '8. राहु आहुतियाँ (दूर्वा व तिल)', mantra: 'ॐ रां राहवे नमः स्वाहा।', meaning: 'राहु दोष शांति।', action: 'दूर्वा, काला तिल व घी से कम से कम 11 या 21 बार आहुति दें।' },
-                    { title: '9. केतु आहुतियाँ (कुश व तिल)', mantra: 'ॐ कें केतवे नमः स्वाहा।', meaning: 'केतु दोष शांति।', action: 'कुश, काला तिल व घी से कम से कम 11 या 21 बार आहुति दें।' },
-                    { title: '10. पूर्णाहुति, आरती, प्रदक्षिणा व क्षमा', mantra: 'ॐ पूर्णमदः पूर्णमिदं स्वाहा। क्षम्यतां परमेश्वर॥', meaning: 'पूजन व हवन की पूर्णता।', action: 'पूर्णाहुति देकर आरती करें, 3 बार घूमकर प्रदक्षिणा करें और क्षमा माँगें।' }
+                    { title: '1. आसन शुद्धि एवं पवित्रीकरण', mantra: 'ॐ पृथ्वि त्वया धृता लोका... ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा।\nयः स्मरेत्पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः॥', meaning: 'आसन, स्थान व शरीर की शुद्धि।', action: 'आसन पर व अपने ऊपर जल छिड़कें।' },
+                    { title: '2. तीन आचमन (अलग-अलग)', mantra: '1) ॐ केशवाय नमः।  2) ॐ नारायणाय नमः।  3) ॐ माधवाय नमः।', meaning: 'त्रिदेव स्मरण के साथ तीन बार आचमन।', action: 'तीन बार हथेली से जल ग्रहण करें।' },
+                    { title: '3. हस्त प्रक्षालन, तिलक एवं रक्षासूत्र', mantra: 'ॐ हृषीकेशाय नमः। येन बद्धो बली राजा दानवेन्द्रो महाबलः... रक्षे मा चल मा चल॥', meaning: 'हाथ धोकर तिलक व रक्षासूत्र धारण करना।', action: 'हाथ धोएँ, तिलक लगाएँ और कलाई पर मौली बँधवाएँ।' },
+                    { title: '4. संकल्प', mantra: 'ॐ विष्णवे नमः। अद्य शुभतिथौ मम कुण्डल्यां स्थितस्य कालसर्पयोगस्य दोष-शान्त्यर्थं पूजनं हवनं च अहं करिष्ये।', meaning: 'कालसर्प दोष निवारण हेतु तिथि, नाम व गोत्र सहित संकल्प।', action: 'जल, अक्षत, पुष्प व दक्षिणा लेकर संकल्प बोलें व छोड़ें।' },
+                    { title: '5. दीप प्रज्वलन एवं स्वस्तिवाचन', mantra: 'शुभं करोति कल्याणमारोग्यं धनसंपदा। ॐ स्वस्ति न इन्द्रो वृद्धश्रवाः...॥', meaning: 'शुभता व कार्य-सिद्धि हेतु दीप प्रज्वलन व मंगल पाठ।', action: 'घी का दीपक जलाकर प्रणाम करें।' },
+                    { title: '6. श्री गौरी-गणेश पूजन', mantra: 'ॐ गं गणपतये नमः। ॐ गौर्यै नमः। वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।', meaning: 'सभी बाधाओं के नाश हेतु सर्वप्रथम गणेश-गौरी पूजन।', action: 'रोली, अक्षत, दूर्वा, पुष्प व मिठाई अर्पित करें।' },
+                    { title: '7. कलश स्थापन एवं वरुण आवाहन', mantra: 'कलशस्य मुखे विष्णुः कण्ठे रुद्रः समाश्रितः। मूले त्वस्य स्थितो ब्रह्मा...॥', meaning: 'कलश में समस्त तीर्थों व वरुण देव की स्थापना।', action: 'जल से भरे कलश में सुपारी, सिक्का, आम्रपल्लव व नारियल स्थापित करें।' },
+                    { title: '8. षोडशमातृका व नवग्रह पूजन', mantra: 'ॐ ब्रह्मामुरारिस्त्रिपुरान्तकारी... सर्वे ग्रहाः शान्तिकरा भवन्तु॥', meaning: 'समस्त ग्रहों की अनुकूलता व रक्षा की प्रार्थना।', action: 'नवग्रहों के नाम पर अक्षत व पुष्प अर्पित करें।' },
+                    { title: '9. भगवान शिव आवाहन एवं पंचामृत अभिषेक', mantra: 'ॐ नमः शिवाय। ॐ त्र्यम्बकं यजामहे... पंचामृतस्नानं शुद्धोदकस्नानं समर्पयामि।', meaning: 'भगवान शिव को प्रसन्न करने हेतु पंचामृत व शुद्ध जल अभिषेक।', action: 'शिवलिंग पर दूध, दही, घी, शहद, शक्कर व फिर शुद्ध जल चढ़ाएँ।' },
+                    { title: '10. शिव बिल्वपत्र, भस्म, चंदन व धूप-दीप', mantra: 'त्रिदलं त्रिगुणाकारं... ॐ नमः शिवाय।', meaning: 'शिव जी को बिल्वपत्र, त्रिपुंड व धूप-दीप अर्पण।', action: 'बिल्वपत्र, पुष्प, धूप व दीपक दिखाएँ।' },
+                    { title: '11. द्वादश नाग देवता आवाहन व पूजन', mantra: 'ॐ अनन्ताय, वासुकये, शेषाय, पद्मनाभाय, कम्बलाय, शङ्खपालाय, धृतराष्ट्राय, तक्षकाय, कालियया च नमः।', meaning: '12 प्रमुख नाग देवताओं का स्मरण एवं शांति प्रार्थना।', action: 'चाँदी/ताँबे के नाग-नागिन युगल को दूध व शुद्ध जल से स्नान कराकर पुष्प चढ़ाएँ।' },
+                    { title: '12. राहु-केतु ध्यान एवं मंत्र जप (108 बार)', mantra: 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः।  ॐ स्रां स्रीं स्रौं सः केतवे नमः।', meaning: 'राहु व केतु के दोषों के शमन हेतु बीज मंत्र जप।', action: 'माला से राहु और फिर केतु के मंत्र का जप करें।' },
+                    { title: '13. हवन प्रारंभ — कुंड शुद्धि व अग्नि स्थापन', mantra: 'ॐ भूर्भुवः स्वः अग्नये नमः, अग्निं स्थापयामि।', meaning: 'हवन कुंड में पवित्र अग्नि की स्थापना।', action: 'कपूर व घी से अग्नि प्रज्वलित करें।' },
+                    { title: '14. आज्यभाग आहुति (4 बार घी)', mantra: '1) ॐ प्रजापतये स्वाहा। 2) ॐ इन्द्राय स्वाहा। 3) ॐ अग्नये स्वाहा। 4) ॐ सोमाय स्वाहा।', meaning: 'मुख्य वैदिक देवताओं को घी की आहुति।', action: 'प्रत्येक मंत्र के बाद अलग-अलग घी अर्पित करें।' },
+                    { title: '15. राहु आहुतियाँ (दूर्वा व काले तिल से)', mantra: 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः स्वाहा।', meaning: 'राहु ग्रहजनित बाधा व कालसर्प प्रभाव की शांति।', action: 'दूर्वा, काले तिल व घी से 18 या 108 आहुतियाँ दें।' },
+                    { title: '16. केतु आहुतियाँ (कुश व तिल से)', mantra: 'ॐ स्रां स्रीं स्रौं सः केतवे नमः स्वाहा।', meaning: 'केतु ग्रहजनित भय व अड़चनों की शांति।', action: 'कुश, तिल व घी से आहुतियाँ दें।' },
+                    { title: '17. महामृत्युंजय एवं नाग शांति आहुति', mantra: 'ॐ त्र्यम्बकं यजामहे... माऽमृतात् स्वाहा। ॐ नवकुलाय विद्महे विषदन्ताय धीमहि तन्नो सर्पः प्रचोदयात् स्वाहा।', meaning: 'कालसर्प योग से पूर्ण सुरक्षा हेतु महामृत्युंजय व नाग गायत्री आहुति।', action: 'घी व सामग्री से 11 या 21 आहुतियाँ दें।' },
+                    { title: '18. स्विष्टकृत व पूर्णाहुति', mantra: 'ॐ अग्नये स्विष्टकृते स्वाहा। ॐ पूर्णमदः पूर्णमिदं... पूर्णमेवावशिष्यते स्वाहा॥', meaning: 'त्रुटि पूर्ति एवं यज्ञ की अंतिम पूर्णाहुति।', action: 'खड़े होकर नारियल व घी से पूर्णाहुति अर्पित करें।' },
+                    { title: '19. आरती, प्रदक्षिणा व भस्म धारण', mantra: 'ॐ जय शिव ओंकारा... प्रदक्षिणा पदे पदे।', meaning: 'भगवान शिव की आरती व भस्म धारण।', action: 'आरती कर 3 परिक्रमा करें व मस्तक पर भस्म लगाएँ।' },
+                    { title: '20. क्षमा-प्रार्थना, नाग युगल विसर्जन व दान', mantra: 'आवाहनं न जानामि... क्षम्यतां परमेश्वर॥', meaning: 'क्षमा प्रार्थना कर नाग-नागिन का शुद्ध जल में विसर्जन।', action: 'काला तिल, वस्त्र व दक्षिणा दान करें तथा नाग युगल को बहते जल में विसर्जित करें।' }
                 ]
             },
             vivah: {
