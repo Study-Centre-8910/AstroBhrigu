@@ -721,39 +721,6 @@
                 </div>
             </div>
 
-            <!-- 2B. ईमेल अकाउंट व क्रॉस-डिवाइस सिंक -->
-            <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="text-sm font-extrabold text-slate-900" data-lang-en="Account & Sync" data-lang-hi="अकाउंट व कुंडली सिंक">अकाउंट व कुंडली सिंक</div>
-                    <span id="acc-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">लॉग आउट</span>
-                </div>
-                <div id="acc-logged-out-box" class="space-y-2.5">
-                    <p class="text-[11px] text-slate-600" data-lang-hi="अपना ईमेल जोड़कर अपनी सभी सेव कुंडलियों को अलग प्रोफ़ाइल में सुरक्षित रखें और बैकअप फ़ाइल से किसी भी दूसरे डिवाइस पर सिंक करें।" data-lang-en="Link your email to keep saved charts in a dedicated profile and sync across devices via backup file.">अपना ईमेल जोड़कर अपनी सभी सेव कुंडलियों को अलग प्रोफ़ाइल में सुरक्षित रखें और बैकअप फ़ाइल से किसी भी दूसरे डिवाइस पर सिंक करें।</p>
-                    <input type="email" id="acc-email-input" placeholder="example@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="password" id="acc-pass-input" placeholder="पासवर्ड (कम से कम 4 अक्षर)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-amber-500">
-                    <div class="flex gap-2">
-                        <button type="button" onclick="handleAccountLogin(false)" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">लॉग इन / खोलें</button>
-                        <button type="button" onclick="handleAccountLogin(true)" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">नया अकाउंट बनाएं</button>
-                    </div>
-                </div>
-                <div id="acc-logged-in-box" class="hidden space-y-2.5">
-                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="font-bold truncate" id="acc-active-email">-</div>
-                            <div class="text-[10px] opacity-80" id="acc-active-count">0 कुंडलियाँ सेव</div>
-                        </div>
-                        <button type="button" onclick="handleAccountLogout()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[10px] font-bold shrink-0">लॉग आउट</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="exportAccountBackup()" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">बैकअप डाउनलोड (सिंक)</button>
-                        <label class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold text-center cursor-pointer">
-                            दूसरे डिवाइस से लाएं
-                            <input type="file" accept=".json,application/json" class="hidden" onchange="importAccountBackup(event)">
-                        </label>
-                    </div>
-                </div>
-            </div>
-
             <!-- 3. अबाउट (संक्षिप्त और स्पष्ट) -->
             <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -2013,6 +1980,35 @@
             setupChartInteractions();
             buildStaticModals();
             initTrishulListener();
+            try {
+                const lastView = localStorage.getItem(LAST_VIEW_KEY);
+                if (lastView && lastView !== 'home') {
+                    if (lastView === 'workspace') {
+                        const savedC = JSON.parse(localStorage.getItem(LAST_CHART_KEY) || 'null');
+                        if (savedC && savedC.rashis && savedC.planets) {
+                            currentChart = savedC;
+                            loadWorkspace();
+                            showView('workspace');
+                            const lp = localStorage.getItem(LAST_WS_PANEL_KEY);
+                            if (lp && typeof switchWorkspacePanel === 'function') switchWorkspacePanel(lp);
+                        }
+                    } else if (lastView === 'saved-charts' && typeof openSavedCharts === 'function') {
+                        openSavedCharts();
+                    } else if (lastView === 'panchang' && typeof openPanchangView === 'function') {
+                        openPanchangView();
+                    } else if (lastView === 'rashifal' && typeof openRashifalView === 'function') {
+                        openRashifalView();
+                    } else if (lastView === 'compass' && typeof openCompassView === 'function') {
+                        openCompassView();
+                    } else if (lastView === 'poojan' && typeof openPoojanView === 'function') {
+                        openPoojanView();
+                    } else if (lastView === 'settings' && typeof openSettingsView === 'function') {
+                        openSettingsView();
+                    } else if (document.getElementById('view-' + lastView)) {
+                        showView(lastView);
+                    }
+                }
+            } catch (e) {}
 
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('#house-context-menu') && !e.target.closest('#planet-context-menu')) {
@@ -2396,6 +2392,7 @@
         let settingsOriginView = 'home';
         function showView(viewName) {
             activeViewName = viewName;
+            try { localStorage.setItem(LAST_VIEW_KEY, viewName); } catch (e) {}
             try { hideContextMenus(); } catch (e) {}
             try { closeModals(); } catch (e) {}
             try { toggleWorkspaceSidebar(false); } catch (e) {}
@@ -2495,7 +2492,7 @@
             const list = getSavedCharts();
             if (!list.some(c => c.id === toSave.id || (c.dob === toSave.dob && c.tob === toSave.tob && c.pob === toSave.pob && c.clientName === toSave.clientName))) {
                 list.unshift(toSave);
-                localStorage.setItem(getAccountStorageKey(), JSON.stringify(list));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
             }
             updateSavedBadge();
             showToast(currentLang === 'hi' ? 'हिस्ट्री से कुंडली सेव हो गई!' : 'Chart saved from history!');
@@ -2565,145 +2562,71 @@
             });
         }
 
-        const ACC_META_KEY = 'astro_bhrigu_accounts_v1';
-        const ACC_ACTIVE_KEY = 'astro_bhrigu_active_email';
+        const RECENT_OPENED_KEY = 'astro_bhrigu_recent_opened_v1';
+        const LAST_VIEW_KEY = 'astro_bhrigu_last_view_v1';
+        const LAST_WS_PANEL_KEY = 'astro_bhrigu_last_ws_panel_v1';
+        const LAST_CHART_KEY = 'astro_bhrigu_last_chart_v1';
 
-        function _simpleHash(str) {
-            let h = 2166136261;
-            for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-            return (h >>> 0).toString(16);
+        function sortChartsAlphabetically(list) {
+            return (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+                const na = (a && a.clientName ? String(a.clientName) : '').trim();
+                const nb = (b && b.clientName ? String(b.clientName) : '').trim();
+                if (!na && nb) return 1;
+                if (na && !nb) return -1;
+                return na.localeCompare(nb, ['hi', 'en'], { sensitivity: 'base', numeric: true });
+            });
         }
 
-        function getActiveAccountEmail() {
-            try { return (localStorage.getItem(ACC_ACTIVE_KEY) || '').trim().toLowerCase(); } catch (e) { return ''; }
+        function getRecentOpenedCharts() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(RECENT_OPENED_KEY)) || [];
+                return Array.isArray(arr) ? arr.slice(0, 5) : [];
+            } catch (e) { return []; }
         }
 
-        function getAccountStorageKey() {
-            const em = getActiveAccountEmail();
-            return em ? (STORAGE_KEY + '_acc_' + _simpleHash(em)) : STORAGE_KEY;
+        function recordRecentOpened(chartObj) {
+            if (!chartObj) return;
+            try {
+                const keyOf = c => (c.id || `${(c.clientName||'').trim().toLowerCase()}|${c.dob||''}|${c.tob||''}`);
+                const curKey = keyOf(chartObj);
+                const snap = JSON.parse(JSON.stringify(chartObj));
+                snap.lastOpenedAt = Date.now();
+                const prev = getRecentOpenedCharts().filter(c => keyOf(c) !== curKey);
+                prev.unshift(snap);
+                localStorage.setItem(RECENT_OPENED_KEY, JSON.stringify(prev.slice(0, 5)));
+            } catch (e) {}
         }
 
-        function refreshAccountUI() {
-            const em = getActiveAccountEmail();
-            const badge = document.getElementById('acc-status-badge');
-            const outBox = document.getElementById('acc-logged-out-box');
-            const inBox = document.getElementById('acc-logged-in-box');
-            const emEl = document.getElementById('acc-active-email');
-            const cntEl = document.getElementById('acc-active-count');
-            if (!badge || !outBox || !inBox) return;
-            if (em) {
-                badge.textContent = currentLang === 'hi' ? 'सक्रिय' : 'Active';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                outBox.classList.add('hidden');
-                inBox.classList.remove('hidden');
-                if (emEl) emEl.textContent = em;
-                if (cntEl) {
-                    const n = getSavedCharts().length;
-                    cntEl.textContent = currentLang === 'hi' ? `${n} कुंडलियाँ सेव` : `${n} saved charts`;
-                }
-            } else {
-                badge.textContent = currentLang === 'hi' ? 'लॉग आउट' : 'Logged Out';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
-                outBox.classList.remove('hidden');
-                inBox.classList.add('hidden');
-            }
-        }
-
-        function handleAccountLogin(isSignup) {
-            const email = (document.getElementById('acc-email-input')?.value || '').trim().toLowerCase();
-            const pass = (document.getElementById('acc-pass-input')?.value || '');
-            if (!email || !email.includes('@')) { showToast(currentLang === 'hi' ? 'कृपया सही ईमेल दर्ज करें' : 'Enter a valid email'); return; }
-            if (pass.length < 4) { showToast(currentLang === 'hi' ? 'पासवर्ड कम से कम 4 अक्षर का रखें' : 'Password must be at least 4 characters'); return; }
-            let accs = {};
-            try { accs = JSON.parse(localStorage.getItem(ACC_META_KEY)) || {}; } catch (e) {}
-            const ph = _simpleHash(email + '::' + pass);
-            if (isSignup) {
-                if (accs[email]) { showToast(currentLang === 'hi' ? 'यह ईमेल पहले से दर्ज है — लॉग इन करें' : 'Account exists — please log in'); return; }
-                accs[email] = { passHash: ph, createdAt: Date.now() };
-                localStorage.setItem(ACC_META_KEY, JSON.stringify(accs));
-                // Migrate current device charts into new account if account vault is empty
-                const guestCharts = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { return []; } })();
-                localStorage.setItem(ACC_ACTIVE_KEY, email);
-                if (guestCharts.length > 0 && getSavedCharts().length === 0) {
-                    localStorage.setItem(getAccountStorageKey(), JSON.stringify(guestCharts));
-                }
-                showToast(currentLang === 'hi' ? 'अकाउंट बन गया और कुंडलियाँ जुड़ गईं!' : 'Account created and charts linked!');
-            } else {
-                if (!accs[email] || accs[email].passHash !== ph) {
-                    showToast(currentLang === 'hi' ? 'ईमेल या पासवर्ड गलत है' : 'Invalid email or password');
-                    return;
-                }
-                localStorage.setItem(ACC_ACTIVE_KEY, email);
-                showToast(currentLang === 'hi' ? 'अकाउंट में लॉग इन हो गया!' : 'Logged in successfully!');
-            }
-            const pEl = document.getElementById('acc-pass-input');
-            if (pEl) pEl.value = '';
-            refreshAccountUI();
-            updateSavedBadge();
-        }
-
-        function handleAccountLogout() {
-            localStorage.removeItem(ACC_ACTIVE_KEY);
-            refreshAccountUI();
-            updateSavedBadge();
-            showToast(currentLang === 'hi' ? 'अकाउंट से लॉग आउट हो गया' : 'Logged out');
-        }
-
-        function exportAccountBackup() {
-            const em = getActiveAccountEmail() || 'local';
-            const payload = { app: 'Astro Bhrigu', version: '1.2.2', email: em, exportedAt: new Date().toISOString(), charts: getSavedCharts() };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `astro-bhrigu-sync-${em.replace(/[^a-z0-9]/gi, '_')}.json`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(currentLang === 'hi' ? 'सिंक बैकअप फ़ाइल डाउनलोड हो गई!' : 'Sync backup downloaded!');
-        }
-
-        function importAccountBackup(ev) {
-            const file = ev && ev.target && ev.target.files && ev.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    const data = JSON.parse(String(reader.result || '{}'));
-                    if (!Array.isArray(data.charts)) throw new Error('Invalid');
-                    const cur = getSavedCharts();
-                    const seen = new Set(cur.map(c => c.id));
-                    let added = 0;
-                    data.charts.forEach(c => {
-                        if (c && c.id && !seen.has(c.id)) { cur.push(c); seen.add(c.id); added++; }
-                    });
-                    localStorage.setItem(getAccountStorageKey(), JSON.stringify(cur));
-                    refreshAccountUI();
-                    updateSavedBadge();
-                    showToast(currentLang === 'hi' ? `${added} नई कुंडलियाँ सिंक हो गईं!` : `${added} new charts synced!`);
-                } catch (e) {
-                    showToast(currentLang === 'hi' ? 'अमान्य बैकअप फ़ाइल' : 'Invalid backup file');
-                }
-            };
-            reader.readAsText(file);
-            ev.target.value = '';
+        function openRecentChart(idx) {
+            const list = getRecentOpenedCharts();
+            const item = list[idx];
+            if (!item) return;
+            const copy = JSON.parse(JSON.stringify(item));
+            recordRecentOpened(copy);
+            currentChart = copy;
+            try { localStorage.setItem(LAST_CHART_KEY, JSON.stringify(copy)); } catch (e) {}
+            loadWorkspace();
+            showView('workspace');
         }
 
         function getSavedCharts() {
-            try { return JSON.parse(localStorage.getItem(getAccountStorageKey())) || []; } catch (e) { return []; }
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+                return sortChartsAlphabetically(raw);
+            } catch (e) { return []; }
         }
 
         function saveCurrentChart() {
             if (!currentChart.id) currentChart.id = 'chart_' + Date.now();
             currentChart.updatedAt = new Date().toISOString();
-            currentChart.lastOpenedAt = Date.now();
             const list = getSavedCharts();
             const idx = list.findIndex(c => c.id === currentChart.id);
             if (idx >= 0) list[idx] = JSON.parse(JSON.stringify(currentChart));
-            else list.unshift(JSON.parse(JSON.stringify(currentChart)));
+            else list.push(JSON.parse(JSON.stringify(currentChart)));
+            const sortedList = sortChartsAlphabetically(list);
             try {
-                localStorage.setItem(getAccountStorageKey(), JSON.stringify(list));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(sortedList));
+                localStorage.setItem(LAST_CHART_KEY, JSON.stringify(currentChart));
                 updateSavedBadge();
                 showToast(currentLang === 'hi' ? 'कुंडली सुरक्षित कर ली गई है!' : 'Chart saved successfully!');
             } catch (e) {
@@ -2721,27 +2644,6 @@
             showView('saved-charts');
             try { setSavedViewTab(activeSavedViewTab || 'saved'); } catch (e) { console.error('openSavedCharts error:', e); }
         }
-        function markSavedChartOpened(chartId) {
-            if (!chartId) return;
-            try {
-                const list = getSavedCharts();
-                const idx = list.findIndex(c => c.id === chartId);
-                if (idx >= 0) {
-                    list[idx].lastOpenedAt = Date.now();
-                    localStorage.setItem(getAccountStorageKey(), JSON.stringify(list));
-                }
-            } catch (e) {}
-        }
-
-        function openSavedChartById(chartId) {
-            const list = getSavedCharts();
-            const item = list.find(c => c.id === chartId);
-            if (!item) return;
-            markSavedChartOpened(chartId);
-            currentChart = JSON.parse(JSON.stringify(item));
-            openWorkspace('chart');
-        }
-
         function renderSavedChartsOnly() {
             const allList = getSavedCharts();
             const searchWrap = document.getElementById('saved-search-wrap');
@@ -2751,20 +2653,16 @@
             const clrBtn = document.getElementById('saved-search-clear');
             if (clrBtn) clrBtn.classList.toggle('hidden', !qRaw);
 
-            // Recent Top 5 (fallback to updatedAt so existing saved charts also appear)
+            // Recent Top 5: strictly the last 5 actually opened charts (saved OR unsaved), newest-opened first
             const recentBox = document.getElementById('saved-recent-top5');
             const recentListEl = document.getElementById('saved-recent-top5-list');
             if (recentBox && recentListEl) {
-                const _recTs = (c) => Number(c.lastOpenedAt) || (c.updatedAt ? Date.parse(c.updatedAt) : 0) || 0;
-                const recent = allList
-                    .slice()
-                    .sort((a, b) => _recTs(b) - _recTs(a))
-                    .slice(0, 5);
+                const recent = getRecentOpenedCharts();
                 if (!q && recent.length > 0) {
                     recentBox.classList.remove('hidden');
-                    recentListEl.innerHTML = recent.map(c => {
+                    recentListEl.innerHTML = recent.map((c, rIdx) => {
                         const nm = (c.clientName || (currentLang === 'hi' ? 'बिना नाम' : 'Unnamed')).replace(/</g, '&lt;');
-                        return `<button type="button" onclick="openSavedChartById('${c.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold text-slate-900 shadow-xs transition-colors truncate max-w-[180px]">${nm}</button>`;
+                        return `<button type="button" onclick="openRecentChart(${rIdx})" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold text-slate-900 shadow-xs transition-colors truncate max-w-[180px]">${nm}</button>`;
                     }).join('');
                 } else {
                     recentBox.classList.add('hidden');
@@ -2776,7 +2674,7 @@
                 ? allList.filter(c => (c.clientName || '').toLowerCase().includes(q) || (c.pob || '').toLowerCase().includes(q) || (c.dob || '').includes(q))
                 : allList.slice();
             // Always sort Saved Charts in Alphabetical Order (A-Z / क-ज्ञ)
-            const list = _filtered.sort((a, b) => (a.clientName || '').trim().localeCompare((b.clientName || '').trim(), undefined, { sensitivity: 'base' }));
+            const list = sortChartsAlphabetically(_filtered);
 
             const container = document.getElementById('saved-charts-list');
             container.innerHTML = '';
@@ -2836,7 +2734,6 @@
 
         function loadSavedChartById(id) {
             try {
-                markSavedChartOpened(id);
                 const found = getSavedCharts().find(c => c.id === id);
                 if (!found) {
                     showToast(currentLang === 'hi' ? 'कुंडली नहीं मिली' : 'Chart not found');
@@ -2850,6 +2747,8 @@
                     if (!Array.isArray(copy.planets[h])) copy.planets[h] = [];
                 }
                 currentChart = copy;
+                recordRecentOpened(copy);
+                try { localStorage.setItem(LAST_CHART_KEY, JSON.stringify(copy)); } catch (e) {}
                 loadWorkspace();
             } catch (err) {
                 console.error('loadSavedChartById error:', err);
